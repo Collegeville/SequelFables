@@ -57,11 +57,12 @@ test('the first edition is pinned', () => {
 
 test('the bank passes the core checks, with the weekly ramp and a Sunday capstone', () => {
   assert.deepEqual(Fables.validateBank(committed), { ok: true, errors: [] });
-  assert.ok(days.length >= 28 && days.length % 7 === 0);
-  const themes = ['basics', 'conditions', 'nulls', 'joins', 'grouping', 'subqueries', 'capstone'];
+  assert.ok(days.length >= 28);
+  assert.equal(days[0].date, committed.firstDay);
+  const themes = ['capstone', 'basics', 'conditions', 'nulls', 'joins', 'grouping', 'subqueries']; // by weekday, Sunday first
   for (const [i, day] of days.entries()) {
-    assert.equal(Fables.weekday(day.date), (i + 1) % 7, day.id);
-    assert.deepEqual(day.concepts, [themes[i % 7]], day.id);
+    if (i) assert.equal(day.date, Fables.addDays(days[i - 1].date, 1), `${day.id} follows the day before`);
+    assert.deepEqual(day.concepts, [themes[Fables.weekday(day.date)]], day.id);
     assert.ok(day.parts.length >= 2 && day.parts.length <= 3, day.id);
     assert.ok(day.parts.at(-1).moral, `${day.id} has no moral`);
     for (const p of day.parts) assert.equal(p.maxAttempts, 2, p.id);

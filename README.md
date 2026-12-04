@@ -58,7 +58,7 @@ Enforced by the builder and the tests (from ScaleFables issues #5 and #24):
 
 ## The bank
 
-`node tools/build-bank.js` (about 10 seconds) writes `puzzles/bank.js`: 13 weeks of daily puzzles (91 days, 208 questions) from Monday 2026-12-07, and 105 Unlimited questions, 15 for each day of the week. The spec asked for four weeks and about 60; the extra matches the family's standards (13 weeks of runway and at least 100 Unlimited puzzles), and costs nothing since every puzzle is generated and checked. To launch on another Monday, change `FIRST_MONDAY` and run `npm run bank`.
+`node tools/build-bank.js` (about 10 seconds) writes `puzzles/bank.js`: daily puzzles from launch day through 13 full weeks, and 105 Unlimited questions, 15 for each day of the week. The spec asked for four weeks and about 60; the extra matches the family's standards (13 weeks of runway and at least 100 Unlimited puzzles), and costs nothing since every puzzle is generated and checked. The game launched on Friday 2026-12-04, so its first week is that Friday, Saturday and the Sunday capstone; full weeks follow from Monday 2026-12-07.
 
 Puzzle versions go up only when a puzzle's content changes, and `test/fixtures/bank-v1.json` pins the first edition, so later additions can never change a published puzzle. Unlimited has a level picker from Monday to the Sunday capstone, and Skills in Stats tracks each theme.
 
@@ -66,7 +66,7 @@ The builder needs DuckDB for Python once: `python3 -m pip install duckdb`.
 
 ## Preview
 
-In GitHub Desktop, choose **Repository > Show in Finder** and double-click `index.html`. Add `?date=2026-12-07` to the address for the first Monday, `?date=2026-12-10` for a Thursday (joins), or `?date=2026-12-13` for a Sunday capstone.
+In GitHub Desktop, choose **Repository > Show in Finder** and double-click `index.html`. Add `?date=2026-12-07` to the address for a Monday, `?date=2026-12-10` for a Thursday (joins), or `?date=2026-12-13` for a Sunday capstone.
 
 ## Publishing and FablesCore
 
@@ -87,7 +87,7 @@ To switch to B, copy `tools/icon-option-b/icon.json` over `icon.json`, change `"
 
 ## Phases
 
-- **Phase 1 (this version):** the seven daily themes, 13 weeks of daily puzzles, and 105 Unlimited questions.
+- **Phase 1 (this version):** the seven daily themes, 13 weeks of daily puzzles after launch week, and 105 Unlimited questions.
 - **Phase 2 (later, as pools):** writing queries (pick the missing clause), INSERT, UPDATE and DELETE with a forgotten WHERE, transactions, indexes and "why is this query slow", and dialect differences called out explicitly.
 
 ## License

@@ -16,8 +16,11 @@ const Fables = require('../fables-core/fables.js');
 const { DOMAINS, TEMPLATES } = require('./scenarios.js');
 
 const SEED = 'sequelfables-v1';
-const FIRST_MONDAY = '2026-12-07';
-const WEEKS = 13;
+// The game launched on Friday 2026-12-04: its first week is that Friday, Saturday and the Sunday
+// capstone, and full weeks follow from Monday 2026-12-07.
+const FIRST_MONDAY = '2026-11-30';
+const FIRST_DAY = '2026-12-04';
+const WEEKS = 14;
 const UNLIMITED_PER_LEVEL = 15;
 const ROOT = join(__dirname, '..');
 const MAX_RESULT_ROWS = 8; // a result shown as a choice
@@ -363,7 +366,8 @@ function build() {
     const monday = Fables.addDays(FIRST_MONDAY, 7 * w);
     for (const [i, day] of Fables.planWeek(days, monday).entries()) daily.push({ ...day, level: i === 6 ? 'capstone' : i + 1 });
   }
-  const numberedDaily = Fables.assignSerials(daily).map((d) => {
+  // Days before launch are planned (so the first week keeps its climb) but never played.
+  const numberedDaily = Fables.assignSerials(daily.filter((d) => d.date >= FIRST_DAY)).map((d) => {
     const id = `sq-d-${String(d.serial).padStart(4, '0')}`;
     return { id, ...d, parts: d.parts.map((p, k) => ({ id: `${id}${'abc'[k]}`, maxAttempts: 2, ...p })) };
   });
@@ -372,7 +376,7 @@ function build() {
     return { concept: CONCEPTS[it.level - 1], level: it.level, difficulty: it.level, scenario: it.template.key, dataset: it.domain, ...d.questions[0], moral: d.spec.moral };
   });
   const numberedUnlimited = Fables.assignSerials(unlimited).map((p) => ({ id: `sq-u-${String(p.serial).padStart(4, '0')}`, maxAttempts: 2, ...p }));
-  const bank = { game: 'SequelFables', seed: SEED, generator: 'build-bank.js v1', firstDay: FIRST_MONDAY, daily: numberedDaily, unlimited: numberedUnlimited };
+  const bank = { game: 'SequelFables', seed: SEED, generator: 'build-bank.js v1', firstDay: FIRST_DAY, daily: numberedDaily, unlimited: numberedUnlimited };
   const versioned = Fables.versionPuzzles(bank, committedBank());
   Fables.assertBank(versioned);
   return versioned;

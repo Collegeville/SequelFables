@@ -3,1218 +3,13 @@ window.SEQUELFABLES_BANK = {
  "game": "SequelFables",
  "seed": "sequelfables-v1",
  "generator": "build-bank.js v1",
- "firstDay": "2026-12-07",
+ "firstDay": "2026-12-04",
  "daily": [
   {
    "id": "sq-d-0001",
    "parts": [
     {
      "id": "sq-d-0001a",
-     "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
-     "context": {
-      "tables": [
-       {
-        "name": "orders",
-        "columns": [
-         "order_id",
-         "customer_name",
-         "item",
-         "quantity"
-        ],
-        "rows": [
-         [
-          101,
-          "Gil",
-          "bread",
-          5
-         ],
-         [
-          102,
-          "Hal",
-          "scone",
-          10
-         ],
-         [
-          103,
-          "Seth",
-          "brioche",
-          2
-         ],
-         [
-          104,
-          "Fern",
-          "crumb cake",
-          3
-         ],
-         [
-          105,
-          "Sami",
-          "cookie",
-          4
-         ],
-         [
-          106,
-          "Theo",
-          "bread",
-          6
-         ],
-         [
-          107,
-          "Joel",
-          "scone",
-          8
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "quantity is how many items are in the order."
-      ],
-      "query": [
-       "SELECT customer_name, quantity",
-       "FROM orders",
-       "ORDER BY quantity DESC",
-       "LIMIT 3"
-      ]
-     },
-     "prompt": "Which result does this query return? Order matters: the rows are shown in the order it returns them.",
-     "choices": [
-      {
-       "columns": [
-        "customer_name",
-        "quantity"
-       ],
-       "rows": [
-        [
-         "Seth",
-         2
-        ],
-        [
-         "Fern",
-         3
-        ],
-        [
-         "Sami",
-         4
-        ]
-       ],
-       "mutation": "ASC for DESC",
-       "source": [
-        "SELECT customer_name, quantity",
-        "FROM orders",
-        "ORDER BY quantity ASC",
-        "LIMIT 3"
-       ]
-      },
-      {
-       "columns": [
-        "customer_name",
-        "quantity"
-       ],
-       "rows": [
-        [
-         "Hal",
-         10
-        ],
-        [
-         "Joel",
-         8
-        ],
-        [
-         "Theo",
-         6
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "customer_name",
-        "quantity"
-       ],
-       "rows": [
-        [
-         "Fern",
-         3
-        ],
-        [
-         "Gil",
-         5
-        ],
-        [
-         "Hal",
-         10
-        ]
-       ],
-       "mutation": "sorted by name",
-       "source": [
-        "SELECT customer_name, quantity",
-        "FROM orders",
-        "ORDER BY customer_name",
-        "LIMIT 3"
-       ]
-      }
-     ],
-     "answer": 1,
-     "explanation": "Run: it returns 3 rows. The others are what you'd get with ASC: the three smallest; or sorting by name: the first three alphabetically.",
-     "concept": "basics"
-    },
-    {
-     "id": "sq-d-0001b",
-     "maxAttempts": 2,
-     "kind": "pick",
-     "label": "Which query",
-     "context": {
-      "tables": [
-       {
-        "name": "orders",
-        "columns": [
-         "order_id",
-         "customer_name",
-         "item",
-         "quantity"
-        ],
-        "rows": [
-         [
-          101,
-          "Gil",
-          "bread",
-          5
-         ],
-         [
-          102,
-          "Hal",
-          "scone",
-          10
-         ],
-         [
-          103,
-          "Seth",
-          "brioche",
-          2
-         ],
-         [
-          104,
-          "Fern",
-          "crumb cake",
-          3
-         ],
-         [
-          105,
-          "Sami",
-          "cookie",
-          4
-         ],
-         [
-          106,
-          "Theo",
-          "bread",
-          6
-         ],
-         [
-          107,
-          "Joel",
-          "scone",
-          8
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "quantity is how many items are in the order."
-      ]
-     },
-     "prompt": "Which query lists the three orders with the smallest quantity, smallest first?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT customer_name, quantity",
-        "FROM orders",
-        "ORDER BY customer_name",
-        "LIMIT 3"
-       ],
-       "mutation": "sorted by name"
-      },
-      {
-       "lines": [
-        "SELECT customer_name, quantity",
-        "FROM orders",
-        "ORDER BY quantity ASC",
-        "LIMIT 3"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT customer_name, quantity",
-        "FROM orders",
-        "ORDER BY quantity DESC",
-        "LIMIT 3"
-       ],
-       "mutation": "DESC"
-      }
-     ],
-     "answer": 1,
-     "explanation": "Run on this data, the right one returns 3 rows. Sorting by name keeps the first three names (3 rows). DESC sorts largest first, so it keeps the three largest (3 rows).",
-     "concept": "basics",
-     "moral": "LIMIT keeps the first rows after sorting, so the sort decides which rows survive."
-    }
-   ],
-   "concepts": [
-    "basics"
-   ],
-   "scenario": "top-three",
-   "dataset": "bakery",
-   "capstone": false,
-   "difficulty": 1.2,
-   "difficultyInputs": {
-    "level": 1,
-    "questions": 2
-   },
-   "date": "2026-12-07",
-   "level": 1,
-   "serial": 1,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-d-0002",
-   "parts": [
-    {
-     "id": "sq-d-0002a",
-     "maxAttempts": 2,
-     "kind": "count",
-     "label": "How many",
-     "context": {
-      "tables": [
-       {
-        "name": "harvests",
-        "columns": [
-         "harvest_id",
-         "gardener_name",
-         "crop",
-         "kilograms"
-        ],
-        "rows": [
-         [
-          101,
-          "Joel",
-          "beans",
-          19
-         ],
-         [
-          102,
-          "Cleo",
-          "tomatoes",
-          7
-         ],
-         [
-          103,
-          "Vic",
-          "beans",
-          6
-         ],
-         [
-          104,
-          "Ines",
-          "beets",
-          15
-         ],
-         [
-          105,
-          "Theo",
-          "kale",
-          4
-         ],
-         [
-          106,
-          "Milo",
-          "kale",
-          13
-         ],
-         [
-          107,
-          "Ike",
-          "beans",
-          1
-         ],
-         [
-          108,
-          "Seth",
-          "tomatoes",
-          4
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "kilograms is the weight of the harvest."
-      ],
-      "query": [
-       "SELECT gardener_name, crop",
-       "FROM harvests",
-       "WHERE crop LIKE 't%'"
-      ]
-     },
-     "prompt": "How many rows does this query return?",
-     "choices": [
-      {
-       "label": "0",
-       "mutation": "%p",
-       "source": [
-        "SELECT gardener_name, crop",
-        "FROM harvests",
-        "WHERE crop LIKE '%t'"
-       ]
-      },
-      {
-       "label": "2"
-      },
-      {
-       "label": "3",
-       "mutation": "%p%",
-       "source": [
-        "SELECT gardener_name, crop",
-        "FROM harvests",
-        "WHERE crop LIKE '%t%'"
-       ]
-      }
-     ],
-     "answer": 1,
-     "explanation": "Run: this query returns 2 rows. 0 is what you'd get with '%t', which finds values ending in \"t\". 3 is what you'd get with '%t%', which finds \"t\" anywhere.",
-     "concept": "conditions"
-    },
-    {
-     "id": "sq-d-0002b",
-     "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
-     "context": {
-      "tables": [
-       {
-        "name": "harvests",
-        "columns": [
-         "harvest_id",
-         "gardener_name",
-         "crop",
-         "kilograms"
-        ],
-        "rows": [
-         [
-          101,
-          "Joel",
-          "beans",
-          19
-         ],
-         [
-          102,
-          "Cleo",
-          "tomatoes",
-          7
-         ],
-         [
-          103,
-          "Vic",
-          "beans",
-          6
-         ],
-         [
-          104,
-          "Ines",
-          "beets",
-          15
-         ],
-         [
-          105,
-          "Theo",
-          "kale",
-          4
-         ],
-         [
-          106,
-          "Milo",
-          "kale",
-          13
-         ],
-         [
-          107,
-          "Ike",
-          "beans",
-          1
-         ],
-         [
-          108,
-          "Seth",
-          "tomatoes",
-          4
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "kilograms is the weight of the harvest."
-      ],
-      "query": [
-       "SELECT gardener_name, crop",
-       "FROM harvests",
-       "WHERE crop LIKE 't%'"
-      ]
-     },
-     "prompt": "Which result does this query return? Order doesn't matter.",
-     "choices": [
-      {
-       "columns": [
-        "gardener_name",
-        "crop"
-       ],
-       "rows": [
-        [
-         "Cleo",
-         "tomatoes"
-        ],
-        [
-         "Ines",
-         "beets"
-        ],
-        [
-         "Seth",
-         "tomatoes"
-        ]
-       ],
-       "mutation": "%p%",
-       "source": [
-        "SELECT gardener_name, crop",
-        "FROM harvests",
-        "WHERE crop LIKE '%t%'"
-       ]
-      },
-      {
-       "columns": [
-        "gardener_name",
-        "crop"
-       ],
-       "rows": [
-        [
-         "Cleo",
-         "tomatoes"
-        ],
-        [
-         "Seth",
-         "tomatoes"
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "gardener_name",
-        "crop"
-       ],
-       "rows": [],
-       "mutation": "%p",
-       "source": [
-        "SELECT gardener_name, crop",
-        "FROM harvests",
-        "WHERE crop LIKE '%t'"
-       ]
-      }
-     ],
-     "answer": 1,
-     "explanation": "Run: it returns 2 rows. The others are what you'd get with '%t%', which finds \"t\" anywhere; or with '%t', which finds values ending in \"t\".",
-     "concept": "conditions",
-     "moral": "In LIKE, % stands for any run of characters: 'b%' starts with b, '%b%' has a b anywhere."
-    }
-   ],
-   "concepts": [
-    "conditions"
-   ],
-   "scenario": "like",
-   "dataset": "garden",
-   "capstone": false,
-   "difficulty": 2.2,
-   "difficultyInputs": {
-    "level": 2,
-    "questions": 2
-   },
-   "date": "2026-12-08",
-   "level": 2,
-   "serial": 2,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-d-0003",
-   "parts": [
-    {
-     "id": "sq-d-0003a",
-     "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
-     "context": {
-      "tables": [
-       {
-        "name": "loans",
-        "columns": [
-         "loan_id",
-         "member_name",
-         "book_title",
-         "days_out",
-         "late_fee"
-        ],
-        "rows": [
-         [
-          101,
-          "Uma",
-          "Small Engines",
-          25,
-          5
-         ],
-         [
-          102,
-          "Jade",
-          "Paper Kites",
-          27,
-          3
-         ],
-         [
-          103,
-          "Ike",
-          "Lamplight",
-          23,
-          null
-         ],
-         [
-          104,
-          "Wes",
-          "Lamplight",
-          5,
-          null
-         ],
-         [
-          105,
-          "Joel",
-          "Lamplight",
-          14,
-          1
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "days_out is how many days the book was out.",
-       "late_fee is the fee in dollars, or NULL when there was none."
-      ],
-      "query": [
-       "SELECT COUNT(late_fee) AS counted,",
-       "       ROUND(AVG(late_fee), 1) AS average_late_fee",
-       "FROM loans"
-      ]
-     },
-     "prompt": "Which result does this query return? Order doesn't matter.",
-     "choices": [
-      {
-       "columns": [
-        "counted",
-        "average_late_fee"
-       ],
-       "rows": [
-        [
-         3,
-         3
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "counted",
-        "average_late_fee"
-       ],
-       "rows": [
-        [
-         3,
-         1.8
-        ]
-       ],
-       "mutation": "NULL as 0",
-       "source": [
-        "SELECT COUNT(late_fee) AS counted,",
-        "       ROUND(AVG(COALESCE(late_fee, 0)), 1) AS average_late_fee",
-        "FROM loans"
-       ]
-      },
-      {
-       "columns": [
-        "counted",
-        "average_late_fee"
-       ],
-       "rows": [
-        [
-         5,
-         1.8
-        ]
-       ],
-       "mutation": "both",
-       "source": [
-        "SELECT COUNT(*) AS counted,",
-        "       ROUND(AVG(COALESCE(late_fee, 0)), 1) AS average_late_fee",
-        "FROM loans"
-       ]
-      },
-      {
-       "columns": [
-        "counted",
-        "average_late_fee"
-       ],
-       "rows": [
-        [
-         5,
-         3
-        ]
-       ],
-       "mutation": "COUNT(*)",
-       "source": [
-        "SELECT COUNT(*) AS counted,",
-        "       ROUND(AVG(late_fee), 1) AS average_late_fee",
-        "FROM loans"
-       ]
-      }
-     ],
-     "answer": 0,
-     "explanation": "Run: it returns one row: counted 3, average_late_fee 3. The others are what you'd get if the NULLs were averaged in as 0; if the NULL rows were counted, as 0; or if the NULL rows were counted too.",
-     "concept": "nulls"
-    },
-    {
-     "id": "sq-d-0003b",
-     "maxAttempts": 2,
-     "kind": "pick",
-     "label": "Which query",
-     "context": {
-      "tables": [
-       {
-        "name": "loans",
-        "columns": [
-         "loan_id",
-         "member_name",
-         "book_title",
-         "days_out",
-         "late_fee"
-        ],
-        "rows": [
-         [
-          101,
-          "Uma",
-          "Small Engines",
-          25,
-          5
-         ],
-         [
-          102,
-          "Jade",
-          "Paper Kites",
-          27,
-          3
-         ],
-         [
-          103,
-          "Ike",
-          "Lamplight",
-          23,
-          null
-         ],
-         [
-          104,
-          "Wes",
-          "Lamplight",
-          5,
-          null
-         ],
-         [
-          105,
-          "Joel",
-          "Lamplight",
-          14,
-          1
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "days_out is how many days the book was out.",
-       "late_fee is the fee in dollars, or NULL when there was none."
-      ]
-     },
-     "prompt": "Which query gives the average late fee with a missing one counted as 0?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT ROUND(AVG(late_fee), 1) AS average_late_fee",
-        "FROM loans"
-       ],
-       "mutation": "AVG"
-      },
-      {
-       "lines": [
-        "SELECT ROUND(AVG(late_fee), 1) AS average_late_fee",
-        "FROM loans",
-        "WHERE late_fee = NULL"
-       ],
-       "mutation": "AVG = NULL"
-      },
-      {
-       "lines": [
-        "SELECT ROUND(AVG(COALESCE(late_fee, 0)), 1) AS average_late_fee",
-        "FROM loans"
-       ]
-      }
-     ],
-     "answer": 2,
-     "explanation": "Run on this data, the right one returns one row: average_late_fee 1.8. AVG skips the NULLs, so it averages only the rows with a value (one row: average_late_fee 3). WHERE = NULL keeps no rows, so the average is NULL (one row: average_late_fee NULL).",
-     "concept": "nulls",
-     "moral": "AVG skips NULLs: it averages the values that are there, not the rows."
-    }
-   ],
-   "concepts": [
-    "nulls"
-   ],
-   "scenario": "average-null",
-   "dataset": "library",
-   "capstone": false,
-   "difficulty": 3.2,
-   "difficultyInputs": {
-    "level": 3,
-    "questions": 2
-   },
-   "date": "2026-12-09",
-   "level": 3,
-   "serial": 3,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-d-0004",
-   "parts": [
-    {
-     "id": "sq-d-0004a",
-     "maxAttempts": 2,
-     "kind": "count",
-     "label": "How many",
-     "context": {
-      "tables": [
-       {
-        "name": "riders",
-        "columns": [
-         "rider_id",
-         "rider_name",
-         "plan"
-        ],
-        "rows": [
-         [
-          1,
-          "Cy",
-          "monthly"
-         ],
-         [
-          2,
-          "Farah",
-          "monthly"
-         ],
-         [
-          3,
-          "Luis",
-          "monthly"
-         ],
-         [
-          4,
-          "Fern",
-          "yearly"
-         ]
-        ]
-       },
-       {
-        "name": "rentals",
-        "columns": [
-         "rental_id",
-         "rider_id",
-         "station",
-         "minutes"
-        ],
-        "rows": [
-         [
-          101,
-          1,
-          "Park Gate",
-          87
-         ],
-         [
-          102,
-          3,
-          "Park Gate",
-          23
-         ],
-         [
-          103,
-          1,
-          "Mill St",
-          39
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "station is where the rental started.",
-       "minutes is how long the bike was out."
-      ],
-      "query": [
-       "SELECT r.rider_name, b.station",
-       "FROM riders AS r",
-       "LEFT JOIN rentals AS b",
-       "  ON b.rider_id = r.rider_id"
-      ]
-     },
-     "prompt": "How many rows does this query return?",
-     "choices": [
-      {
-       "label": "3",
-       "mutation": "INNER for LEFT",
-       "source": [
-        "SELECT r.rider_name, b.station",
-        "FROM riders AS r",
-        "JOIN rentals AS b",
-        "  ON b.rider_id = r.rider_id"
-       ]
-      },
-      {
-       "label": "4",
-       "mutation": "id match",
-       "source": [
-        "SELECT r.rider_name, b.station",
-        "FROM riders AS r",
-        "LEFT JOIN rentals AS b",
-        "  ON b.rental_id = r.rider_id"
-       ]
-      },
-      {
-       "label": "5"
-      },
-      {
-       "label": "12",
-       "mutation": "self-match",
-       "source": [
-        "SELECT r.rider_name, b.station",
-        "FROM riders AS r",
-        "LEFT JOIN rentals AS b",
-        "  ON b.rider_id = b.rider_id"
-       ]
-      }
-     ],
-     "answer": 2,
-     "explanation": "Run: this query returns 5 rows. 3 is what you'd get with an inner JOIN, which drops the riders with no rentals. 4 is what you'd get matching rental_id to rider_id, which never match: every rider with an empty station. 12 is what you'd get with the join condition comparing b.rider_id to itself: every rider paired with every rental.",
-     "concept": "joins"
-    },
-    {
-     "id": "sq-d-0004b",
-     "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
-     "context": {
-      "tables": [
-       {
-        "name": "riders",
-        "columns": [
-         "rider_id",
-         "rider_name",
-         "plan"
-        ],
-        "rows": [
-         [
-          1,
-          "Cy",
-          "monthly"
-         ],
-         [
-          2,
-          "Farah",
-          "monthly"
-         ],
-         [
-          3,
-          "Luis",
-          "monthly"
-         ],
-         [
-          4,
-          "Fern",
-          "yearly"
-         ]
-        ]
-       },
-       {
-        "name": "rentals",
-        "columns": [
-         "rental_id",
-         "rider_id",
-         "station",
-         "minutes"
-        ],
-        "rows": [
-         [
-          101,
-          1,
-          "Park Gate",
-          87
-         ],
-         [
-          102,
-          3,
-          "Park Gate",
-          23
-         ],
-         [
-          103,
-          1,
-          "Mill St",
-          39
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "station is where the rental started.",
-       "minutes is how long the bike was out."
-      ],
-      "query": [
-       "SELECT r.rider_name, b.station",
-       "FROM riders AS r",
-       "LEFT JOIN rentals AS b",
-       "  ON b.rider_id = r.rider_id"
-      ]
-     },
-     "prompt": "Which result does this query return? Order doesn't matter.",
-     "choices": [
-      {
-       "columns": [
-        "rider_name",
-        "station"
-       ],
-       "rows": [
-        [
-         "Cy",
-         "Mill St"
-        ],
-        [
-         "Cy",
-         "Park Gate"
-        ],
-        [
-         "Farah",
-         null
-        ],
-        [
-         "Fern",
-         null
-        ],
-        [
-         "Luis",
-         "Park Gate"
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "rider_name",
-        "station"
-       ],
-       "rows": [
-        [
-         "Cy",
-         "Mill St"
-        ],
-        [
-         "Cy",
-         "Park Gate"
-        ],
-        [
-         "Luis",
-         "Park Gate"
-        ]
-       ],
-       "mutation": "INNER for LEFT",
-       "source": [
-        "SELECT r.rider_name, b.station",
-        "FROM riders AS r",
-        "JOIN rentals AS b",
-        "  ON b.rider_id = r.rider_id"
-       ]
-      },
-      {
-       "columns": [
-        "rider_name",
-        "station"
-       ],
-       "rows": [
-        [
-         "Cy",
-         null
-        ],
-        [
-         "Farah",
-         null
-        ],
-        [
-         "Fern",
-         null
-        ],
-        [
-         "Luis",
-         null
-        ]
-       ],
-       "mutation": "id match",
-       "source": [
-        "SELECT r.rider_name, b.station",
-        "FROM riders AS r",
-        "LEFT JOIN rentals AS b",
-        "  ON b.rental_id = r.rider_id"
-       ]
-      }
-     ],
-     "answer": 0,
-     "explanation": "Run: it returns 5 rows. The others are what you'd get with an inner JOIN, which drops the riders with no rentals; or matching rental_id to rider_id, which never match: every rider with an empty station.",
-     "concept": "joins"
-    },
-    {
-     "id": "sq-d-0004c",
-     "maxAttempts": 2,
-     "kind": "pick",
-     "label": "Which query",
-     "context": {
-      "tables": [
-       {
-        "name": "riders",
-        "columns": [
-         "rider_id",
-         "rider_name",
-         "plan"
-        ],
-        "rows": [
-         [
-          1,
-          "Cy",
-          "monthly"
-         ],
-         [
-          2,
-          "Farah",
-          "monthly"
-         ],
-         [
-          3,
-          "Luis",
-          "monthly"
-         ],
-         [
-          4,
-          "Fern",
-          "yearly"
-         ]
-        ]
-       },
-       {
-        "name": "rentals",
-        "columns": [
-         "rental_id",
-         "rider_id",
-         "station",
-         "minutes"
-        ],
-        "rows": [
-         [
-          101,
-          1,
-          "Park Gate",
-          87
-         ],
-         [
-          102,
-          3,
-          "Park Gate",
-          23
-         ],
-         [
-          103,
-          1,
-          "Mill St",
-          39
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "station is where the rental started.",
-       "minutes is how long the bike was out."
-      ]
-     },
-     "prompt": "Which query lists only the riders who have taken at least one rental, with each station?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT r.rider_name, b.station",
-        "FROM riders AS r",
-        "JOIN rentals AS b",
-        "  ON b.rider_id = r.rider_id"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT r.rider_name, b.station",
-        "FROM riders AS r",
-        "JOIN rentals AS b",
-        "  ON b.rider_id = b.rider_id"
-       ],
-       "mutation": "self-match"
-      },
-      {
-       "lines": [
-        "SELECT r.rider_name, b.station",
-        "FROM riders AS r",
-        "LEFT JOIN rentals AS b",
-        "  ON b.rider_id = r.rider_id"
-       ],
-       "mutation": "LEFT"
-      },
-      {
-       "lines": [
-        "SELECT r.rider_name, b.station",
-        "FROM riders AS r",
-        "JOIN rentals AS b",
-        "  ON b.rental_id = r.rider_id"
-       ],
-       "mutation": "id match"
-      }
-     ],
-     "answer": 0,
-     "explanation": "Run on this data, the right one returns 3 rows. A join condition that compares a column to itself pairs every rider with every rental (12 rows). LEFT JOIN also keeps the riders with none, with an empty station (5 rows). Matching rental_id to rider_id compares two numbers that mean different things (no rows).",
-     "concept": "joins",
-     "moral": "A LEFT JOIN keeps every row on the left, with NULLs where nothing matches."
-    }
-   ],
-   "concepts": [
-    "joins"
-   ],
-   "scenario": "left-join",
-   "dataset": "bikes",
-   "capstone": false,
-   "difficulty": 4.3,
-   "difficultyInputs": {
-    "level": 4,
-    "questions": 3
-   },
-   "date": "2026-12-10",
-   "level": 4,
-   "serial": 4,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-d-0005",
-   "parts": [
-    {
-     "id": "sq-d-0005a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -1384,7 +179,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0005b",
+     "id": "sq-d-0001b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -1546,16 +341,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2026-12-11",
+   "date": "2026-12-04",
    "level": 5,
-   "serial": 5,
+   "serial": 1,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0006",
+   "id": "sq-d-0002",
    "parts": [
     {
-     "id": "sq-d-0006a",
+     "id": "sq-d-0002a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -1662,7 +457,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0006b",
+     "id": "sq-d-0002b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -1879,16 +674,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 2
    },
-   "date": "2026-12-12",
+   "date": "2026-12-05",
    "level": 6,
-   "serial": 6,
+   "serial": 2,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0007",
+   "id": "sq-d-0003",
    "parts": [
     {
-     "id": "sq-d-0007a",
+     "id": "sq-d-0003a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -2047,7 +842,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0007b",
+     "id": "sq-d-0003b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -2262,7 +1057,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0007c",
+     "id": "sq-d-0003c",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -2404,16 +1199,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 3
    },
-   "date": "2026-12-13",
+   "date": "2026-12-06",
    "level": "capstone",
-   "serial": 7,
+   "serial": 3,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0008",
+   "id": "sq-d-0004",
    "parts": [
     {
-     "id": "sq-d-0008a",
+     "id": "sq-d-0004a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -2519,7 +1314,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0008b",
+     "id": "sq-d-0004b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -2739,16 +1534,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2026-12-14",
+   "date": "2026-12-07",
    "level": 1,
-   "serial": 8,
+   "serial": 4,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0009",
+   "id": "sq-d-0005",
    "parts": [
     {
-     "id": "sq-d-0009a",
+     "id": "sq-d-0005a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -2853,7 +1648,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0009b",
+     "id": "sq-d-0005b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -3022,16 +1817,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2026-12-15",
+   "date": "2026-12-08",
    "level": 2,
-   "serial": 9,
+   "serial": 5,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0010",
+   "id": "sq-d-0006",
    "parts": [
     {
-     "id": "sq-d-0010a",
+     "id": "sq-d-0006a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -3174,7 +1969,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0010b",
+     "id": "sq-d-0006b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -3358,16 +2153,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2026-12-16",
+   "date": "2026-12-09",
    "level": 3,
-   "serial": 10,
+   "serial": 6,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0011",
+   "id": "sq-d-0007",
    "parts": [
     {
-     "id": "sq-d-0011a",
+     "id": "sq-d-0007a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -3598,7 +2393,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0011b",
+     "id": "sq-d-0007b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -3698,7 +2493,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0011c",
+     "id": "sq-d-0007c",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -3844,16 +2639,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2026-12-17",
+   "date": "2026-12-10",
    "level": 4,
-   "serial": 11,
+   "serial": 7,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0012",
+   "id": "sq-d-0008",
    "parts": [
     {
-     "id": "sq-d-0012a",
+     "id": "sq-d-0008a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -4106,7 +2901,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0012b",
+     "id": "sq-d-0008b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -4263,16 +3058,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2026-12-18",
+   "date": "2026-12-11",
    "level": 5,
-   "serial": 12,
+   "serial": 8,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0013",
+   "id": "sq-d-0009",
    "parts": [
     {
-     "id": "sq-d-0013a",
+     "id": "sq-d-0009a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -4420,7 +3215,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0013b",
+     "id": "sq-d-0009b",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -4557,16 +3352,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 2
    },
-   "date": "2026-12-19",
+   "date": "2026-12-12",
    "level": 6,
-   "serial": 13,
+   "serial": 9,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0014",
+   "id": "sq-d-0010",
    "parts": [
     {
-     "id": "sq-d-0014a",
+     "id": "sq-d-0010a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -4686,7 +3481,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0014b",
+     "id": "sq-d-0010b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -4906,7 +3701,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0014c",
+     "id": "sq-d-0010c",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -5011,16 +3806,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 3
    },
-   "date": "2026-12-20",
+   "date": "2026-12-13",
    "level": "capstone",
-   "serial": 14,
+   "serial": 10,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0015",
+   "id": "sq-d-0011",
    "parts": [
     {
-     "id": "sq-d-0015a",
+     "id": "sq-d-0011a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -5202,7 +3997,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0015b",
+     "id": "sq-d-0011b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -5324,16 +4119,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2026-12-21",
+   "date": "2026-12-14",
    "level": 1,
-   "serial": 15,
+   "serial": 11,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0016",
+   "id": "sq-d-0012",
    "parts": [
     {
-     "id": "sq-d-0016a",
+     "id": "sq-d-0012a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -5446,7 +4241,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0016b",
+     "id": "sq-d-0012b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -5544,16 +4339,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2026-12-22",
+   "date": "2026-12-15",
    "level": 2,
-   "serial": 16,
+   "serial": 12,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0017",
+   "id": "sq-d-0013",
    "parts": [
     {
-     "id": "sq-d-0017a",
+     "id": "sq-d-0013a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -5652,7 +4447,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0017b",
+     "id": "sq-d-0013b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -5746,16 +4541,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2026-12-23",
+   "date": "2026-12-16",
    "level": 3,
-   "serial": 17,
+   "serial": 13,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0018",
+   "id": "sq-d-0014",
    "parts": [
     {
-     "id": "sq-d-0018a",
+     "id": "sq-d-0014a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -5880,7 +4675,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0018b",
+     "id": "sq-d-0014b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -5975,7 +4770,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0018c",
+     "id": "sq-d-0014c",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -6114,16 +4909,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2026-12-24",
+   "date": "2026-12-17",
    "level": 4,
-   "serial": 18,
+   "serial": 14,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0019",
+   "id": "sq-d-0015",
    "parts": [
     {
-     "id": "sq-d-0019a",
+     "id": "sq-d-0015a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -6403,7 +5198,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0019b",
+     "id": "sq-d-0015b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -6605,16 +5400,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2026-12-25",
+   "date": "2026-12-18",
    "level": 5,
-   "serial": 19,
+   "serial": 15,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0020",
+   "id": "sq-d-0016",
    "parts": [
     {
-     "id": "sq-d-0020a",
+     "id": "sq-d-0016a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -6756,7 +5551,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0020b",
+     "id": "sq-d-0016b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -6872,7 +5667,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0020c",
+     "id": "sq-d-0016c",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -7145,16 +5940,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 3
    },
-   "date": "2026-12-26",
+   "date": "2026-12-19",
    "level": 6,
-   "serial": 20,
+   "serial": 16,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0021",
+   "id": "sq-d-0017",
    "parts": [
     {
-     "id": "sq-d-0021a",
+     "id": "sq-d-0017a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -7311,7 +6106,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0021b",
+     "id": "sq-d-0017b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -7533,7 +6328,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0021c",
+     "id": "sq-d-0017c",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -7673,16 +6468,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 3
    },
-   "date": "2026-12-27",
+   "date": "2026-12-20",
    "level": "capstone",
-   "serial": 21,
+   "serial": 17,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0022",
+   "id": "sq-d-0018",
    "parts": [
     {
-     "id": "sq-d-0022a",
+     "id": "sq-d-0018a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -7777,7 +6572,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0022b",
+     "id": "sq-d-0018b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -7966,16 +6761,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2026-12-28",
+   "date": "2026-12-21",
    "level": 1,
-   "serial": 22,
+   "serial": 18,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0023",
+   "id": "sq-d-0019",
    "parts": [
     {
-     "id": "sq-d-0023a",
+     "id": "sq-d-0019a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -8073,7 +6868,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0023b",
+     "id": "sq-d-0019b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -8260,16 +7055,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2026-12-29",
+   "date": "2026-12-22",
    "level": 2,
-   "serial": 23,
+   "serial": 19,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0024",
+   "id": "sq-d-0020",
    "parts": [
     {
-     "id": "sq-d-0024a",
+     "id": "sq-d-0020a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -8468,7 +7263,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0024b",
+     "id": "sq-d-0020b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -8569,16 +7364,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2026-12-30",
+   "date": "2026-12-23",
    "level": 3,
-   "serial": 24,
+   "serial": 20,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0025",
+   "id": "sq-d-0021",
    "parts": [
     {
-     "id": "sq-d-0025a",
+     "id": "sq-d-0021a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -8782,7 +7577,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0025b",
+     "id": "sq-d-0021b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -8864,7 +7659,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0025c",
+     "id": "sq-d-0021c",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -8980,16 +7775,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2026-12-31",
+   "date": "2026-12-24",
    "level": 4,
-   "serial": 25,
+   "serial": 21,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0026",
+   "id": "sq-d-0022",
    "parts": [
     {
-     "id": "sq-d-0026a",
+     "id": "sq-d-0022a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -9206,7 +8001,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0026b",
+     "id": "sq-d-0022b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -9319,16 +8114,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2027-01-01",
+   "date": "2026-12-25",
    "level": 5,
-   "serial": 26,
+   "serial": 22,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0027",
+   "id": "sq-d-0023",
    "parts": [
     {
-     "id": "sq-d-0027a",
+     "id": "sq-d-0023a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -9586,7 +8381,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0027b",
+     "id": "sq-d-0023b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -9717,16 +8512,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 2
    },
-   "date": "2027-01-02",
+   "date": "2026-12-26",
    "level": 6,
-   "serial": 27,
+   "serial": 23,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0028",
+   "id": "sq-d-0024",
    "parts": [
     {
-     "id": "sq-d-0028a",
+     "id": "sq-d-0024a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -9978,7 +8773,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0028b",
+     "id": "sq-d-0024b",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -10148,16 +8943,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 2
    },
-   "date": "2027-01-03",
+   "date": "2026-12-27",
    "level": "capstone",
-   "serial": 28,
+   "serial": 24,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0029",
+   "id": "sq-d-0025",
    "parts": [
     {
-     "id": "sq-d-0029a",
+     "id": "sq-d-0025a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -10303,7 +9098,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0029b",
+     "id": "sq-d-0025b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -10407,16 +9202,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2027-01-04",
+   "date": "2026-12-28",
    "level": 1,
-   "serial": 29,
+   "serial": 25,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0030",
+   "id": "sq-d-0026",
    "parts": [
     {
-     "id": "sq-d-0030a",
+     "id": "sq-d-0026a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -10520,7 +9315,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0030b",
+     "id": "sq-d-0026b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -10678,16 +9473,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2027-01-05",
+   "date": "2026-12-29",
    "level": 2,
-   "serial": 30,
+   "serial": 26,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0031",
+   "id": "sq-d-0027",
    "parts": [
     {
-     "id": "sq-d-0031a",
+     "id": "sq-d-0027a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -10846,7 +9641,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0031b",
+     "id": "sq-d-0027b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -10968,16 +9763,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2027-01-06",
+   "date": "2026-12-30",
    "level": 3,
-   "serial": 31,
+   "serial": 27,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0032",
+   "id": "sq-d-0028",
    "parts": [
     {
-     "id": "sq-d-0032a",
+     "id": "sq-d-0028a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -11124,7 +9919,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0032b",
+     "id": "sq-d-0028b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -11356,7 +10151,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0032c",
+     "id": "sq-d-0028c",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -11511,16 +10306,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2027-01-07",
+   "date": "2026-12-31",
    "level": 4,
-   "serial": 32,
+   "serial": 28,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0033",
+   "id": "sq-d-0029",
    "parts": [
     {
-     "id": "sq-d-0033a",
+     "id": "sq-d-0029a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -11690,7 +10485,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0033b",
+     "id": "sq-d-0029b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -11852,16 +10647,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2027-01-08",
+   "date": "2027-01-01",
    "level": 5,
-   "serial": 33,
+   "serial": 29,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0034",
+   "id": "sq-d-0030",
    "parts": [
     {
-     "id": "sq-d-0034a",
+     "id": "sq-d-0030a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -11974,7 +10769,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0034b",
+     "id": "sq-d-0030b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -12192,16 +10987,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 2
    },
-   "date": "2027-01-09",
+   "date": "2027-01-02",
    "level": 6,
-   "serial": 34,
+   "serial": 30,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0035",
+   "id": "sq-d-0031",
    "parts": [
     {
-     "id": "sq-d-0035a",
+     "id": "sq-d-0031a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -12364,7 +11159,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0035b",
+     "id": "sq-d-0031b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -12596,7 +11391,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0035c",
+     "id": "sq-d-0031c",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -12742,16 +11537,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 3
    },
-   "date": "2027-01-10",
+   "date": "2027-01-03",
    "level": "capstone",
-   "serial": 35,
+   "serial": 31,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0036",
+   "id": "sq-d-0032",
    "parts": [
     {
-     "id": "sq-d-0036a",
+     "id": "sq-d-0032a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -12852,7 +11647,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0036b",
+     "id": "sq-d-0032b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -13063,16 +11858,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2027-01-11",
+   "date": "2027-01-04",
    "level": 1,
-   "serial": 36,
+   "serial": 32,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0037",
+   "id": "sq-d-0033",
    "parts": [
     {
-     "id": "sq-d-0037a",
+     "id": "sq-d-0033a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -13176,7 +11971,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0037b",
+     "id": "sq-d-0033b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -13331,16 +12126,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2027-01-12",
+   "date": "2027-01-05",
    "level": 2,
-   "serial": 37,
+   "serial": 33,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0038",
+   "id": "sq-d-0034",
    "parts": [
     {
-     "id": "sq-d-0038a",
+     "id": "sq-d-0034a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -13478,7 +12273,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0038b",
+     "id": "sq-d-0034b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -13578,16 +12373,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2027-01-13",
+   "date": "2027-01-06",
    "level": 3,
-   "serial": 38,
+   "serial": 34,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0039",
+   "id": "sq-d-0035",
    "parts": [
     {
-     "id": "sq-d-0039a",
+     "id": "sq-d-0035a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -13802,7 +12597,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0039b",
+     "id": "sq-d-0035b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -13896,7 +12691,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0039c",
+     "id": "sq-d-0035c",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -14036,16 +12831,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2027-01-14",
+   "date": "2027-01-07",
    "level": 4,
-   "serial": 39,
+   "serial": 35,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0040",
+   "id": "sq-d-0036",
    "parts": [
     {
-     "id": "sq-d-0040a",
+     "id": "sq-d-0036a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -14293,7 +13088,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0040b",
+     "id": "sq-d-0036b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -14445,16 +13240,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2027-01-15",
+   "date": "2027-01-08",
    "level": 5,
-   "serial": 40,
+   "serial": 36,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0041",
+   "id": "sq-d-0037",
    "parts": [
     {
-     "id": "sq-d-0041a",
+     "id": "sq-d-0037a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -14587,7 +13382,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0041b",
+     "id": "sq-d-0037b",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -14695,16 +13490,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 2
    },
-   "date": "2027-01-16",
+   "date": "2027-01-09",
    "level": 6,
-   "serial": 41,
+   "serial": 37,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0042",
+   "id": "sq-d-0038",
    "parts": [
     {
-     "id": "sq-d-0042a",
+     "id": "sq-d-0038a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -14858,7 +13653,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0042b",
+     "id": "sq-d-0038b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -15079,7 +13874,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0042c",
+     "id": "sq-d-0038c",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -15218,16 +14013,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 3
    },
-   "date": "2027-01-17",
+   "date": "2027-01-10",
    "level": "capstone",
-   "serial": 42,
+   "serial": 38,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0043",
+   "id": "sq-d-0039",
    "parts": [
     {
-     "id": "sq-d-0043a",
+     "id": "sq-d-0039a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -15409,7 +14204,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0043b",
+     "id": "sq-d-0039b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -15531,16 +14326,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2027-01-18",
+   "date": "2027-01-11",
    "level": 1,
-   "serial": 43,
+   "serial": 39,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0044",
+   "id": "sq-d-0040",
    "parts": [
     {
-     "id": "sq-d-0044a",
+     "id": "sq-d-0040a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -15653,7 +14448,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0044b",
+     "id": "sq-d-0040b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -15751,16 +14546,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2027-01-19",
+   "date": "2027-01-12",
    "level": 2,
-   "serial": 44,
+   "serial": 40,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0045",
+   "id": "sq-d-0041",
    "parts": [
     {
-     "id": "sq-d-0045a",
+     "id": "sq-d-0041a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -15892,7 +14687,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0045b",
+     "id": "sq-d-0041b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -16062,16 +14857,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2027-01-20",
+   "date": "2027-01-13",
    "level": 3,
-   "serial": 45,
+   "serial": 41,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0046",
+   "id": "sq-d-0042",
    "parts": [
     {
-     "id": "sq-d-0046a",
+     "id": "sq-d-0042a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -16190,7 +14985,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0046b",
+     "id": "sq-d-0042b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -16279,7 +15074,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0046c",
+     "id": "sq-d-0042c",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -16412,16 +15207,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2027-01-21",
+   "date": "2027-01-14",
    "level": 4,
-   "serial": 46,
+   "serial": 42,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0047",
+   "id": "sq-d-0043",
    "parts": [
     {
-     "id": "sq-d-0047a",
+     "id": "sq-d-0043a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -16694,7 +15489,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0047b",
+     "id": "sq-d-0043b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -16889,16 +15684,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2027-01-22",
+   "date": "2027-01-15",
    "level": 5,
-   "serial": 47,
+   "serial": 43,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0048",
+   "id": "sq-d-0044",
    "parts": [
     {
-     "id": "sq-d-0048a",
+     "id": "sq-d-0044a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -17039,7 +15834,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0048b",
+     "id": "sq-d-0044b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -17154,7 +15949,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0048c",
+     "id": "sq-d-0044c",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -17431,16 +16226,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 3
    },
-   "date": "2027-01-23",
+   "date": "2027-01-16",
    "level": 6,
-   "serial": 48,
+   "serial": 44,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0049",
+   "id": "sq-d-0045",
    "parts": [
     {
-     "id": "sq-d-0049a",
+     "id": "sq-d-0045a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -17590,7 +16385,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0049b",
+     "id": "sq-d-0045b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -17801,7 +16596,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0049c",
+     "id": "sq-d-0045c",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -17934,16 +16729,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 3
    },
-   "date": "2027-01-24",
+   "date": "2027-01-17",
    "level": "capstone",
-   "serial": 49,
+   "serial": 45,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0050",
+   "id": "sq-d-0046",
    "parts": [
     {
-     "id": "sq-d-0050a",
+     "id": "sq-d-0046a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -18038,7 +16833,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0050b",
+     "id": "sq-d-0046b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -18227,16 +17022,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2027-01-25",
+   "date": "2027-01-18",
    "level": 1,
-   "serial": 50,
+   "serial": 46,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0051",
+   "id": "sq-d-0047",
    "parts": [
     {
-     "id": "sq-d-0051a",
+     "id": "sq-d-0047a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -18340,7 +17135,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0051b",
+     "id": "sq-d-0047b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -18533,16 +17328,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2027-01-26",
+   "date": "2027-01-19",
    "level": 2,
-   "serial": 51,
+   "serial": 47,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0052",
+   "id": "sq-d-0048",
    "parts": [
     {
-     "id": "sq-d-0052a",
+     "id": "sq-d-0048a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -18664,7 +17459,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0052b",
+     "id": "sq-d-0048b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -18772,16 +17567,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2027-01-27",
+   "date": "2027-01-20",
    "level": 3,
-   "serial": 52,
+   "serial": 48,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0053",
+   "id": "sq-d-0049",
    "parts": [
     {
-     "id": "sq-d-0053a",
+     "id": "sq-d-0049a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -18952,7 +17747,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0053b",
+     "id": "sq-d-0049b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -19040,7 +17835,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0053c",
+     "id": "sq-d-0049c",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -19172,16 +17967,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2027-01-28",
+   "date": "2027-01-21",
    "level": 4,
-   "serial": 53,
+   "serial": 49,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0054",
+   "id": "sq-d-0050",
    "parts": [
     {
-     "id": "sq-d-0054a",
+     "id": "sq-d-0050a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -19376,7 +18171,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0054b",
+     "id": "sq-d-0050b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -19471,16 +18266,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2027-01-29",
+   "date": "2027-01-22",
    "level": 5,
-   "serial": 54,
+   "serial": 50,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0055",
+   "id": "sq-d-0051",
    "parts": [
     {
-     "id": "sq-d-0055a",
+     "id": "sq-d-0051a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -19738,7 +18533,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0055b",
+     "id": "sq-d-0051b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -19869,16 +18664,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 2
    },
-   "date": "2027-01-30",
+   "date": "2027-01-23",
    "level": 6,
-   "serial": 55,
+   "serial": 51,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0056",
+   "id": "sq-d-0052",
    "parts": [
     {
-     "id": "sq-d-0056a",
+     "id": "sq-d-0052a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -20091,7 +18886,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0056b",
+     "id": "sq-d-0052b",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -20234,16 +19029,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 2
    },
-   "date": "2027-01-31",
+   "date": "2027-01-24",
    "level": "capstone",
-   "serial": 56,
+   "serial": 52,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0057",
+   "id": "sq-d-0053",
    "parts": [
     {
-     "id": "sq-d-0057a",
+     "id": "sq-d-0053a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -20402,7 +19197,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0057b",
+     "id": "sq-d-0053b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -20519,16 +19314,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2027-02-01",
+   "date": "2027-01-25",
    "level": 1,
-   "serial": 57,
+   "serial": 53,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0058",
+   "id": "sq-d-0054",
    "parts": [
     {
-     "id": "sq-d-0058a",
+     "id": "sq-d-0054a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -20632,7 +19427,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0058b",
+     "id": "sq-d-0054b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -20778,16 +19573,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2027-02-02",
+   "date": "2027-01-26",
    "level": 2,
-   "serial": 58,
+   "serial": 54,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0059",
+   "id": "sq-d-0055",
    "parts": [
     {
-     "id": "sq-d-0059a",
+     "id": "sq-d-0055a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -20994,7 +19789,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0059b",
+     "id": "sq-d-0055b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -21095,16 +19890,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2027-02-03",
+   "date": "2027-01-27",
    "level": 3,
-   "serial": 59,
+   "serial": 55,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0060",
+   "id": "sq-d-0056",
    "parts": [
     {
-     "id": "sq-d-0060a",
+     "id": "sq-d-0056a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -21233,7 +20028,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0060b",
+     "id": "sq-d-0056b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -21427,7 +20222,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0060c",
+     "id": "sq-d-0056c",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -21564,16 +20359,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2027-02-04",
+   "date": "2027-01-28",
    "level": 4,
-   "serial": 60,
+   "serial": 56,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0061",
+   "id": "sq-d-0057",
    "parts": [
     {
-     "id": "sq-d-0061a",
+     "id": "sq-d-0057a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -21743,7 +20538,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0061b",
+     "id": "sq-d-0057b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -21905,16 +20700,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2027-02-05",
+   "date": "2027-01-29",
    "level": 5,
-   "serial": 61,
+   "serial": 57,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0062",
+   "id": "sq-d-0058",
    "parts": [
     {
-     "id": "sq-d-0062a",
+     "id": "sq-d-0058a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -22021,7 +20816,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0062b",
+     "id": "sq-d-0058b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -22238,16 +21033,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 2
    },
-   "date": "2027-02-06",
+   "date": "2027-01-30",
    "level": 6,
-   "serial": 62,
+   "serial": 58,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0063",
+   "id": "sq-d-0059",
    "parts": [
     {
-     "id": "sq-d-0063a",
+     "id": "sq-d-0059a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -22399,7 +21194,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0063b",
+     "id": "sq-d-0059b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -22607,7 +21402,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0063c",
+     "id": "sq-d-0059c",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -22742,16 +21537,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 3
    },
-   "date": "2027-02-07",
+   "date": "2027-01-31",
    "level": "capstone",
-   "serial": 63,
+   "serial": 59,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0064",
+   "id": "sq-d-0060",
    "parts": [
     {
-     "id": "sq-d-0064a",
+     "id": "sq-d-0060a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -22858,7 +21653,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0064b",
+     "id": "sq-d-0060b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -23091,16 +21886,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2027-02-08",
+   "date": "2027-02-01",
    "level": 1,
-   "serial": 64,
+   "serial": 60,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0065",
+   "id": "sq-d-0061",
    "parts": [
     {
-     "id": "sq-d-0065a",
+     "id": "sq-d-0061a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -23204,7 +21999,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0065b",
+     "id": "sq-d-0061b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -23372,16 +22167,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2027-02-09",
+   "date": "2027-02-02",
    "level": 2,
-   "serial": 65,
+   "serial": 61,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0066",
+   "id": "sq-d-0062",
    "parts": [
     {
-     "id": "sq-d-0066a",
+     "id": "sq-d-0062a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -23526,7 +22321,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0066b",
+     "id": "sq-d-0062b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -23634,16 +22429,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2027-02-10",
+   "date": "2027-02-03",
    "level": 3,
-   "serial": 66,
+   "serial": 62,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0067",
+   "id": "sq-d-0063",
    "parts": [
     {
-     "id": "sq-d-0067a",
+     "id": "sq-d-0063a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -23900,7 +22695,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0067b",
+     "id": "sq-d-0063b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -24011,7 +22806,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0067c",
+     "id": "sq-d-0063c",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -24168,16 +22963,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2027-02-11",
+   "date": "2027-02-04",
    "level": 4,
-   "serial": 67,
+   "serial": 63,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0068",
+   "id": "sq-d-0064",
    "parts": [
     {
-     "id": "sq-d-0068a",
+     "id": "sq-d-0064a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -24441,7 +23236,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0068b",
+     "id": "sq-d-0064b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -24609,16 +23404,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2027-02-12",
+   "date": "2027-02-05",
    "level": 5,
-   "serial": 68,
+   "serial": 64,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0069",
+   "id": "sq-d-0065",
    "parts": [
     {
-     "id": "sq-d-0069a",
+     "id": "sq-d-0065a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -24754,7 +23549,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0069b",
+     "id": "sq-d-0065b",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -24879,16 +23674,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 2
    },
-   "date": "2027-02-13",
+   "date": "2027-02-06",
    "level": 6,
-   "serial": 69,
+   "serial": 65,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0070",
+   "id": "sq-d-0066",
    "parts": [
     {
-     "id": "sq-d-0070a",
+     "id": "sq-d-0066a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -25043,7 +23838,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0070b",
+     "id": "sq-d-0066b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -25265,7 +24060,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0070c",
+     "id": "sq-d-0066c",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -25405,16 +24200,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 3
    },
-   "date": "2027-02-14",
+   "date": "2027-02-07",
    "level": "capstone",
-   "serial": 70,
+   "serial": 66,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0071",
+   "id": "sq-d-0067",
    "parts": [
     {
-     "id": "sq-d-0071a",
+     "id": "sq-d-0067a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -25596,7 +24391,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0071b",
+     "id": "sq-d-0067b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -25718,16 +24513,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2027-02-15",
+   "date": "2027-02-08",
    "level": 1,
-   "serial": 71,
+   "serial": 67,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0072",
+   "id": "sq-d-0068",
    "parts": [
     {
-     "id": "sq-d-0072a",
+     "id": "sq-d-0068a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -25840,7 +24635,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0072b",
+     "id": "sq-d-0068b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -25938,16 +24733,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2027-02-16",
+   "date": "2027-02-09",
    "level": 2,
-   "serial": 72,
+   "serial": 68,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0073",
+   "id": "sq-d-0069",
    "parts": [
     {
-     "id": "sq-d-0073a",
+     "id": "sq-d-0069a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -26086,7 +24881,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0073b",
+     "id": "sq-d-0069b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -26187,16 +24982,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2027-02-17",
+   "date": "2027-02-10",
    "level": 3,
-   "serial": 73,
+   "serial": 69,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0074",
+   "id": "sq-d-0070",
    "parts": [
     {
-     "id": "sq-d-0074a",
+     "id": "sq-d-0070a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -26314,7 +25109,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0074b",
+     "id": "sq-d-0070b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -26402,7 +25197,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0074c",
+     "id": "sq-d-0070c",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -26534,16 +25329,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2027-02-18",
+   "date": "2027-02-11",
    "level": 4,
-   "serial": 74,
+   "serial": 70,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0075",
+   "id": "sq-d-0071",
    "parts": [
     {
-     "id": "sq-d-0075a",
+     "id": "sq-d-0071a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -26821,7 +25616,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0075b",
+     "id": "sq-d-0071b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -27021,16 +25816,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2027-02-19",
+   "date": "2027-02-12",
    "level": 5,
-   "serial": 75,
+   "serial": 71,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0076",
+   "id": "sq-d-0072",
    "parts": [
     {
-     "id": "sq-d-0076a",
+     "id": "sq-d-0072a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -27172,7 +25967,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0076b",
+     "id": "sq-d-0072b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -27288,7 +26083,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0076c",
+     "id": "sq-d-0072c",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -27561,16 +26356,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 3
    },
-   "date": "2027-02-20",
+   "date": "2027-02-13",
    "level": 6,
-   "serial": 76,
+   "serial": 72,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0077",
+   "id": "sq-d-0073",
    "parts": [
     {
-     "id": "sq-d-0077a",
+     "id": "sq-d-0073a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -27739,7 +26534,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0077b",
+     "id": "sq-d-0073b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -27963,7 +26758,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0077c",
+     "id": "sq-d-0073c",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -28101,16 +26896,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 3
    },
-   "date": "2027-02-21",
+   "date": "2027-02-14",
    "level": "capstone",
-   "serial": 77,
+   "serial": 73,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0078",
+   "id": "sq-d-0074",
    "parts": [
     {
-     "id": "sq-d-0078a",
+     "id": "sq-d-0074a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -28205,7 +27000,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0078b",
+     "id": "sq-d-0074b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -28386,16 +27181,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2027-02-22",
+   "date": "2027-02-15",
    "level": 1,
-   "serial": 78,
+   "serial": 74,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0079",
+   "id": "sq-d-0075",
    "parts": [
     {
-     "id": "sq-d-0079a",
+     "id": "sq-d-0075a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -28493,7 +27288,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0079b",
+     "id": "sq-d-0075b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -28680,16 +27475,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2027-02-23",
+   "date": "2027-02-16",
    "level": 2,
-   "serial": 79,
+   "serial": 75,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0080",
+   "id": "sq-d-0076",
    "parts": [
     {
-     "id": "sq-d-0080a",
+     "id": "sq-d-0076a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -28832,7 +27627,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0080b",
+     "id": "sq-d-0076b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -29016,16 +27811,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2027-02-24",
+   "date": "2027-02-17",
    "level": 3,
-   "serial": 80,
+   "serial": 76,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0081",
+   "id": "sq-d-0077",
    "parts": [
     {
-     "id": "sq-d-0081a",
+     "id": "sq-d-0077a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -29195,7 +27990,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0081b",
+     "id": "sq-d-0077b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -29282,7 +28077,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0081c",
+     "id": "sq-d-0077c",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -29413,16 +28208,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2027-02-25",
+   "date": "2027-02-18",
    "level": 4,
-   "serial": 81,
+   "serial": 77,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0082",
+   "id": "sq-d-0078",
    "parts": [
     {
-     "id": "sq-d-0082a",
+     "id": "sq-d-0078a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -29654,7 +28449,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0082b",
+     "id": "sq-d-0078b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -29766,16 +28561,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2027-02-26",
+   "date": "2027-02-19",
    "level": 5,
-   "serial": 82,
+   "serial": 78,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0083",
+   "id": "sq-d-0079",
    "parts": [
     {
-     "id": "sq-d-0083a",
+     "id": "sq-d-0079a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -30034,7 +28829,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0083b",
+     "id": "sq-d-0079b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -30166,16 +28961,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 2
    },
-   "date": "2027-02-27",
+   "date": "2027-02-20",
    "level": 6,
-   "serial": 83,
+   "serial": 79,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0084",
+   "id": "sq-d-0080",
    "parts": [
     {
-     "id": "sq-d-0084a",
+     "id": "sq-d-0080a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -30393,7 +29188,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0084b",
+     "id": "sq-d-0080b",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -30541,16 +29336,16 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 2
    },
-   "date": "2027-02-28",
+   "date": "2027-02-21",
    "level": "capstone",
-   "serial": 84,
+   "serial": 80,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0085",
+   "id": "sq-d-0081",
    "parts": [
     {
-     "id": "sq-d-0085a",
+     "id": "sq-d-0081a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -30702,7 +29497,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "basics"
     },
     {
-     "id": "sq-d-0085b",
+     "id": "sq-d-0081b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -30812,16 +29607,16 @@ window.SEQUELFABLES_BANK = {
     "level": 1,
     "questions": 2
    },
-   "date": "2027-03-01",
+   "date": "2027-02-22",
    "level": 1,
-   "serial": 85,
+   "serial": 81,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0086",
+   "id": "sq-d-0082",
    "parts": [
     {
-     "id": "sq-d-0086a",
+     "id": "sq-d-0082a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -30926,7 +29721,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "conditions"
     },
     {
-     "id": "sq-d-0086b",
+     "id": "sq-d-0082b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -31085,16 +29880,16 @@ window.SEQUELFABLES_BANK = {
     "level": 2,
     "questions": 2
    },
-   "date": "2027-03-02",
+   "date": "2027-02-23",
    "level": 2,
-   "serial": 86,
+   "serial": 82,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0087",
+   "id": "sq-d-0083",
    "parts": [
     {
-     "id": "sq-d-0087a",
+     "id": "sq-d-0083a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -31202,7 +29997,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "nulls"
     },
     {
-     "id": "sq-d-0087b",
+     "id": "sq-d-0083b",
      "maxAttempts": 2,
      "kind": "line",
      "label": "Tap the line",
@@ -31296,16 +30091,16 @@ window.SEQUELFABLES_BANK = {
     "level": 3,
     "questions": 2
    },
-   "date": "2027-03-03",
+   "date": "2027-02-24",
    "level": 3,
-   "serial": 87,
+   "serial": 83,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0088",
+   "id": "sq-d-0084",
    "parts": [
     {
-     "id": "sq-d-0088a",
+     "id": "sq-d-0084a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -31445,7 +30240,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0088b",
+     "id": "sq-d-0084b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -31666,7 +30461,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "joins"
     },
     {
-     "id": "sq-d-0088c",
+     "id": "sq-d-0084c",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -31814,16 +30609,16 @@ window.SEQUELFABLES_BANK = {
     "level": 4,
     "questions": 3
    },
-   "date": "2027-03-04",
+   "date": "2027-02-25",
    "level": 4,
-   "serial": 88,
+   "serial": 84,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0089",
+   "id": "sq-d-0085",
    "parts": [
     {
-     "id": "sq-d-0089a",
+     "id": "sq-d-0085a",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -31987,7 +30782,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "grouping"
     },
     {
-     "id": "sq-d-0089b",
+     "id": "sq-d-0085b",
      "maxAttempts": 2,
      "kind": "pick",
      "label": "Which query",
@@ -32143,16 +30938,16 @@ window.SEQUELFABLES_BANK = {
     "level": 5,
     "questions": 2
    },
-   "date": "2027-03-05",
+   "date": "2027-02-26",
    "level": 5,
-   "serial": 89,
+   "serial": 85,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0090",
+   "id": "sq-d-0086",
    "parts": [
     {
-     "id": "sq-d-0090a",
+     "id": "sq-d-0086a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -32265,7 +31060,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "subqueries"
     },
     {
-     "id": "sq-d-0090b",
+     "id": "sq-d-0086b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -32483,16 +31278,16 @@ window.SEQUELFABLES_BANK = {
     "level": 6,
     "questions": 2
    },
-   "date": "2027-03-06",
+   "date": "2027-02-27",
    "level": 6,
-   "serial": 90,
+   "serial": 86,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-d-0091",
+   "id": "sq-d-0087",
    "parts": [
     {
-     "id": "sq-d-0091a",
+     "id": "sq-d-0087a",
      "maxAttempts": 2,
      "kind": "count",
      "label": "How many",
@@ -32656,7 +31451,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0091b",
+     "id": "sq-d-0087b",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
@@ -32889,7 +31684,7 @@ window.SEQUELFABLES_BANK = {
      "concept": "capstone"
     },
     {
-     "id": "sq-d-0091c",
+     "id": "sq-d-0087c",
      "maxAttempts": 2,
      "kind": "judge",
      "label": "Does it answer?",
@@ -33036,9 +31831,2457 @@ window.SEQUELFABLES_BANK = {
     "level": 7,
     "questions": 3
    },
+   "date": "2027-02-28",
+   "level": "capstone",
+   "serial": 87,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-d-0088",
+   "parts": [
+    {
+     "id": "sq-d-0088a",
+     "maxAttempts": 2,
+     "kind": "count",
+     "label": "How many",
+     "context": {
+      "tables": [
+       {
+        "name": "orders",
+        "columns": [
+         "order_id",
+         "customer_name",
+         "item",
+         "quantity"
+        ],
+        "rows": [
+         [
+          101,
+          "Rosa",
+          "muffin",
+          5
+         ],
+         [
+          102,
+          "Pax",
+          "bread",
+          4
+         ],
+         [
+          103,
+          "Jade",
+          "bread",
+          3
+         ],
+         [
+          104,
+          "Noor",
+          "cookie",
+          8
+         ],
+         [
+          105,
+          "Wes",
+          "cookie",
+          6
+         ],
+         [
+          106,
+          "Fern",
+          "scone",
+          10
+         ],
+         [
+          107,
+          "Eli",
+          "bread",
+          9
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "quantity is how many items are in the order."
+      ],
+      "query": [
+       "SELECT customer_name, item",
+       "FROM orders",
+       "WHERE item = 'bread'",
+       "ORDER BY customer_name"
+      ]
+     },
+     "prompt": "How many rows does this query return?",
+     "choices": [
+      {
+       "label": "3"
+      },
+      {
+       "label": "4",
+       "mutation": "<> for =",
+       "source": [
+        "SELECT customer_name, item",
+        "FROM orders",
+        "WHERE item <> 'bread'",
+        "ORDER BY customer_name"
+       ]
+      },
+      {
+       "label": "7",
+       "mutation": "no WHERE",
+       "source": [
+        "SELECT customer_name, item",
+        "FROM orders",
+        "ORDER BY customer_name"
+       ]
+      }
+     ],
+     "answer": 0,
+     "explanation": "Run: this query returns 3 rows. 4 is what you'd get with <> instead of =: every other row. 7 is what you'd get without the WHERE line: every row.",
+     "concept": "basics"
+    },
+    {
+     "id": "sq-d-0088b",
+     "maxAttempts": 2,
+     "kind": "rows",
+     "label": "Which rows",
+     "context": {
+      "tables": [
+       {
+        "name": "orders",
+        "columns": [
+         "order_id",
+         "customer_name",
+         "item",
+         "quantity"
+        ],
+        "rows": [
+         [
+          101,
+          "Rosa",
+          "muffin",
+          5
+         ],
+         [
+          102,
+          "Pax",
+          "bread",
+          4
+         ],
+         [
+          103,
+          "Jade",
+          "bread",
+          3
+         ],
+         [
+          104,
+          "Noor",
+          "cookie",
+          8
+         ],
+         [
+          105,
+          "Wes",
+          "cookie",
+          6
+         ],
+         [
+          106,
+          "Fern",
+          "scone",
+          10
+         ],
+         [
+          107,
+          "Eli",
+          "bread",
+          9
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "quantity is how many items are in the order."
+      ],
+      "query": [
+       "SELECT customer_name, item",
+       "FROM orders",
+       "WHERE item = 'bread'",
+       "ORDER BY customer_name"
+      ]
+     },
+     "prompt": "Which result does this query return? Order matters: the rows are shown in the order it returns them.",
+     "choices": [
+      {
+       "columns": [
+        "customer_name",
+        "item"
+       ],
+       "rows": [
+        [
+         "Eli",
+         "bread"
+        ],
+        [
+         "Fern",
+         "scone"
+        ],
+        [
+         "Jade",
+         "bread"
+        ],
+        [
+         "Noor",
+         "cookie"
+        ],
+        [
+         "Pax",
+         "bread"
+        ],
+        [
+         "Rosa",
+         "muffin"
+        ],
+        [
+         "Wes",
+         "cookie"
+        ]
+       ],
+       "mutation": "no WHERE",
+       "source": [
+        "SELECT customer_name, item",
+        "FROM orders",
+        "ORDER BY customer_name"
+       ]
+      },
+      {
+       "columns": [
+        "customer_name",
+        "item"
+       ],
+       "rows": [
+        [
+         "Eli",
+         "bread"
+        ],
+        [
+         "Jade",
+         "bread"
+        ],
+        [
+         "Pax",
+         "bread"
+        ]
+       ]
+      },
+      {
+       "columns": [
+        "customer_name",
+        "item"
+       ],
+       "rows": [
+        [
+         "Fern",
+         "scone"
+        ],
+        [
+         "Noor",
+         "cookie"
+        ],
+        [
+         "Rosa",
+         "muffin"
+        ],
+        [
+         "Wes",
+         "cookie"
+        ]
+       ],
+       "mutation": "<> for =",
+       "source": [
+        "SELECT customer_name, item",
+        "FROM orders",
+        "WHERE item <> 'bread'",
+        "ORDER BY customer_name"
+       ]
+      },
+      {
+       "columns": [
+        "customer_name",
+        "item"
+       ],
+       "rows": [
+        [
+         "Pax",
+         "bread"
+        ],
+        [
+         "Jade",
+         "bread"
+        ],
+        [
+         "Eli",
+         "bread"
+        ]
+       ],
+       "mutation": "DESC",
+       "source": [
+        "SELECT customer_name, item",
+        "FROM orders",
+        "WHERE item = 'bread'",
+        "ORDER BY customer_name DESC"
+       ]
+      }
+     ],
+     "answer": 1,
+     "explanation": "Run: it returns 3 rows. The others are what you'd get without the WHERE line: every row; with <> instead of =: every other row; or with DESC: the same rows, Z to A.",
+     "concept": "basics",
+     "moral": "WHERE decides which rows; ORDER BY only decides their order."
+    }
+   ],
+   "concepts": [
+    "basics"
+   ],
+   "scenario": "filter-sort",
+   "dataset": "bakery",
+   "capstone": false,
+   "difficulty": 1.2,
+   "difficultyInputs": {
+    "level": 1,
+    "questions": 2
+   },
+   "date": "2027-03-01",
+   "level": 1,
+   "serial": 88,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-d-0089",
+   "parts": [
+    {
+     "id": "sq-d-0089a",
+     "maxAttempts": 2,
+     "kind": "count",
+     "label": "How many",
+     "context": {
+      "tables": [
+       {
+        "name": "rentals",
+        "columns": [
+         "rental_id",
+         "rider_name",
+         "station",
+         "minutes"
+        ],
+        "rows": [
+         [
+          101,
+          "Tess",
+          "Mill St",
+          89
+         ],
+         [
+          102,
+          "Dev",
+          "Mill Pond",
+          55
+         ],
+         [
+          103,
+          "Omar",
+          "Market",
+          21
+         ],
+         [
+          104,
+          "Quinn",
+          "Park Row",
+          69
+         ],
+         [
+          105,
+          "Tess",
+          "Park Gate",
+          20
+         ],
+         [
+          106,
+          "Quinn",
+          "Market",
+          87
+         ],
+         [
+          107,
+          "Omar",
+          "Hilltop",
+          63
+         ],
+         [
+          108,
+          "Dev",
+          "Mill St",
+          85
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "station is where the rental started.",
+       "minutes is how long the bike was out."
+      ],
+      "query": [
+       "SELECT DISTINCT rider_name",
+       "FROM rentals",
+       "WHERE station IN ('Market', 'Mill Pond')"
+      ]
+     },
+     "prompt": "How many rows does this query return?",
+     "choices": [
+      {
+       "label": "2",
+       "mutation": "one value",
+       "source": [
+        "SELECT DISTINCT rider_name",
+        "FROM rentals",
+        "WHERE station IN ('Market')"
+       ]
+      },
+      {
+       "label": "3"
+      },
+      {
+       "label": "4",
+       "mutation": "NOT IN",
+       "source": [
+        "SELECT DISTINCT rider_name",
+        "FROM rentals",
+        "WHERE station NOT IN ('Market', 'Mill Pond')"
+       ]
+      }
+     ],
+     "answer": 1,
+     "explanation": "Run: this query returns 3 rows. 2 is what you'd get with only 'Market' in the list. 4 is what you'd get with NOT IN: the names on the other rows.",
+     "concept": "conditions"
+    },
+    {
+     "id": "sq-d-0089b",
+     "maxAttempts": 2,
+     "kind": "rows",
+     "label": "Which rows",
+     "context": {
+      "tables": [
+       {
+        "name": "rentals",
+        "columns": [
+         "rental_id",
+         "rider_name",
+         "station",
+         "minutes"
+        ],
+        "rows": [
+         [
+          101,
+          "Tess",
+          "Mill St",
+          89
+         ],
+         [
+          102,
+          "Dev",
+          "Mill Pond",
+          55
+         ],
+         [
+          103,
+          "Omar",
+          "Market",
+          21
+         ],
+         [
+          104,
+          "Quinn",
+          "Park Row",
+          69
+         ],
+         [
+          105,
+          "Tess",
+          "Park Gate",
+          20
+         ],
+         [
+          106,
+          "Quinn",
+          "Market",
+          87
+         ],
+         [
+          107,
+          "Omar",
+          "Hilltop",
+          63
+         ],
+         [
+          108,
+          "Dev",
+          "Mill St",
+          85
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "station is where the rental started.",
+       "minutes is how long the bike was out."
+      ],
+      "query": [
+       "SELECT DISTINCT rider_name",
+       "FROM rentals",
+       "WHERE station IN ('Market', 'Mill Pond')"
+      ]
+     },
+     "prompt": "Which result does this query return? Order doesn't matter.",
+     "choices": [
+      {
+       "columns": [
+        "rider_name"
+       ],
+       "rows": [
+        [
+         "Dev"
+        ],
+        [
+         "Omar"
+        ],
+        [
+         "Quinn"
+        ]
+       ]
+      },
+      {
+       "columns": [
+        "rider_name"
+       ],
+       "rows": [
+        [
+         "Dev"
+        ],
+        [
+         "Omar"
+        ],
+        [
+         "Quinn"
+        ],
+        [
+         "Tess"
+        ]
+       ],
+       "mutation": "NOT IN",
+       "source": [
+        "SELECT DISTINCT rider_name",
+        "FROM rentals",
+        "WHERE station NOT IN ('Market', 'Mill Pond')"
+       ]
+      },
+      {
+       "columns": [
+        "rider_name"
+       ],
+       "rows": [
+        [
+         "Omar"
+        ],
+        [
+         "Quinn"
+        ]
+       ],
+       "mutation": "one value",
+       "source": [
+        "SELECT DISTINCT rider_name",
+        "FROM rentals",
+        "WHERE station IN ('Market')"
+       ]
+      }
+     ],
+     "answer": 0,
+     "explanation": "Run: it returns 3 rows. The others are what you'd get with NOT IN: the names on the other rows; or with only 'Market' in the list.",
+     "concept": "conditions",
+     "moral": "DISTINCT removes repeated rows, so it counts people, not their rows."
+    }
+   ],
+   "concepts": [
+    "conditions"
+   ],
+   "scenario": "distinct-in",
+   "dataset": "bikes",
+   "capstone": false,
+   "difficulty": 2.2,
+   "difficultyInputs": {
+    "level": 2,
+    "questions": 2
+   },
+   "date": "2027-03-02",
+   "level": 2,
+   "serial": 89,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-d-0090",
+   "parts": [
+    {
+     "id": "sq-d-0090a",
+     "maxAttempts": 2,
+     "kind": "rows",
+     "label": "Which rows",
+     "context": {
+      "tables": [
+       {
+        "name": "harvests",
+        "columns": [
+         "harvest_id",
+         "gardener_name",
+         "crop",
+         "kilograms",
+         "judge_score"
+        ],
+        "rows": [
+         [
+          101,
+          "Ben",
+          "beets",
+          3,
+          10
+         ],
+         [
+          102,
+          "Milo",
+          "kale",
+          15,
+          6
+         ],
+         [
+          103,
+          "Seth",
+          "kale",
+          18,
+          null
+         ],
+         [
+          104,
+          "Rosa",
+          "leeks",
+          4,
+          null
+         ],
+         [
+          105,
+          "Nia",
+          "tomatoes",
+          2,
+          8
+         ],
+         [
+          106,
+          "Otto",
+          "carrots",
+          13,
+          8
+         ],
+         [
+          107,
+          "Fern",
+          "leeks",
+          16,
+          10
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "kilograms is the weight of the harvest.",
+       "judge_score is the fair judge's score out of 10, or NULL if it was not judged."
+      ],
+      "query": [
+       "SELECT gardener_name, judge_score",
+       "FROM harvests",
+       "WHERE judge_score <> 8"
+      ]
+     },
+     "prompt": "Which result does this query return? Order doesn't matter.",
+     "choices": [
+      {
+       "columns": [
+        "gardener_name",
+        "judge_score"
+       ],
+       "rows": [
+        [
+         "Ben",
+         10
+        ],
+        [
+         "Fern",
+         10
+        ],
+        [
+         "Milo",
+         6
+        ]
+       ]
+      },
+      {
+       "columns": [
+        "gardener_name",
+        "judge_score"
+       ],
+       "rows": [
+        [
+         "Ben",
+         10
+        ],
+        [
+         "Fern",
+         10
+        ],
+        [
+         "Milo",
+         6
+        ],
+        [
+         "Nia",
+         8
+        ],
+        [
+         "Otto",
+         8
+        ],
+        [
+         "Rosa",
+         null
+        ],
+        [
+         "Seth",
+         null
+        ]
+       ],
+       "mutation": "no WHERE",
+       "source": [
+        "SELECT gardener_name, judge_score",
+        "FROM harvests"
+       ]
+      },
+      {
+       "columns": [
+        "gardener_name",
+        "judge_score"
+       ],
+       "rows": [
+        [
+         "Nia",
+         8
+        ],
+        [
+         "Otto",
+         8
+        ]
+       ],
+       "mutation": "= for <>",
+       "source": [
+        "SELECT gardener_name, judge_score",
+        "FROM harvests",
+        "WHERE judge_score = 8"
+       ]
+      },
+      {
+       "columns": [
+        "gardener_name",
+        "judge_score"
+       ],
+       "rows": [
+        [
+         "Ben",
+         10
+        ],
+        [
+         "Fern",
+         10
+        ],
+        [
+         "Milo",
+         6
+        ],
+        [
+         "Rosa",
+         null
+        ],
+        [
+         "Seth",
+         null
+        ]
+       ],
+       "mutation": "with IS NULL",
+       "source": [
+        "SELECT gardener_name, judge_score",
+        "FROM harvests",
+        "WHERE judge_score <> 8 OR judge_score IS NULL"
+       ]
+      }
+     ],
+     "answer": 0,
+     "explanation": "Run: it returns 3 rows. The others are what you'd get without the WHERE line: every row; with = instead of <>: only the 8s; or if the NULL rows counted as \"not 8\".",
+     "concept": "nulls"
+    },
+    {
+     "id": "sq-d-0090b",
+     "maxAttempts": 2,
+     "kind": "line",
+     "label": "Tap the line",
+     "context": {
+      "tables": [
+       {
+        "name": "harvests",
+        "columns": [
+         "harvest_id",
+         "gardener_name",
+         "crop",
+         "kilograms",
+         "judge_score"
+        ],
+        "rows": [
+         [
+          101,
+          "Ben",
+          "beets",
+          3,
+          10
+         ],
+         [
+          102,
+          "Milo",
+          "kale",
+          15,
+          6
+         ],
+         [
+          103,
+          "Seth",
+          "kale",
+          18,
+          null
+         ],
+         [
+          104,
+          "Rosa",
+          "leeks",
+          4,
+          null
+         ],
+         [
+          105,
+          "Nia",
+          "tomatoes",
+          2,
+          8
+         ],
+         [
+          106,
+          "Otto",
+          "carrots",
+          13,
+          8
+         ],
+         [
+          107,
+          "Fern",
+          "leeks",
+          16,
+          10
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "kilograms is the weight of the harvest.",
+       "judge_score is the fair judge's score out of 10, or NULL if it was not judged."
+      ],
+      "query": [
+       "SELECT gardener_name, judge_score",
+       "FROM harvests",
+       "WHERE judge_score <> 8"
+      ],
+      "intent": "Meant: every harvest whose judge score is not 8, including those with none at all."
+     },
+     "prompt": "Tap the line that keeps this query from doing what was meant.",
+     "answer": 2,
+     "fix": {
+      "line": 2,
+      "text": "WHERE judge_score <> 8 OR judge_score IS NULL"
+     },
+     "explanation": "Line 3: For a row where judge_score is NULL, judge_score <> 8 is unknown, not true, so WHERE drops it. Adding OR judge_score IS NULL keeps those rows. Run: as written it returns 3 rows; with the fix, 5 rows.",
+     "concept": "nulls",
+     "moral": "A NULL is neither equal nor unequal to anything: <> quietly drops it."
+    }
+   ],
+   "concepts": [
+    "nulls"
+   ],
+   "scenario": "not-equal-null",
+   "dataset": "garden",
+   "capstone": false,
+   "difficulty": 3.2,
+   "difficultyInputs": {
+    "level": 3,
+    "questions": 2
+   },
+   "date": "2027-03-03",
+   "level": 3,
+   "serial": 90,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-d-0091",
+   "parts": [
+    {
+     "id": "sq-d-0091a",
+     "maxAttempts": 2,
+     "kind": "rows",
+     "label": "Which rows",
+     "context": {
+      "tables": [
+       {
+        "name": "neighbors",
+        "columns": [
+         "neighbor_id",
+         "neighbor_name",
+         "street"
+        ],
+        "rows": [
+         [
+          1,
+          "Gus",
+          "Elm"
+         ],
+         [
+          2,
+          "Ivy",
+          "Elm"
+         ],
+         [
+          3,
+          "Zane",
+          "Elm"
+         ],
+         [
+          4,
+          "Omar",
+          "Birch"
+         ]
+        ]
+       },
+       {
+        "name": "borrows",
+        "columns": [
+         "borrow_id",
+         "neighbor_id",
+         "tool",
+         "days"
+        ],
+        "rows": [
+         [
+          101,
+          2,
+          "ladder",
+          12
+         ],
+         [
+          102,
+          2,
+          "drill",
+          6
+         ],
+         [
+          103,
+          3,
+          "saw",
+          13
+         ],
+         [
+          104,
+          4,
+          "sander",
+          9
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "days is how long the tool was out."
+      ],
+      "query": [
+       "SELECT n.neighbor_name, b.tool, b.days",
+       "FROM neighbors AS n",
+       "LEFT JOIN borrows AS b",
+       "  ON b.neighbor_id = n.neighbor_id",
+       "WHERE b.days > 12"
+      ]
+     },
+     "prompt": "Which result does this query return? Order doesn't matter.",
+     "choices": [
+      {
+       "columns": [
+        "neighbor_name",
+        "tool",
+        "days"
+       ],
+       "rows": [
+        [
+         "Ivy",
+         "drill",
+         6
+        ],
+        [
+         "Ivy",
+         "ladder",
+         12
+        ],
+        [
+         "Omar",
+         "sander",
+         9
+        ]
+       ],
+       "mutation": "<=",
+       "source": [
+        "SELECT n.neighbor_name, b.tool, b.days",
+        "FROM neighbors AS n",
+        "LEFT JOIN borrows AS b",
+        "  ON b.neighbor_id = n.neighbor_id",
+        "WHERE b.days <= 12"
+       ]
+      },
+      {
+       "columns": [
+        "neighbor_name",
+        "tool",
+        "days"
+       ],
+       "rows": [
+        [
+         "Gus",
+         null,
+         null
+        ],
+        [
+         "Ivy",
+         null,
+         null
+        ],
+        [
+         "Omar",
+         null,
+         null
+        ],
+        [
+         "Zane",
+         "saw",
+         13
+        ]
+       ],
+       "mutation": "in ON",
+       "source": [
+        "SELECT n.neighbor_name, b.tool, b.days",
+        "FROM neighbors AS n",
+        "LEFT JOIN borrows AS b",
+        "  ON b.neighbor_id = n.neighbor_id",
+        "  AND b.days > 12"
+       ]
+      },
+      {
+       "columns": [
+        "neighbor_name",
+        "tool",
+        "days"
+       ],
+       "rows": [
+        [
+         "Gus",
+         null,
+         null
+        ],
+        [
+         "Ivy",
+         "drill",
+         6
+        ],
+        [
+         "Ivy",
+         "ladder",
+         12
+        ],
+        [
+         "Omar",
+         "sander",
+         9
+        ],
+        [
+         "Zane",
+         "saw",
+         13
+        ]
+       ],
+       "mutation": "no filter",
+       "source": [
+        "SELECT n.neighbor_name, b.tool, b.days",
+        "FROM neighbors AS n",
+        "LEFT JOIN borrows AS b",
+        "  ON b.neighbor_id = n.neighbor_id"
+       ]
+      },
+      {
+       "columns": [
+        "neighbor_name",
+        "tool",
+        "days"
+       ],
+       "rows": [
+        [
+         "Zane",
+         "saw",
+         13
+        ]
+       ]
+      }
+     ],
+     "answer": 3,
+     "explanation": "Run: it returns one row: neighbor_name Zane, tool saw, days 13. The others are what you'd get with the comparison turned around; with the condition in the ON, as meant; or without the condition: every borrow.",
+     "concept": "joins"
+    },
+    {
+     "id": "sq-d-0091b",
+     "maxAttempts": 2,
+     "kind": "line",
+     "label": "Tap the line",
+     "context": {
+      "tables": [
+       {
+        "name": "neighbors",
+        "columns": [
+         "neighbor_id",
+         "neighbor_name",
+         "street"
+        ],
+        "rows": [
+         [
+          1,
+          "Gus",
+          "Elm"
+         ],
+         [
+          2,
+          "Ivy",
+          "Elm"
+         ],
+         [
+          3,
+          "Zane",
+          "Elm"
+         ],
+         [
+          4,
+          "Omar",
+          "Birch"
+         ]
+        ]
+       },
+       {
+        "name": "borrows",
+        "columns": [
+         "borrow_id",
+         "neighbor_id",
+         "tool",
+         "days"
+        ],
+        "rows": [
+         [
+          101,
+          2,
+          "ladder",
+          12
+         ],
+         [
+          102,
+          2,
+          "drill",
+          6
+         ],
+         [
+          103,
+          3,
+          "saw",
+          13
+         ],
+         [
+          104,
+          4,
+          "sander",
+          9
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "days is how long the tool was out."
+      ],
+      "query": [
+       "SELECT n.neighbor_name, b.tool, b.days",
+       "FROM neighbors AS n",
+       "LEFT JOIN borrows AS b",
+       "  ON b.neighbor_id = n.neighbor_id",
+       "WHERE b.days > 12"
+      ],
+      "intent": "Meant: every neighbor, with any of their borrows of more than 12 days; neighbors with none are still listed."
+     },
+     "prompt": "Tap the line that keeps this query from doing what was meant.",
+     "answer": 4,
+     "fix": {
+      "line": 4,
+      "text": "  AND b.days > 12"
+     },
+     "explanation": "Line 5: The WHERE runs after the join. A neighbor with no such borrow has NULL there, and NULL > 12 is not true, so the LEFT JOIN's extra rows are thrown away. As part of the ON (AND …), the condition only chooses which borrows to attach. Run: as written it returns one row: neighbor_name Zane, tool saw, days 13; with the fix, 4 rows.",
+     "concept": "joins"
+    },
+    {
+     "id": "sq-d-0091c",
+     "maxAttempts": 2,
+     "kind": "count",
+     "label": "How many",
+     "context": {
+      "tables": [
+       {
+        "name": "neighbors",
+        "columns": [
+         "neighbor_id",
+         "neighbor_name",
+         "street"
+        ],
+        "rows": [
+         [
+          1,
+          "Gus",
+          "Elm"
+         ],
+         [
+          2,
+          "Ivy",
+          "Elm"
+         ],
+         [
+          3,
+          "Zane",
+          "Elm"
+         ],
+         [
+          4,
+          "Omar",
+          "Birch"
+         ]
+        ]
+       },
+       {
+        "name": "borrows",
+        "columns": [
+         "borrow_id",
+         "neighbor_id",
+         "tool",
+         "days"
+        ],
+        "rows": [
+         [
+          101,
+          2,
+          "ladder",
+          12
+         ],
+         [
+          102,
+          2,
+          "drill",
+          6
+         ],
+         [
+          103,
+          3,
+          "saw",
+          13
+         ],
+         [
+          104,
+          4,
+          "sander",
+          9
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "days is how long the tool was out."
+      ],
+      "query": [
+       "SELECT n.neighbor_name, b.tool, b.days",
+       "FROM neighbors AS n",
+       "LEFT JOIN borrows AS b",
+       "  ON b.neighbor_id = n.neighbor_id",
+       "  AND b.days > 12"
+      ],
+      "intent": "Meant: every neighbor, with any of their borrows of more than 12 days; neighbors with none are still listed.",
+      "highlight": 4
+     },
+     "prompt": "How many rows does the fixed query return?",
+     "choices": [
+      {
+       "label": "1",
+       "mutation": "as written",
+       "source": [
+        "SELECT n.neighbor_name, b.tool, b.days",
+        "FROM neighbors AS n",
+        "LEFT JOIN borrows AS b",
+        "  ON b.neighbor_id = n.neighbor_id",
+        "WHERE b.days > 12"
+       ]
+      },
+      {
+       "label": "3",
+       "mutation": "<=",
+       "source": [
+        "SELECT n.neighbor_name, b.tool, b.days",
+        "FROM neighbors AS n",
+        "LEFT JOIN borrows AS b",
+        "  ON b.neighbor_id = n.neighbor_id",
+        "WHERE b.days <= 12"
+       ]
+      },
+      {
+       "label": "4"
+      },
+      {
+       "label": "5",
+       "mutation": "no filter",
+       "source": [
+        "SELECT n.neighbor_name, b.tool, b.days",
+        "FROM neighbors AS n",
+        "LEFT JOIN borrows AS b",
+        "  ON b.neighbor_id = n.neighbor_id"
+       ]
+      }
+     ],
+     "answer": 2,
+     "explanation": "Run: the fixed query returns 4 rows. 1 is what you'd get from the query as written, before the fix. 3 is what you'd get with the comparison turned around. 5 is what you'd get without the condition: every borrow.",
+     "concept": "joins",
+     "moral": "A WHERE on the right table can quietly undo a LEFT JOIN; put the condition in the ON."
+    }
+   ],
+   "concepts": [
+    "joins"
+   ],
+   "scenario": "where-undoes-left",
+   "dataset": "tools",
+   "capstone": false,
+   "difficulty": 4.3,
+   "difficultyInputs": {
+    "level": 4,
+    "questions": 3
+   },
+   "date": "2027-03-04",
+   "level": 4,
+   "serial": 91,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-d-0092",
+   "parts": [
+    {
+     "id": "sq-d-0092a",
+     "maxAttempts": 2,
+     "kind": "rows",
+     "label": "Which rows",
+     "context": {
+      "tables": [
+       {
+        "name": "students",
+        "columns": [
+         "student_id",
+         "student_name",
+         "homeroom"
+        ],
+        "rows": [
+         [
+          1,
+          "Kira",
+          "Room 9"
+         ],
+         [
+          2,
+          "Zoe",
+          "Room 4"
+         ],
+         [
+          3,
+          "Uma",
+          "Room 4"
+         ]
+        ]
+       },
+       {
+        "name": "enrollments",
+        "columns": [
+         "enrollment_id",
+         "student_id",
+         "course",
+         "hours"
+        ],
+        "rows": [
+         [
+          101,
+          2,
+          "drawing",
+          10
+         ],
+         [
+          102,
+          3,
+          "history",
+          10
+         ],
+         [
+          103,
+          2,
+          "drawing",
+          8
+         ],
+         [
+          104,
+          3,
+          "drawing",
+          3
+         ],
+         [
+          105,
+          1,
+          "biology",
+          8
+         ],
+         [
+          106,
+          1,
+          "history",
+          5
+         ]
+        ]
+       },
+       {
+        "name": "absences",
+        "columns": [
+         "absence_id",
+         "student_id",
+         "absence_day"
+        ],
+        "rows": [
+         [
+          201,
+          2,
+          "Sat"
+         ],
+         [
+          202,
+          3,
+          "Thu"
+         ],
+         [
+          203,
+          3,
+          "Sat"
+         ],
+         [
+          204,
+          1,
+          "Tue"
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "hours is class time each week."
+      ],
+      "query": [
+       "SELECT s.student_name,",
+       "       COUNT(e.enrollment_id) AS enrollments,",
+       "       COUNT(DISTINCT a.absence_id) AS absences",
+       "FROM students AS s",
+       "JOIN enrollments AS e",
+       "  ON e.student_id = s.student_id",
+       "JOIN absences AS a",
+       "  ON a.student_id = s.student_id",
+       "GROUP BY s.student_name"
+      ]
+     },
+     "prompt": "Which result does this query return? Order doesn't matter.",
+     "choices": [
+      {
+       "columns": [
+        "student_name",
+        "enrollments",
+        "absences"
+       ],
+       "rows": [
+        [
+         "Kira",
+         2,
+         2
+        ],
+        [
+         "Uma",
+         4,
+         4
+        ],
+        [
+         "Zoe",
+         2,
+         2
+        ]
+       ],
+       "mutation": "both plain",
+       "source": [
+        "SELECT s.student_name,",
+        "       COUNT(e.enrollment_id) AS enrollments,",
+        "       COUNT(a.absence_id) AS absences",
+        "FROM students AS s",
+        "JOIN enrollments AS e",
+        "  ON e.student_id = s.student_id",
+        "JOIN absences AS a",
+        "  ON a.student_id = s.student_id",
+        "GROUP BY s.student_name"
+       ]
+      },
+      {
+       "columns": [
+        "student_name",
+        "enrollments",
+        "absences"
+       ],
+       "rows": [
+        [
+         "Kira",
+         2,
+         1
+        ],
+        [
+         "Uma",
+         2,
+         2
+        ],
+        [
+         "Zoe",
+         2,
+         1
+        ]
+       ],
+       "mutation": "DISTINCT",
+       "source": [
+        "SELECT s.student_name,",
+        "       COUNT(DISTINCT e.enrollment_id) AS enrollments,",
+        "       COUNT(DISTINCT a.absence_id) AS absences",
+        "FROM students AS s",
+        "JOIN enrollments AS e",
+        "  ON e.student_id = s.student_id",
+        "JOIN absences AS a",
+        "  ON a.student_id = s.student_id",
+        "GROUP BY s.student_name"
+       ]
+      },
+      {
+       "columns": [
+        "student_name",
+        "enrollments",
+        "absences"
+       ],
+       "rows": [
+        [
+         "Kira",
+         2,
+         1
+        ],
+        [
+         "Uma",
+         4,
+         2
+        ],
+        [
+         "Zoe",
+         2,
+         1
+        ]
+       ]
+      }
+     ],
+     "answer": 2,
+     "explanation": "Run: it returns 3 rows. The others are what you'd get if neither count used DISTINCT; or with COUNT(DISTINCT e.enrollment_id), as meant.",
+     "concept": "grouping"
+    },
+    {
+     "id": "sq-d-0092b",
+     "maxAttempts": 2,
+     "kind": "line",
+     "label": "Tap the line",
+     "context": {
+      "tables": [
+       {
+        "name": "students",
+        "columns": [
+         "student_id",
+         "student_name",
+         "homeroom"
+        ],
+        "rows": [
+         [
+          1,
+          "Kira",
+          "Room 9"
+         ],
+         [
+          2,
+          "Zoe",
+          "Room 4"
+         ],
+         [
+          3,
+          "Uma",
+          "Room 4"
+         ]
+        ]
+       },
+       {
+        "name": "enrollments",
+        "columns": [
+         "enrollment_id",
+         "student_id",
+         "course",
+         "hours"
+        ],
+        "rows": [
+         [
+          101,
+          2,
+          "drawing",
+          10
+         ],
+         [
+          102,
+          3,
+          "history",
+          10
+         ],
+         [
+          103,
+          2,
+          "drawing",
+          8
+         ],
+         [
+          104,
+          3,
+          "drawing",
+          3
+         ],
+         [
+          105,
+          1,
+          "biology",
+          8
+         ],
+         [
+          106,
+          1,
+          "history",
+          5
+         ]
+        ]
+       },
+       {
+        "name": "absences",
+        "columns": [
+         "absence_id",
+         "student_id",
+         "absence_day"
+        ],
+        "rows": [
+         [
+          201,
+          2,
+          "Sat"
+         ],
+         [
+          202,
+          3,
+          "Thu"
+         ],
+         [
+          203,
+          3,
+          "Sat"
+         ],
+         [
+          204,
+          1,
+          "Tue"
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "hours is class time each week."
+      ],
+      "query": [
+       "SELECT s.student_name,",
+       "       COUNT(e.enrollment_id) AS enrollments,",
+       "       COUNT(DISTINCT a.absence_id) AS absences",
+       "FROM students AS s",
+       "JOIN enrollments AS e",
+       "  ON e.student_id = s.student_id",
+       "JOIN absences AS a",
+       "  ON a.student_id = s.student_id",
+       "GROUP BY s.student_name"
+      ],
+      "intent": "Meant: each student, with how many enrollments and how many absences they have (every student here has both)."
+     },
+     "prompt": "Tap the line that keeps this query from doing what was meant.",
+     "answer": 1,
+     "fix": {
+      "line": 1,
+      "text": "       COUNT(DISTINCT e.enrollment_id) AS enrollments,"
+     },
+     "explanation": "Line 2: Joining both tables pairs each of a student's enrollments with each of their absences, so a enrollment appears once per absence. COUNT(DISTINCT …) counts each enrollment once. Run: as written it returns 3 rows, (Kira, 2, 1) (Uma, 4, 2) (Zoe, 2, 1); with the fix, 3 rows, (Kira, 2, 1) (Uma, 2, 2) (Zoe, 2, 1).",
+     "concept": "grouping",
+     "moral": "Two joins to one row multiply: each match on one side repeats for every match on the other."
+    }
+   ],
+   "concepts": [
+    "grouping"
+   ],
+   "scenario": "fan-out-count",
+   "dataset": "classes",
+   "capstone": false,
+   "difficulty": 5.2,
+   "difficultyInputs": {
+    "level": 5,
+    "questions": 2
+   },
+   "date": "2027-03-05",
+   "level": 5,
+   "serial": 92,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-d-0093",
+   "parts": [
+    {
+     "id": "sq-d-0093a",
+     "maxAttempts": 2,
+     "kind": "count",
+     "label": "How many",
+     "context": {
+      "tables": [
+       {
+        "name": "members",
+        "columns": [
+         "member_id",
+         "member_name",
+         "branch"
+        ],
+        "rows": [
+         [
+          1,
+          "Ben",
+          "Eastside"
+         ],
+         [
+          2,
+          "Seth",
+          "Main"
+         ],
+         [
+          3,
+          "Rhea",
+          "Harbor"
+         ],
+         [
+          4,
+          "Farah",
+          "Eastside"
+         ]
+        ]
+       },
+       {
+        "name": "loans",
+        "columns": [
+         "loan_id",
+         "member_id",
+         "book_title",
+         "days_out"
+        ],
+        "rows": [
+         [
+          101,
+          2,
+          "North Wind",
+          28
+         ],
+         [
+          102,
+          4,
+          "The Salt Road",
+          19
+         ],
+         [
+          103,
+          1,
+          "North Wind",
+          24
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "days_out is how many days the book was out."
+      ],
+      "query": [
+       "SELECT m.member_name",
+       "FROM members AS m",
+       "WHERE EXISTS (",
+       "  SELECT 1",
+       "  FROM loans AS l",
+       "  WHERE l.member_id = l.member_id",
+       "    AND l.days_out > 24",
+       ")"
+      ]
+     },
+     "prompt": "How many rows does this query return?",
+     "choices": [
+      {
+       "label": "1",
+       "mutation": "correlated",
+       "source": [
+        "SELECT m.member_name",
+        "FROM members AS m",
+        "WHERE EXISTS (",
+        "  SELECT 1",
+        "  FROM loans AS l",
+        "  WHERE l.member_id = m.member_id",
+        "    AND l.days_out > 24",
+        ")"
+       ]
+      },
+      {
+       "label": "2",
+       "mutation": "<=",
+       "source": [
+        "SELECT m.member_name",
+        "FROM members AS m",
+        "WHERE EXISTS (",
+        "  SELECT 1",
+        "  FROM loans AS l",
+        "  WHERE l.member_id = m.member_id",
+        "    AND l.days_out <= 24",
+        ")"
+       ]
+      },
+      {
+       "label": "3",
+       "mutation": "NOT EXISTS",
+       "source": [
+        "SELECT m.member_name",
+        "FROM members AS m",
+        "WHERE NOT EXISTS (",
+        "  SELECT 1",
+        "  FROM loans AS l",
+        "  WHERE l.member_id = m.member_id",
+        "    AND l.days_out > 24",
+        ")"
+       ]
+      },
+      {
+       "label": "4"
+      }
+     ],
+     "answer": 3,
+     "explanation": "Run: this query returns 4 rows. 1 is what you'd get with the subquery tied to each member, as asked. 2 is what you'd get with the comparison turned around. 3 is what you'd get with NOT EXISTS.",
+     "concept": "subqueries"
+    },
+    {
+     "id": "sq-d-0093b",
+     "maxAttempts": 2,
+     "kind": "judge",
+     "label": "Does it answer?",
+     "context": {
+      "tables": [
+       {
+        "name": "members",
+        "columns": [
+         "member_id",
+         "member_name",
+         "branch"
+        ],
+        "rows": [
+         [
+          1,
+          "Ben",
+          "Eastside"
+         ],
+         [
+          2,
+          "Seth",
+          "Main"
+         ],
+         [
+          3,
+          "Rhea",
+          "Harbor"
+         ],
+         [
+          4,
+          "Farah",
+          "Eastside"
+         ]
+        ]
+       },
+       {
+        "name": "loans",
+        "columns": [
+         "loan_id",
+         "member_id",
+         "book_title",
+         "days_out"
+        ],
+        "rows": [
+         [
+          101,
+          2,
+          "North Wind",
+          28
+         ],
+         [
+          102,
+          4,
+          "The Salt Road",
+          19
+         ],
+         [
+          103,
+          1,
+          "North Wind",
+          24
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "days_out is how many days the book was out."
+      ],
+      "query": [
+       "SELECT m.member_name",
+       "FROM members AS m",
+       "WHERE EXISTS (",
+       "  SELECT 1",
+       "  FROM loans AS l",
+       "  WHERE l.member_id = l.member_id",
+       "    AND l.days_out > 24",
+       ")"
+      ],
+      "intent": "Asked: the members who have at least one loan of more than 24 days."
+     },
+     "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
+     "choices": [
+      {
+       "label": "It answers the request"
+      }
+     ],
+     "answer": 5,
+     "fix": {
+      "line": 5,
+      "text": "  WHERE l.member_id = m.member_id"
+     },
+     "explanation": "Line 6: The subquery compares l.member_id with itself, so it doesn't look at this member at all: if any loan anywhere is over 24, every member comes back. Run: as written it returns 4 rows; with the fix, one row: member_name Seth.",
+     "concept": "subqueries",
+     "moral": "EXISTS is only as good as the condition that ties it to the outer row."
+    }
+   ],
+   "concepts": [
+    "subqueries"
+   ],
+   "scenario": "exists",
+   "dataset": "library",
+   "capstone": false,
+   "difficulty": 6.2,
+   "difficultyInputs": {
+    "level": 6,
+    "questions": 2
+   },
+   "date": "2027-03-06",
+   "level": 6,
+   "serial": 93,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-d-0094",
+   "parts": [
+    {
+     "id": "sq-d-0094a",
+     "maxAttempts": 2,
+     "kind": "count",
+     "label": "How many",
+     "context": {
+      "tables": [
+       {
+        "name": "riders",
+        "columns": [
+         "rider_id",
+         "rider_name",
+         "plan"
+        ],
+        "rows": [
+         [
+          1,
+          "Hana",
+          "yearly"
+         ],
+         [
+          2,
+          "Pax",
+          "pay as you go"
+         ],
+         [
+          3,
+          "Bo",
+          "pay as you go"
+         ],
+         [
+          4,
+          "Nia",
+          "pay as you go"
+         ]
+        ]
+       },
+       {
+        "name": "rentals",
+        "columns": [
+         "rental_id",
+         "rider_id",
+         "station",
+         "minutes"
+        ],
+        "rows": [
+         [
+          101,
+          4,
+          "Park Gate",
+          49
+         ],
+         [
+          102,
+          3,
+          "Market",
+          38
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "station is where the rental started.",
+       "minutes is how long the bike was out."
+      ],
+      "query": [
+       "WITH totals AS (",
+       "  SELECT rider_id,",
+       "         SUM(minutes) AS total_minutes",
+       "  FROM rentals",
+       "  GROUP BY rider_id",
+       ")",
+       "SELECT r.rider_name, t.total_minutes",
+       "FROM riders AS r",
+       "JOIN totals AS t",
+       "  ON t.rider_id = r.rider_id"
+      ]
+     },
+     "prompt": "How many rows does this query return?",
+     "choices": [
+      {
+       "label": "2"
+      },
+      {
+       "label": "4",
+       "mutation": "LEFT",
+       "source": [
+        "WITH totals AS (",
+        "  SELECT rider_id,",
+        "         SUM(minutes) AS total_minutes",
+        "  FROM rentals",
+        "  GROUP BY rider_id",
+        ")",
+        "SELECT r.rider_name, t.total_minutes",
+        "FROM riders AS r",
+        "LEFT JOIN totals AS t",
+        "  ON t.rider_id = r.rider_id"
+       ]
+      },
+      {
+       "label": "8",
+       "mutation": "self-match",
+       "source": [
+        "WITH totals AS (",
+        "  SELECT rider_id,",
+        "         SUM(minutes) AS total_minutes",
+        "  FROM rentals",
+        "  GROUP BY rider_id",
+        ")",
+        "SELECT r.rider_name, t.total_minutes",
+        "FROM riders AS r",
+        "JOIN totals AS t",
+        "  ON t.rider_id = t.rider_id"
+       ]
+      }
+     ],
+     "answer": 0,
+     "explanation": "Run: this query returns 2 rows. 4 is what you'd get with LEFT JOIN, as asked. 8 is what you'd get with the join condition comparing a column to itself.",
+     "concept": "capstone"
+    },
+    {
+     "id": "sq-d-0094b",
+     "maxAttempts": 2,
+     "kind": "rows",
+     "label": "Which rows",
+     "context": {
+      "tables": [
+       {
+        "name": "riders",
+        "columns": [
+         "rider_id",
+         "rider_name",
+         "plan"
+        ],
+        "rows": [
+         [
+          1,
+          "Hana",
+          "yearly"
+         ],
+         [
+          2,
+          "Pax",
+          "pay as you go"
+         ],
+         [
+          3,
+          "Bo",
+          "pay as you go"
+         ],
+         [
+          4,
+          "Nia",
+          "pay as you go"
+         ]
+        ]
+       },
+       {
+        "name": "rentals",
+        "columns": [
+         "rental_id",
+         "rider_id",
+         "station",
+         "minutes"
+        ],
+        "rows": [
+         [
+          101,
+          4,
+          "Park Gate",
+          49
+         ],
+         [
+          102,
+          3,
+          "Market",
+          38
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "station is where the rental started.",
+       "minutes is how long the bike was out."
+      ],
+      "query": [
+       "WITH totals AS (",
+       "  SELECT rider_id,",
+       "         SUM(minutes) AS total_minutes",
+       "  FROM rentals",
+       "  GROUP BY rider_id",
+       ")",
+       "SELECT r.rider_name, t.total_minutes",
+       "FROM riders AS r",
+       "JOIN totals AS t",
+       "  ON t.rider_id = r.rider_id"
+      ]
+     },
+     "prompt": "Which result does this query return? Order doesn't matter.",
+     "choices": [
+      {
+       "columns": [
+        "rider_name",
+        "total_minutes"
+       ],
+       "rows": [
+        [
+         "Bo",
+         38
+        ],
+        [
+         "Bo",
+         49
+        ],
+        [
+         "Hana",
+         38
+        ],
+        [
+         "Hana",
+         49
+        ],
+        [
+         "Nia",
+         38
+        ],
+        [
+         "Nia",
+         49
+        ],
+        [
+         "Pax",
+         38
+        ],
+        [
+         "Pax",
+         49
+        ]
+       ],
+       "mutation": "self-match",
+       "source": [
+        "WITH totals AS (",
+        "  SELECT rider_id,",
+        "         SUM(minutes) AS total_minutes",
+        "  FROM rentals",
+        "  GROUP BY rider_id",
+        ")",
+        "SELECT r.rider_name, t.total_minutes",
+        "FROM riders AS r",
+        "JOIN totals AS t",
+        "  ON t.rider_id = t.rider_id"
+       ]
+      },
+      {
+       "columns": [
+        "rider_name",
+        "total_minutes"
+       ],
+       "rows": [
+        [
+         "Bo",
+         38
+        ],
+        [
+         "Nia",
+         49
+        ]
+       ]
+      },
+      {
+       "columns": [
+        "rider_name",
+        "total_minutes"
+       ],
+       "rows": [
+        [
+         "Bo",
+         38
+        ],
+        [
+         "Hana",
+         null
+        ],
+        [
+         "Nia",
+         49
+        ],
+        [
+         "Pax",
+         null
+        ]
+       ],
+       "mutation": "LEFT",
+       "source": [
+        "WITH totals AS (",
+        "  SELECT rider_id,",
+        "         SUM(minutes) AS total_minutes",
+        "  FROM rentals",
+        "  GROUP BY rider_id",
+        ")",
+        "SELECT r.rider_name, t.total_minutes",
+        "FROM riders AS r",
+        "LEFT JOIN totals AS t",
+        "  ON t.rider_id = r.rider_id"
+       ]
+      },
+      {
+       "columns": [
+        "rider_name",
+        "total_minutes"
+       ],
+       "rows": [
+        [
+         "Bo",
+         1
+        ],
+        [
+         "Nia",
+         1
+        ]
+       ],
+       "mutation": "COUNT",
+       "source": [
+        "WITH totals AS (",
+        "  SELECT rider_id,",
+        "         COUNT(*) AS total_minutes",
+        "  FROM rentals",
+        "  GROUP BY rider_id",
+        ")",
+        "SELECT r.rider_name, t.total_minutes",
+        "FROM riders AS r",
+        "JOIN totals AS t",
+        "  ON t.rider_id = r.rider_id"
+       ]
+      }
+     ],
+     "answer": 1,
+     "explanation": "Run: it returns 2 rows. The others are what you'd get with the join condition comparing a column to itself; with LEFT JOIN, as asked; or with COUNT(*) in place of SUM.",
+     "concept": "capstone"
+    },
+    {
+     "id": "sq-d-0094c",
+     "maxAttempts": 2,
+     "kind": "judge",
+     "label": "Does it answer?",
+     "context": {
+      "tables": [
+       {
+        "name": "riders",
+        "columns": [
+         "rider_id",
+         "rider_name",
+         "plan"
+        ],
+        "rows": [
+         [
+          1,
+          "Hana",
+          "yearly"
+         ],
+         [
+          2,
+          "Pax",
+          "pay as you go"
+         ],
+         [
+          3,
+          "Bo",
+          "pay as you go"
+         ],
+         [
+          4,
+          "Nia",
+          "pay as you go"
+         ]
+        ]
+       },
+       {
+        "name": "rentals",
+        "columns": [
+         "rental_id",
+         "rider_id",
+         "station",
+         "minutes"
+        ],
+        "rows": [
+         [
+          101,
+          4,
+          "Park Gate",
+          49
+         ],
+         [
+          102,
+          3,
+          "Market",
+          38
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "station is where the rental started.",
+       "minutes is how long the bike was out."
+      ],
+      "query": [
+       "WITH totals AS (",
+       "  SELECT rider_id,",
+       "         SUM(minutes) AS total_minutes",
+       "  FROM rentals",
+       "  GROUP BY rider_id",
+       ")",
+       "SELECT r.rider_name, t.total_minutes",
+       "FROM riders AS r",
+       "JOIN totals AS t",
+       "  ON t.rider_id = r.rider_id"
+      ],
+      "intent": "Asked: every rider, with their total minutes; a rider with no rentals is listed with an empty total."
+     },
+     "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
+     "choices": [
+      {
+       "label": "It answers the request"
+      }
+     ],
+     "answer": 8,
+     "fix": {
+      "line": 8,
+      "text": "LEFT JOIN totals AS t"
+     },
+     "explanation": "Line 9: The second step uses an inner JOIN, so the riders with no rentals (and so no row in totals) drop out. LEFT JOIN keeps them. Run: as written it returns 2 rows; with the fix, 4 rows.",
+     "concept": "capstone",
+     "moral": "Read every step: a query in steps is only as right as its weakest join."
+    }
+   ],
+   "concepts": [
+    "capstone"
+   ],
+   "scenario": "steps-inner",
+   "dataset": "bikes",
+   "capstone": true,
+   "difficulty": 7.3,
+   "difficultyInputs": {
+    "level": 7,
+    "questions": 3
+   },
    "date": "2027-03-07",
    "level": "capstone",
-   "serial": 91,
+   "serial": 94,
    "puzzleVersion": 1
   }
  ],
