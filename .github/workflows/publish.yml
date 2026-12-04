@@ -1,0 +1,52 @@
+name: Publish
+
+# Just after midnight US Central every day, on every push to main, and on demand: test, build,
+# and deploy to GitHub Pages. Only daily puzzles through today are published.
+on:
+  schedule:
+    - cron: '2 5 * * *'
+    - cron: '2 6 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the game version counts the day's changes
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # The tests run every query again in SQLite (built into Python) and DuckDB.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install duckdb==1.4.5
+      - run: npm test
+      - run: node tools/build-site.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

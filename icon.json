@@ -1,0 +1,15 @@
+{
+  "color": "#0369a1",
+  "accent": "#fbbf24",
+  "out": "icons",
+  "alt": "SequelFables icon: a small table of three rows under a header, with one row in amber",
+  "symbol": [
+    { "rect": [0.18, 0.2, 0.64, 0.13], "fill": "paper" },
+    { "rect": [0.18, 0.38, 0.22, 0.11], "fill": "soft" },
+    { "rect": [0.43, 0.38, 0.39, 0.11], "fill": "soft" },
+    { "rect": [0.18, 0.53, 0.22, 0.11], "fill": "accent" },
+    { "rect": [0.43, 0.53, 0.39, 0.11], "fill": "accent" },
+    { "rect": [0.18, 0.68, 0.22, 0.11], "fill": "soft" },
+    { "rect": [0.43, 0.68, 0.39, 0.11], "fill": "soft" }
+  ]
+}

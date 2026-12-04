@@ -1,0 +1,17 @@
+{
+  "name": "sequelfables",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SequelFables: read the query, predict the rows.",
+  "license": "MIT",
+  "author": "Michael A. Heroux",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "bank": "node tools/build-bank.js",
+    "site": "node tools/build-site.js",
+    "icon": "node ../FablesCore/tools/make-icon.js icon.json"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
