@@ -53,10 +53,14 @@
       out.push({ kind: percussion ? 'click' : 'note', at: start + at, dur, midi, index: index++, events: covers.length ? covers : [first?.i] });
     }
     // Notes that start together share the loudness of one, so a chord is no louder than a note and
-    // no voice drowns out the others.
+    // no voice drowns out the others. Under three or more notes, the lowest is the bass, which names
+    // the chord and is the first thing the upper voices cover, so it is marked to sound a little more.
     const together = new Map();
     for (const e of out) if (e.kind === 'note') together.set(e.at, (together.get(e.at) ?? 0) + 1);
     for (const e of out) if (e.kind === 'note' && together.get(e.at) > 1) e.voices = together.get(e.at);
+    const lowest = new Map();
+    for (const e of out) if (e.voices >= 3 && !(lowest.get(e.at)?.midi <= e.midi)) lowest.set(e.at, e);
+    for (const e of lowest.values()) e.bass = true;
     const end = start + piece.bars.length * bar;
     return { events: out.sort((a, b) => a.at - b.at), bpm, start, end };
   }
@@ -110,11 +114,16 @@
     // ---- voices
     function piano(midi, when, seconds, gain = 0.32) {
       const f = hz(midi);
+      // Below G3, phone and laptop speakers lose the fundamental and the ear is less sensitive, so
+      // a bass note fades under the chord above it. Raise its level and its upper partials, from
+      // which the ear rebuilds the pitch. 0 at G3 and above, 1 at E2 and below.
+      const low = Math.max(0, Math.min(1, (55 - midi) / 15));
+      gain *= 1 + 0.8 * low;
       const out = ctx.createGain();
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(Math.min(9000, f * 9), when);
-      filter.frequency.exponentialRampToValueAtTime(Math.max(400, f * 2), when + 0.9);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(400 + 500 * low, f * 2), when + 0.9);
       filter.connect(out);
       out.connect(master);
       const len = Math.max(0.3, seconds);
@@ -123,7 +132,8 @@
       out.gain.exponentialRampToValueAtTime(gain * 0.45, when + 0.25);
       out.gain.exponentialRampToValueAtTime(gain * 0.2, when + len);
       out.gain.exponentialRampToValueAtTime(0.0001, when + len + 0.35);
-      for (const [type, mult, level] of [['triangle', 1, 1], ['sine', 2, 0.28], ['sine', 3, 0.08]]) {
+      for (const [type, mult, level] of [['triangle', 1, 1], ['sine', 2, 0.28 + 0.42 * low], ['sine', 3, 0.08 + 0.27 * low], ['sine', 4, 0.15 * low]]) {
+        if (!level) continue;
         const o = ctx.createOscillator();
         const g = ctx.createGain();
         o.type = type;
@@ -176,7 +186,7 @@
             else if (e.kind === 'count' || e.kind === 'tick') tick(when, e.accent);
             else if (e.kind === 'click') woodblock(when);
             else if (voice === 'click') woodblock(when);
-            else piano(e.midi, when, e.dur * sec, e.voices ? 0.32 * 1.4 / Math.sqrt(e.voices * 2) : undefined);
+            else piano(e.midi, when, e.dur * sec, e.voices ? 0.32 * 1.4 / Math.sqrt(e.voices * 2) * (e.bass ? 1.5 : 1) : undefined);
             if (onNote && (e.kind === 'note' || e.kind === 'click')) {
               const delay = Math.max(0, (when - c.currentTime) * 1000);
               root.setTimeout(() => { if (id === session) onNote(e); }, delay);
