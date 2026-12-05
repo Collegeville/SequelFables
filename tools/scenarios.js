@@ -139,7 +139,7 @@ const drop = (lines, i) => lines.filter((_, k) => k !== i);
 const T = [];
 // since: the first week a template is played (templates added after launch join the rotation then,
 // so published puzzles keep theirs).
-const add = (level, key, parts, make, { since = 0, day = null } = {}) => T.push({ level, key, parts, make, since, day });
+const add = (level, key, parts, make, { since = 0 } = {}) => T.push({ level, key, parts, make, since });
 
 // ===== Monday: one table, SELECT, WHERE, ORDER BY, LIMIT
 
@@ -790,98 +790,6 @@ add(6, 'filter-before-lag', ['rows', 'pick'], (r, D, opts = {}) => {
     moral: 'WHERE runs before the window: filter in a later step if LAG should see every row.',
   };
 }, { since: 1 });
-
-// ===== Performance (level 8, added 2026-12-05): same rows, less work
-//
-// A performance spec has `indexes` ([{ table, columns }], shown with the data) and either or both of:
-//   slow, fast   for "tap the slow line": the same lines but one, the same rows, and `slowPlan`, a
-//                pattern SQLite's plan for `slow` matches and for `fast` doesn't (SCAN, a temp B-tree).
-//   variants     for "which does less work?": [{ lines, why }], the first the one that does least.
-// The builder checks every claim: the same rows in SQLite and DuckDB, and in SQLite fewer steps and
-// the plan said. Explanations are in words, never step counts, which change with SQLite's version.
-// Performance questions open no level of their own in the daily: they are woven into days whose
-// theme they fit (`day`), as an extra question.
-
-add(8, 'math-on-column', ['slow-line', 'faster'], (r, D) => {
-  const F = flat(r, D, { n: r.int(6, 8), people: 5, distinctAmounts: true });
-  const { name, id, amount } = { name: D.P.name, id: D.C.id, amount: D.C.amount };
-  const sorted = valuesOf(F, amount).sort((a, b) => a - b);
-  const k = sorted[Math.floor(sorted.length / 2)];
-  const head = [`SELECT ${id}, ${name}, ${amount}`, `FROM ${F.name}`];
-  const fast = [...head, `WHERE ${amount} > ${k}`];
-  return {
-    tables: [F], indexes: [{ table: F.name, columns: [amount] }],
-    slow: [...head, `WHERE ${amount} - ${k} > 0`], fast, culprit: 2, slowPlan: /^SCAN /,
-    point: `Arithmetic on the column hides it from the index: SQLite has to work out ${amount} - ${k} for every row. Move the arithmetic to the other side, ${amount} > ${k}, and it searches the index for just those rows.`,
-    variants: [
-      { lines: fast, why: `searches the index on ${amount} for the rows above ${k}` },
-      { lines: [...head, `WHERE ${amount} - ${k} > 0`], why: `works out ${amount} - ${k} for every row, so it reads them all` },
-      { lines: [...head, `WHERE ${amount} * 2 > ${2 * k}`], why: `doubles ${amount} for every row, so it reads them all` },
-      { lines: [...head, `WHERE ${amount} + 1 > ${k + 1}`], why: `adds 1 to ${amount} for every row, so it reads them all` },
-    ],
-    moral: 'Keep the column bare in a WHERE: do the arithmetic on the constant, and the index can help.',
-  };
-}, { day: 1 });
-
-add(8, 'union-all', ['slow-line', 'faster'], (r, D) => {
-  const F = flat(r, D, { n: r.int(6, 8), people: 5, distinctAmounts: true });
-  const { id, item, amount } = { id: D.C.id, item: D.C.item, amount: D.C.amount };
-  const items = [...new Set(valuesOf(F, item))];
-  const [x, y] = r.shuffle(items);
-  const part = (v) => [`SELECT ${id}, ${item}, ${amount}`, `FROM ${F.name}`, `WHERE ${item} = '${v ?? x}'`];
-  const slow = [...part(x), 'UNION', ...part(y)];
-  return {
-    tables: [F], indexes: [{ table: F.name, columns: [item] }],
-    slow, fast: swap(slow, 3, 'UNION ALL'), culprit: 3, slowPlan: /UNION\)|TEMP B-TREE/,
-    point: `UNION removes duplicate rows, so SQLite compares every row from both halves with the others. There can't be any here: every row has its own ${id}, and no row is both ${x} and ${y}. UNION ALL skips the check.`,
-    variants: [
-      { lines: [`SELECT ${id}, ${item}, ${amount}`, `FROM ${F.name}`, `WHERE ${item} IN ('${x}', '${y}')`], why: `searches the index on ${item} once for each value` },
-      { lines: slow, why: 'runs two queries, then sorts and compares their rows to remove duplicates there can\'t be' },
-      { lines: [`SELECT ${id}, ${item}, ${amount}`, `FROM ${F.name}`, `WHERE TRIM(${item}) IN ('${x}', '${y}')`], why: `works out TRIM(${item}) for every row, so it reads them all (and nothing here has spaces to trim)` },
-      { lines: [`SELECT DISTINCT ${id}, ${item}, ${amount}`, `FROM ${F.name}`, `WHERE ${item} IN ('${x}', '${y}')`], why: `searches the index, then sorts the rows to remove duplicates there can't be` },
-      { lines: [`SELECT ${id}, ${item}, ${amount}`, `FROM ${F.name}`, `WHERE ${item} LIKE '${x}'`, `   OR ${item} LIKE '${y}'`], why: `uses LIKE with no wildcard, which SQLite can't look up in this index (its LIKE ignores case), so it reads every row` },
-    ],
-    moral: 'UNION pays to remove duplicates; when there can\'t be any, UNION ALL (or IN) skips the work.',
-  };
-}, { day: 2 });
-
-add(8, 'distinct-join', ['faster'], (r, D) => {
-  const P = parents(r, D, r.int(4, 5));
-  const C = children(r, D, P, P.rows.map((_, i) => (i === 0 ? 0 : r.int(1, 3))));
-  const [p, c] = [D.P, D.C];
-  const sel = `SELECT ${p.alias}.${p.id}, ${p.alias}.${p.name}`;
-  return {
-    tables: [P, C], indexes: [{ table: c.table, columns: [p.id] }],
-    variants: [
-      { lines: [sel, `FROM ${p.table} AS ${p.alias}`, 'WHERE EXISTS (', '  SELECT 1', `  FROM ${c.table} AS ${c.alias}`, `  WHERE ${c.alias}.${p.id} = ${p.alias}.${p.id}`, ')'],
-        why: `stops at each ${p.one}'s first ${c.one} in the index` },
-      { lines: [`SELECT DISTINCT ${p.alias}.${p.id}, ${p.alias}.${p.name}`, `FROM ${p.table} AS ${p.alias}`, `JOIN ${c.table} AS ${c.alias}`, `  ON ${c.alias}.${p.id} = ${p.alias}.${p.id}`],
-        why: `joins every ${c.one}, making a row for each, then throws away the repeats` },
-      { lines: [sel, `FROM ${p.table} AS ${p.alias}`, `JOIN ${c.table} AS ${c.alias}`, `  ON ${c.alias}.${p.id} = ${p.alias}.${p.id}`, `GROUP BY ${p.alias}.${p.id}, ${p.alias}.${p.name}`],
-        why: `joins every ${c.one}, then groups the repeats back together` },
-    ],
-    moral: 'To ask "has at least one?", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.',
-  };
-}, { day: 5 });
-
-add(8, 'count-exists', ['faster'], (r, D) => {
-  const P = parents(r, D, r.int(4, 5));
-  const C = children(r, D, P, P.rows.map((_, i) => (i === 0 ? 0 : r.int(1, 3))), { distinctAmounts: true });
-  const [p, c] = [D.P, D.C];
-  const sorted = valuesOf(C, c.amount).sort((a, b) => a - b);
-  const k = sorted[Math.floor(sorted.length / 3)];
-  const sub = (first, end) => [`SELECT ${p.alias}.${p.name}`, `FROM ${p.table} AS ${p.alias}`, first, `  SELECT ${first.includes('EXISTS') ? '1' : 'COUNT(*)'}`, `  FROM ${c.table} AS ${c.alias}`,
-    `  WHERE ${c.alias}.${p.id} = ${p.alias}.${p.id}`, `    AND ${c.alias}.${c.amount} > ${k}`, end];
-  return {
-    tables: [P, C], indexes: [{ table: c.table, columns: [p.id] }],
-    variants: [
-      { lines: sub('WHERE EXISTS (', ')'), why: `stops at the first matching ${c.one}` },
-      { lines: sub('WHERE (', ') > 0'), why: `counts every matching ${c.one}, only to ask whether the count is above 0` },
-      { lines: sub('WHERE (', ') >= 1'), why: `counts every matching ${c.one}, only to ask whether the count is at least 1` },
-    ],
-    moral: '"Is there at least one?" is EXISTS: it stops at the first match, where COUNT(*) counts them all.',
-  };
-}, { day: 6 });
 
 // ===== Sunday capstone: a query in steps (WITH), with one trap from the week
 

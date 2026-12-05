@@ -21,8 +21,6 @@ Each day shows one to three small tables (every row, with missing values as a gr
 | Tap the line | Given what the query was *meant* to do, in plain words, tap the line that keeps it from doing that. |
 | Which query? | Given a question in plain words, pick the query that answers it from three or four that look alike. |
 | Which query made this? | Given a result, pick the query that returned it from three or four that look alike: reading data someone else's SQL produced and working back to the query. |
-| Tap the slow line | Performance: the query returns the right rows, with the indexes listed. Tap the line that makes the database do more work than it needs to. |
-| Which does less work? | Performance: three or four queries return the same rows. Pick the one that does the least work. |
 | Does it answer? | An AI assistant wrote a query for a request: tap the line that is off, or "It answers the request" (Saturday and the capstone; about one in five is right as written). |
 
 ## The weekly ramp
@@ -50,24 +48,6 @@ Each day shows one to three small tables (every row, with missing values as a gr
 
 Each explanation quotes what was run, for example "Run: as written it returns 2 rows; with the fix, 4 rows."
 
-## Performance: checked in SQLite, and said so
-
-From Monday 2026-12-07, two days a week end with a performance question on the day's dataset, on a theme the day fits (even weeks Monday and Friday, odd weeks Tuesday and Saturday, on days with at most two questions of their own); Unlimited has them as their own level, Performance. Skills in Stats tracks them as their own concept.
-
-| Day | Template | Lesson |
-| --- | --- | --- |
-| Monday | `math-on-column` | `quantity - 5 > 0` hides the column from its index; `quantity > 5` searches it |
-| Tuesday | `union-all` | UNION pays to remove duplicates there can't be; UNION ALL or IN skips the work |
-| Friday | `distinct-join` | DISTINCT over a join makes a row for every match, then undoes it; EXISTS stops at the first |
-| Saturday | `count-exists` | `(SELECT COUNT(*) …) > 0` counts every match; EXISTS stops at the first |
-
-Speed isn't a result two engines can agree on, so these claims are checked differently, and the game says how:
-
-- **Same rows, in both engines:** every query compared returns the same rows in SQLite and DuckDB, with the indexes listed (created in both).
-- **Less work, in SQLite:** the query said to do less work runs at most three quarters of the other's virtual-machine steps (counted by a progress handler), and for "tap the slow line" SQLite's plan for the slow query shows the step the explanation names (a full SCAN, a temporary B-tree for UNION) and the fix's plan doesn't. No other line's usual change keeps the rows and speeds it up. DuckDB uses its indexes only for point lookups, so it can't back these claims.
-- **Words, not numbers:** explanations say what SQLite does ("reads every row", "stops at the first match"), never step counts or plan text, which change between SQLite versions. The margin is wide so the claims hold on CI's older SQLite too; the tests check them again there.
-- **What the spike ruled out:** a correlated subquery per row is folklore-slow, but in SQLite with an index it did about half the work of the GROUP BY join it was meant to lose to. Patterns like that, where the answer depends on the database, aren't asked.
-
 ## Clarity rules
 
 Enforced by the builder and the tests (from ScaleFables issues #5 and #24):
@@ -80,7 +60,7 @@ Enforced by the builder and the tests (from ScaleFables issues #5 and #24):
 
 ## The bank
 
-`node tools/build-bank.js` (about 10 seconds) writes `puzzles/bank.js`: daily puzzles from launch day through 13 full weeks, and 188 Unlimited questions: 15 for each day of the week, then 5 "Which query made this?" for each day, then 6 for each Saturday LAG/LEAD template, then 30 Performance (5 per template and question type), all added after the first edition so its numbers stay as they were. Templates added after launch carry a `since` week and join the daily rotation then, so a published day keeps its template. The spec asked for four weeks and about 60; the extra matches the family's standards (13 weeks of runway and at least 100 Unlimited puzzles), and costs nothing since every puzzle is generated and checked. The game launched on Friday 2026-12-04, so its first week is that Friday, Saturday and the Sunday capstone; full weeks follow from Monday 2026-12-07.
+`node tools/build-bank.js` (about 10 seconds) writes `puzzles/bank.js`: daily puzzles from launch day through 13 full weeks, and 158 Unlimited questions: 15 for each day of the week, then 5 "Which query made this?" for each day, then 6 for each Saturday LAG/LEAD template, all added after the first edition so its numbers stay as they were. Templates added after launch carry a `since` week and join the daily rotation then, so a published day keeps its template. The spec asked for four weeks and about 60; the extra matches the family's standards (13 weeks of runway and at least 100 Unlimited puzzles), and costs nothing since every puzzle is generated and checked. The game launched on Friday 2026-12-04, so its first week is that Friday, Saturday and the Sunday capstone; full weeks follow from Monday 2026-12-07.
 
 Puzzle versions go up only when a puzzle's content changes, and `test/fixtures/bank-v1.json` pins every published puzzle: the daily puzzles played so far (re-pinned to 2026-12-04 and 05 when "Which query made this?" changed days not yet published) and the first edition's 105 Unlimited puzzles, so later additions can never change a published puzzle. Unlimited has a level picker from Monday to the Sunday capstone, and Skills in Stats tracks each theme.
 
@@ -96,7 +76,7 @@ As for ScaleFables: `.github/workflows/publish.yml` installs DuckDB, tests, buil
 
 ## Tests
 
-`npm test` (Node 20 or later, python3 and DuckDB): the runner keeps only results both engines agree on and refuses a sort with ties; the committed bank is what the builder makes; the published puzzles are unchanged; the bank passes the core checks with the weekly ramp; every answer and every wrong choice is run again in both engines and matches; every tap-the-line answer is the only line whose fix works; every performance claim (the same rows in both engines, clearly less work in SQLite, no other line's change does it) and where performance questions fall; the clarity rules above; and the published site holds only puzzles through today.
+`npm test` (Node 20 or later, python3 and DuckDB): the runner keeps only results both engines agree on and refuses a sort with ties; the committed bank is what the builder makes; the published puzzles are unchanged; the bank passes the core checks with the weekly ramp; every answer and every wrong choice is run again in both engines and matches; every tap-the-line answer is the only line whose fix works; the clarity rules above; and the published site holds only puzzles through today.
 
 ## Icon
 

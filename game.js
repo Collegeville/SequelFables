@@ -5,8 +5,6 @@
 
 (function () {
   const LETTERS = ['A', 'B', 'C', 'D', 'E'];
-  // The kinds answered by tapping a line of the query.
-  const TAPPABLE = new Set(['line', 'judge', 'slow-line']);
 
   function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
@@ -24,7 +22,7 @@
   // ---------- SQL, lightly highlighted: keywords, strings, numbers and NULL
 
   const KEYWORDS = new Set(['SELECT', 'DISTINCT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT', 'IN', 'IS', 'NULL', 'AS', 'ON', 'JOIN', 'LEFT', 'INNER', 'GROUP', 'BY', 'HAVING',
-    'ORDER', 'ASC', 'DESC', 'LIMIT', 'BETWEEN', 'LIKE', 'EXISTS', 'WITH', 'OVER', 'PARTITION', 'COUNT', 'SUM', 'AVG', 'ROUND', 'COALESCE', 'RANK', 'DENSE_RANK', 'ROW_NUMBER', 'LAG', 'LEAD', 'MAX', 'MIN', 'UNION', 'ALL', 'TRIM', 'LOWER']);
+    'ORDER', 'ASC', 'DESC', 'LIMIT', 'BETWEEN', 'LIKE', 'EXISTS', 'WITH', 'OVER', 'PARTITION', 'COUNT', 'SUM', 'AVG', 'ROUND', 'COALESCE', 'RANK', 'DENSE_RANK', 'ROW_NUMBER', 'LAG', 'LEAD', 'MAX', 'MIN']);
   function sqlLine(text) {
     const out = [];
     const re = /('[^']*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)|([^'A-Za-z0-9_]+)/g;
@@ -77,13 +75,11 @@
     const c = puzzle.context;
     const parts = [el('div', { class: 'sq-data' }, c.tables.map((t) => dataTable(t)))];
     if (c.notes?.length) parts.push(el('ul', { class: 'sq-notes' }, c.notes.map((n) => el('li', {}, n))));
-    // Performance questions: the indexes that exist, part of the data.
-    if (c.indexes?.length) parts.push(el('p', { class: 'sq-indexes' }, el('strong', {}, c.indexes.length === 1 ? 'Index: ' : 'Indexes: '), c.indexes.map((ix, i) => [i ? ', ' : '', el('code', {}, ix)])));
     if (c.intent) parts.push(el('p', { class: 'sq-intent' }, c.intent));
     // Which query made this? The result is shown, and the queries are the choices.
     if (c.result) parts.push(el('div', { class: 'sq-data sq-result' }, dataTable({ name: 'Result', ...c.result })));
     if (c.query) {
-      const tappable = TAPPABLE.has(puzzle.kind);
+      const tappable = puzzle.kind === 'line' || puzzle.kind === 'judge';
       parts.push(queryBlock(c.query, tappable ? { play, puzzle } : { highlight: c.highlight ?? null }));
       if (c.highlight != null) parts.push(el('p', { class: 'sq-fixnote' }, `Line ${c.highlight + 1} is the fix.`));
     }
@@ -110,7 +106,7 @@
 
   function choicesFor(puzzle, play) {
     const k = puzzle.kind;
-    if (k === 'line' || k === 'slow-line') return [];
+    if (k === 'line') return [];
     if (k === 'judge') {
       const tried = play.answers.includes(-1);
       const reveal = play.done && puzzle.answer === -1;
@@ -131,7 +127,7 @@
           [el('span', { class: 'cf-letter' }, LETTERS[i]), dataTable(ch, { caption: null, small: true })],
           `Result ${LETTERS[i]}, ${resultWords(ch)}`)))];
     }
-    if (k === 'pick' || k === 'source' || k === 'faster') {
+    if (k === 'pick' || k === 'source') {
       return [el('ul', { class: 'cf-options sq-picks', 'aria-label': 'Choices' },
         puzzle.choices.map((ch, i) => option(i, puzzle, play,
           [el('span', { class: 'cf-letter' }, LETTERS[i]), el('pre', { class: 'sq-choice-query' }, ch.lines.map((l, j) => [j ? '\n' : '', ...sqlLine(l)]))],
@@ -158,7 +154,7 @@
       url: 'https://collegeville.github.io/SequelFables/',
       feedbackUrl: 'https://github.com/Collegeville/SequelFables/issues/new?title=Puzzle%20{id}%20({serial})', // problem reports, from every puzzle
       version: window.SEQUELFABLES_BANK.version, // stamped by the publish; none when opened from disk
-      levelLabels: { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday capstone', 8: 'Performance' },
+      levelLabels: { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday capstone' },
       conceptLabels: {
         basics: 'SELECT, WHERE, ORDER BY',
         conditions: 'Conditions',
@@ -167,7 +163,6 @@
         grouping: 'Grouping',
         subqueries: 'Subqueries and windows',
         capstone: 'Queries in steps',
-        performance: 'Performance',
       },
       help: `
         <h2>How to play</h2>
@@ -180,12 +175,6 @@
           <li><strong>Which query made this?</strong> You see a result: pick the query that returned it.</li>
           <li><strong>Does it answer?</strong> An AI assistant wrote a query for a request. Tap the line that is off, or tap <em>It answers the request</em>.</li>
         </ul>
-        <p>Some days end with a performance question. The rows are already right; the question is how much work it takes to get them, with the indexes listed:</p>
-        <ul>
-          <li><strong>Tap the slow line:</strong> tap the line that makes the database do more work than it needs to.</li>
-          <li><strong>Which does less work?</strong> Every query returns the same rows. Pick the one that does the least work.</li>
-        </ul>
-        <p>Performance claims are checked in SQLite: the queries are run, and the one said to do less work runs clearly fewer steps, with the plan the explanation describes. Other databases plan in their own ways, so these are habits that usually pay, not laws.</p>
         <p>Every answer is a tap, and you get two tries. <span class="sq-null">NULL</span> marks a missing value.</p>
         <p>The queries are standard SQL. Every result, right and wrong, was computed by running the query in two databases, SQLite and DuckDB, which had to agree. Each wrong choice is what a real mistaken query returns.</p>
         <p>The week climbs: Monday is one table with SELECT, WHERE, ORDER BY and LIMIT; Tuesday adds conditions; Wednesday NULLs; Thursday joins; Friday grouping; Saturday subqueries and window functions. Sunday's capstone is a query in steps (WITH) with one trap from the week.</p>
@@ -202,7 +191,6 @@
           <li><strong>NULLs:</strong> why = NULL is never true, what COUNT and AVG skip, and how NOT IN goes wrong.</li>
           <li><strong>Joins:</strong> rows that vanish, rows that multiply, and a WHERE that undoes a LEFT JOIN.</li>
           <li><strong>Grouping:</strong> WHERE or HAVING, and totals inflated by a join.</li>
-          <li><strong>Performance:</strong> keeping a column bare so an index can help, UNION ALL when there are no duplicates to remove, and EXISTS for "at least one".</li>
           <li><strong>Subqueries and windows:</strong> correlation, the top row per group, ties, and looking back or ahead with LAG and LEAD.</li>
         </ol>`,
     },
@@ -218,7 +206,7 @@
     check(puzzle, answer) {
       if (answer === puzzle.answer) return { correct: true, mark: 'hit' };
       // Tapping the line next to the culprit is close.
-      const lines = TAPPABLE.has(puzzle.kind);
+      const lines = puzzle.kind === 'line' || puzzle.kind === 'judge';
       return { correct: false, mark: lines && answer >= 0 && puzzle.answer >= 0 && Math.abs(answer - puzzle.answer) === 1 ? 'near' : 'miss' };
     },
   });

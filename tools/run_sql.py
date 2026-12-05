@@ -12,12 +12,6 @@ and return the same columns and the same rows: in order when it is "ordered" (th
 BY), otherwise as an unordered multiset. "compare": "count" checks only the columns and the number
 of rows, for a query whose rows depend on how an engine breaks a tie (ROW_NUMBER over equal values).
 Numbers compare by value (4 == 4.0), rounded to 9 places. The rows reported are SQLite's.
-
-A database may list "indexes": [{"table", "columns"}], created in both engines. For a database with
-indexes, every query also reports SQLite's plan (the detail lines of EXPLAIN QUERY PLAN) and its
-"steps": how many virtual-machine instructions SQLite ran, counted by a progress handler. These are
-SQLite's alone (DuckDB uses its indexes only for point lookups), and they are used to check a claim
-that one query does less work than another, never shown as numbers.
 """
 import json
 import sqlite3
@@ -54,31 +48,10 @@ def plain(v):
     return f
 
 
-def index_name(ix):
-    return f'{ix["table"]}_{"_".join(ix["columns"])}'
-
-
-def connect(engine, tables, indexes=()):
+def connect(engine, tables):
     conn = sqlite3.connect(":memory:") if engine == "sqlite" else duckdb.connect(":memory:")
     create(conn, tables, engine)
-    for ix in indexes:
-        conn.execute(f'CREATE INDEX {index_name(ix)} ON {ix["table"]} ({", ".join(ix["columns"])})')
     return conn
-
-
-def plan_and_steps(conn, sql):
-    plan = [row[3] for row in conn.execute("EXPLAIN QUERY PLAN " + sql).fetchall()]
-    count = [0]
-
-    def tick():
-        count[0] += 1
-        return 0
-    conn.set_progress_handler(tick, 1)
-    try:
-        conn.execute(sql).fetchall()
-    finally:
-        conn.set_progress_handler(None, 1)
-    return plan, count[0]
 
 
 def run(conn, sql):
@@ -109,8 +82,7 @@ def same(a, b, ordered, compare="rows"):
 def main():
     out = {}
     for db in json.load(sys.stdin):
-        indexes = db.get("indexes") or []
-        conns = {e: connect(e, db["tables"], indexes) for e in ("sqlite", "duckdb")}
+        conns = {e: connect(e, db["tables"]) for e in ("sqlite", "duckdb")}
         for q in db["queries"]:
             res = {}
             for engine, conn in conns.items():
@@ -125,8 +97,6 @@ def main():
             agree = same(a, b, q.get("ordered", False), q.get("compare", "rows"))
             out[q["key"]] = {"ok": agree, "columns": a["columns"], "rows": a["rows"],
                              **({} if agree else {"error": "SQLite and DuckDB disagree", "duckdb": b["rows"]})}
-            if indexes:
-                out[q["key"]]["plan"], out[q["key"]]["steps"] = plan_and_steps(conns["sqlite"], q["sql"])
         for conn in conns.values():
             conn.close()
     json.dump(out, sys.stdout)

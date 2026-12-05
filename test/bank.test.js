@@ -17,7 +17,6 @@ const days = committed.daily;
 const parts = days.flatMap((d) => d.parts);
 const all = [...parts, ...committed.unlimited];
 const unversioned = (list) => list.map(({ puzzleVersion, ...p }) => p);
-const indexesOf = (q) => q.context.indexes?.map((s) => { const [, table, cols] = s.match(/^(\w+) \((.*)\)$/); return { table, columns: cols.split(', ') }; });
 const tablesOf = (q) => q.context.tables.map((t) => ({ name: t.name, columns: t.columns.map((c, i) => ({ name: c, type: t.rows.some((r) => typeof r[i] === 'string') ? 'text' : 'int' })), rows: t.rows }));
 
 test('the runner keeps only results both engines agree on', () => {
@@ -65,7 +64,7 @@ test('the bank passes the core checks, with the weekly ramp and a Sunday capston
   const themes = ['capstone', 'basics', 'conditions', 'nulls', 'joins', 'grouping', 'subqueries']; // by weekday, Sunday first
   for (const [i, day] of days.entries()) {
     if (i) assert.equal(day.date, Fables.addDays(days[i - 1].date, 1), `${day.id} follows the day before`);
-    assert.deepEqual(day.concepts.filter((c) => c !== 'performance'), [themes[Fables.weekday(day.date)]], day.id);
+    assert.deepEqual(day.concepts, [themes[Fables.weekday(day.date)]], day.id);
     assert.ok(day.parts.length >= 2 && day.parts.length <= 3, day.id);
     assert.ok(day.parts.at(-1).moral, `${day.id} has no moral`);
     for (const p of day.parts) assert.equal(p.maxAttempts, 2, p.id);
@@ -76,7 +75,7 @@ test('the bank passes the core checks, with the weekly ramp and a Sunday capston
 
 test('Unlimited: about 60 or more, every level from Monday to the capstone', () => {
   assert.ok(committed.unlimited.length >= 60);
-  for (let level = 1; level <= 8; level++) assert.ok(committed.unlimited.filter((p) => p.level === level).length >= 8, `level ${level}`);
+  for (let level = 1; level <= 7; level++) assert.ok(committed.unlimited.filter((p) => p.level === level).length >= 8, `level ${level}`);
   for (const p of committed.unlimited) assert.ok(p.moral && p.explanation, p.id);
 });
 
@@ -147,10 +146,10 @@ test('a tap-the-line answer is the only line whose fix gives what was meant', ()
 
 // ---------- clarity rules (spec section 5)
 
-const KEYWORDS = /\b(select|from|where|and|or|not|in|is|null|as|on|join|left|group|by|having|order|asc|desc|limit|between|like|exists|with|over|partition|distinct|count|sum|avg|round|coalesce|rank|dense_rank|row_number|lag|lead|union|all|trim|lower)\b/;
+const KEYWORDS = /\b(select|from|where|and|or|not|in|is|null|as|on|join|left|group|by|having|order|asc|desc|limit|between|like|exists|with|over|partition|distinct|count|sum|avg|round|coalesce|rank|dense_rank|row_number|lag|lead)\b/;
 const CLAUSES = /\b(SELECT|FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|JOIN|ON)\b/g;
 const outsideParens = (line) => { let depth = 0; return [...line].map((ch) => { if (ch === '(') depth++; if (ch === ')') depth--; return depth > 0 && ch !== '(' ? ' ' : ch; }).join(''); };
-const queriesIn = (q) => [q.context.query, ...(['pick', 'source', 'faster'].includes(q.kind) ? q.choices.map((c) => c.lines) : [])].filter(Boolean);
+const queriesIn = (q) => [q.context.query, ...(q.kind === 'pick' || q.kind === 'source' ? q.choices.map((c) => c.lines) : [])].filter(Boolean);
 
 test('the data is always shown: every table the query reads, every row, NULL as NULL', () => {
   for (const q of all) {
@@ -234,8 +233,7 @@ test('"Which query made this?" shows a result, opens its day, and gives nothing 
     assert.equal(k, 0, `${day.id}: a later question would show the query first`);
     const q = day.parts[0];
     const answer = q.choices[q.answer].lines;
-    // A performance question at the end is a scenario of its own, with its own tables.
-    for (const later of day.parts.slice(1).filter((p) => p.concept !== 'performance')) {
+    for (const later of day.parts.slice(1)) {
       assert.ok(later.kind === 'line' || later.kind === 'judge', `${day.id}: a ${later.kind} question would be given away by the result shown`);
       if (!later.fix) continue;
       for (const [i, c] of q.choices.entries()) {
@@ -253,53 +251,6 @@ test('LAG and LEAD join the Saturday rotation after the published puzzles, and U
   assert.ok(lagDays.length >= 4);
   for (const d of lagDays) assert.ok(d.date >= '2026-12-07' && Fables.weekday(d.date) === 6, d.id);
   for (const key of keys) assert.ok(committed.unlimited.filter((p) => p.scenario === key).length >= 4, key);
-});
-
-// ---------- performance (checked in SQLite; the rows in both engines)
-
-const LESS_WORK = 0.75;
-test('performance claims hold: the same rows in both engines, and clearly less work in SQLite', () => {
-  const perf = all.filter((q) => q.kind === 'slow-line' || q.kind === 'faster');
-  assert.ok(perf.length >= 40);
-  const jobs = perf.map((q) => {
-    assert.ok(q.context.indexes?.length, `${q.id}: the indexes are shown`);
-    const lines = q.kind === 'faster' ? q.choices.map((c) => c.lines) : [q.context.query, q.context.query.map((l, i) => (i === q.fix.line ? q.fix.text : l))];
-    const others = q.kind === 'slow-line' ? q.context.query.flatMap((_, i) => (i === q.answer ? [] : alternatives(q.context.query, i))) : [];
-    return { tables: tablesOf(q), indexes: indexesOf(q), queries: [...lines, ...others].map((l) => ({ lines: l })), lines, others };
-  });
-  const res = runAll(jobs);
-  jobs.forEach((j, d) => {
-    const q = perf[d];
-    const ran = j.lines.map((l) => res(d)(l));
-    for (const r of ran) assert.ok(r.ok, `${q.id}: ${r.error}`);
-    for (const r of ran) assert.ok(sameResult(r, ran[0], false), `${q.id}: not the same rows`);
-    if (q.kind === 'faster') {
-      const best = ran[q.answer];
-      for (const [i, r] of ran.entries()) if (i !== q.answer) assert.ok(best.steps <= r.steps * LESS_WORK, `${q.id}: choice ${i} is not clearly more work (${r.steps} and ${best.steps} steps)`);
-    } else {
-      const [slow, fast] = ran;
-      assert.ok(fast.steps <= slow.steps * LESS_WORK, `${q.id}: the fix is not clearly less work`);
-      // Another line's change that keeps the rows must not do the same.
-      for (const alt of j.others) {
-        const r = res(d)(alt);
-        assert.ok(!(r.ok && sameResult(r, slow, false) && r.steps <= slow.steps * LESS_WORK), `${q.id}: another line's change also speeds it up: ${alt.join(' / ')}`);
-      }
-    }
-  });
-});
-
-test('performance is woven into the daily: last on its day, from 2026-12-07, on themes it fits', () => {
-  const woven = days.filter((d) => d.concepts.includes('performance'));
-  assert.ok(woven.length >= 20);
-  for (const d of woven) {
-    assert.ok(d.date >= '2026-12-07', d.id);
-    assert.ok([1, 2, 5, 6].includes(Fables.weekday(d.date)), `${d.id} on weekday ${Fables.weekday(d.date)}`);
-    const q = d.parts.at(-1);
-    assert.ok(['slow-line', 'faster'].includes(q.kind) && q.concept === 'performance' && q.moral, d.id);
-    assert.ok(d.parts.slice(0, -1).every((p) => p.concept !== 'performance'), d.id);
-  }
-  for (const kind of ['slow-line', 'faster']) assert.ok(woven.some((d) => d.parts.at(-1).kind === kind), kind);
-  assert.ok(committed.unlimited.filter((p) => p.level === 8 && p.concept === 'performance').length >= 20);
 });
 
 test('explanations quote what was run', () => {
