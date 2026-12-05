@@ -5776,154 +5776,18 @@ window.SEQUELFABLES_BANK = {
      "explanation": "Run on this data, the right one returns 4 rows. Joining holds too adds each loan once per hold (4 rows). COUNT counts the loans instead of adding them up (4 rows). SUM(DISTINCT …) adds two loans of the same days_out only once (4 rows).",
      "concept": "grouping",
      "moral": "A SUM after an extra join adds the same rows more than once."
-    },
-    {
-     "id": "sq-d-0015c",
-     "maxAttempts": 2,
-     "kind": "faster",
-     "label": "Which does less work?",
-     "context": {
-      "tables": [
-       {
-        "name": "members",
-        "columns": [
-         "member_id",
-         "member_name",
-         "branch"
-        ],
-        "rows": [
-         [
-          1,
-          "Ava",
-          "Eastside"
-         ],
-         [
-          2,
-          "Ben",
-          "Main"
-         ],
-         [
-          3,
-          "Ivy",
-          "Main"
-         ],
-         [
-          4,
-          "Eli",
-          "Main"
-         ]
-        ]
-       },
-       {
-        "name": "loans",
-        "columns": [
-         "loan_id",
-         "member_id",
-         "book_title",
-         "days_out"
-        ],
-        "rows": [
-         [
-          101,
-          3,
-          "Paper Moons",
-          16
-         ],
-         [
-          102,
-          2,
-          "Small Engines",
-          16
-         ],
-         [
-          103,
-          3,
-          "Paper Kites",
-          11
-         ],
-         [
-          104,
-          4,
-          "North Wind",
-          18
-         ],
-         [
-          105,
-          3,
-          "Small Engines",
-          25
-         ],
-         [
-          106,
-          2,
-          "North Wind",
-          25
-         ],
-         [
-          107,
-          2,
-          "The Salt Road",
-          10
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "days_out is how many days the book was out."
-      ],
-      "indexes": [
-       "loans (member_id)"
-      ]
-     },
-     "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT m.member_id, m.member_name",
-        "FROM members AS m",
-        "JOIN loans AS l",
-        "  ON l.member_id = m.member_id",
-        "GROUP BY m.member_id, m.member_name"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT DISTINCT m.member_id, m.member_name",
-        "FROM members AS m",
-        "JOIN loans AS l",
-        "  ON l.member_id = m.member_id"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT m.member_id, m.member_name",
-        "FROM members AS m",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM loans AS l",
-        "  WHERE l.member_id = m.member_id",
-        ")"
-       ]
-      }
-     ],
-     "answer": 2,
-     "explanation": "Run: all return the same 3 rows. Query C stops at each member's first loan in the index. Query A joins every loan, then groups the repeats back together. Query B joins every loan, making a row for each, then throws away the repeats.",
-     "moral": "To ask \"has at least one?\", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.",
-     "concept": "performance"
     }
    ],
    "concepts": [
-    "grouping",
-    "performance"
+    "grouping"
    ],
    "scenario": "fan-out-sum",
-   "performance": "distinct-join",
    "dataset": "library",
    "capstone": false,
-   "difficulty": 5.3,
+   "difficulty": 5.2,
    "difficultyInputs": {
     "level": 5,
-    "questions": 3
+    "questions": 2
    },
    "date": "2026-12-18",
    "level": 5,
@@ -6215,18 +6079,163 @@ window.SEQUELFABLES_BANK = {
      "explanation": "Line 5: ROW_NUMBER gives place 1 to the first row in the window's order. ORDER BY minutes ASC puts the smallest first, so it keeps each rider's smallest. DESC keeps the largest. Run: as written it returns 3 rows, (1, Mill St, 51) (2, Mill Pond, 73) (3, Hilltop, 67); with the fix, 3 rows, (1, Mill St, 79) (2, Mill St, 75) (3, Hilltop, 87).",
      "concept": "subqueries",
      "moral": "For the top row per group, the window's ORDER BY decides what \"top\" means."
+    },
+    {
+     "id": "sq-d-0016c",
+     "maxAttempts": 2,
+     "kind": "faster",
+     "label": "Which does less work?",
+     "context": {
+      "tables": [
+       {
+        "name": "riders",
+        "columns": [
+         "rider_id",
+         "rider_name",
+         "plan"
+        ],
+        "rows": [
+         [
+          1,
+          "Emi",
+          "monthly"
+         ],
+         [
+          2,
+          "Wes",
+          "monthly"
+         ],
+         [
+          3,
+          "Lena",
+          "yearly"
+         ],
+         [
+          4,
+          "Kira",
+          "yearly"
+         ]
+        ]
+       },
+       {
+        "name": "rentals",
+        "columns": [
+         "rental_id",
+         "rider_id",
+         "station",
+         "minutes"
+        ],
+        "rows": [
+         [
+          101,
+          2,
+          "Mill Pond",
+          51
+         ],
+         [
+          102,
+          3,
+          "Mill Pond",
+          36
+         ],
+         [
+          103,
+          2,
+          "Park Gate",
+          89
+         ],
+         [
+          104,
+          4,
+          "Riverside",
+          73
+         ],
+         [
+          105,
+          3,
+          "Market",
+          58
+         ],
+         [
+          106,
+          3,
+          "Depot",
+          81
+         ],
+         [
+          107,
+          2,
+          "Park Gate",
+          17
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "station is where the rental started.",
+       "minutes is how long the bike was out."
+      ],
+      "indexes": [
+       "rentals (rider_id)"
+      ]
+     },
+     "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
+     "choices": [
+      {
+       "lines": [
+        "SELECT r.rider_name",
+        "FROM riders AS r",
+        "WHERE EXISTS (",
+        "  SELECT 1",
+        "  FROM rentals AS b",
+        "  WHERE b.rider_id = r.rider_id",
+        "    AND b.minutes > 51",
+        ")"
+       ]
+      },
+      {
+       "lines": [
+        "SELECT r.rider_name",
+        "FROM riders AS r",
+        "WHERE (",
+        "  SELECT COUNT(*)",
+        "  FROM rentals AS b",
+        "  WHERE b.rider_id = r.rider_id",
+        "    AND b.minutes > 51",
+        ") > 0"
+       ]
+      },
+      {
+       "lines": [
+        "SELECT r.rider_name",
+        "FROM riders AS r",
+        "WHERE (",
+        "  SELECT COUNT(*)",
+        "  FROM rentals AS b",
+        "  WHERE b.rider_id = r.rider_id",
+        "    AND b.minutes > 51",
+        ") >= 1"
+       ]
+      }
+     ],
+     "answer": 0,
+     "explanation": "Run: all return the same 3 rows. Query A stops at the first matching rental. Query B counts every matching rental, only to ask whether the count is above 0. Query C counts every matching rental, only to ask whether the count is at least 1.",
+     "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
+     "concept": "performance"
     }
    ],
    "concepts": [
-    "subqueries"
+    "subqueries",
+    "performance"
    ],
    "scenario": "top-per-group",
+   "performance": "count-exists",
    "dataset": "bikes",
    "capstone": false,
-   "difficulty": 6.2,
+   "difficulty": 6.3,
    "difficultyInputs": {
     "level": 6,
-    "questions": 2
+    "questions": 3
    },
    "date": "2026-12-19",
    "level": 6,
@@ -7334,8 +7343,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0019c",
      "maxAttempts": 2,
-     "kind": "faster",
-     "label": "Which does less work?",
+     "kind": "slow-line",
+     "label": "Tap the slow line",
      "context": {
       "tables": [
        {
@@ -7349,51 +7358,51 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           101,
-          "Uma",
+          "Dina",
           "Lamplight",
-          26
+          30
          ],
          [
           102,
-          "Omar",
+          "Ike",
           "Paper Kites",
-          12
+          14
          ],
          [
           103,
-          "Milo",
-          "The Salt Road",
-          21
-         ],
-         [
-          104,
-          "Vic",
+          "Kira",
           "Paper Moons",
-          22
-         ],
-         [
-          105,
-          "Maya",
-          "North Wind",
           8
          ],
          [
+          104,
+          "Sami",
+          "North Wind",
+          26
+         ],
+         [
+          105,
+          "Yara",
+          "North Wind",
+          5
+         ],
+         [
           106,
-          "Maya",
-          "Paper Moons",
-          25
+          "Sami",
+          "A Map of Winter",
+          28
          ],
          [
           107,
-          "Vic",
-          "River of Lamps",
-          3
+          "Kira",
+          "Paper Kites",
+          6
          ],
          [
           108,
-          "Omar",
+          "Dina",
           "A Map of Winter",
-          9
+          20
          ]
         ]
        }
@@ -7403,39 +7412,24 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "loans (book_title)"
+      ],
+      "query": [
+       "SELECT loan_id, book_title, days_out",
+       "FROM loans",
+       "WHERE book_title = 'Paper Kites'",
+       "UNION",
+       "SELECT loan_id, book_title, days_out",
+       "FROM loans",
+       "WHERE book_title = 'North Wind'"
       ]
      },
-     "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT loan_id, book_title, days_out",
-        "FROM loans",
-        "WHERE book_title IN ('Paper Moons', 'North Wind')"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT loan_id, book_title, days_out",
-        "FROM loans",
-        "WHERE book_title = 'Paper Moons'",
-        "UNION",
-        "SELECT loan_id, book_title, days_out",
-        "FROM loans",
-        "WHERE book_title = 'North Wind'"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT loan_id, book_title, days_out",
-        "FROM loans",
-        "WHERE book_title LIKE 'Paper Moons'",
-        "   OR book_title LIKE 'North Wind'"
-       ]
-      }
-     ],
-     "answer": 0,
-     "explanation": "Run: all return the same 3 rows. Query A searches the index on book_title once for each value. Query B runs two queries, then sorts and compares their rows to remove duplicates there can't be. Query C uses LIKE with no wildcard, which SQLite can't look up in this index (its LIKE ignores case), so it reads every row.",
+     "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
+     "answer": 3,
+     "fix": {
+      "line": 3,
+      "text": "UNION ALL"
+     },
+     "explanation": "Line 4: UNION removes duplicate rows, so SQLite compares every row from both halves with the others. There can't be any here: every row has its own loan_id, and no row is both Paper Kites and North Wind. UNION ALL skips the check. Run: with the fix it returns the same 4 rows, and SQLite does less work.",
      "moral": "UNION pays to remove duplicates; when there can't be any, UNION ALL (or IN) skips the work.",
      "concept": "performance"
     }
@@ -11137,147 +11131,18 @@ window.SEQUELFABLES_BANK = {
      "explanation": "Run on this data, the right one returns one row: neighbor_name Farah, total_days 27. WHERE filters single borrows before grouping, so it adds up only the big ones (no rows). HAVING … < turns the comparison around (one row: neighbor_name Rhea, total_days 13). >= also keeps a total of exactly 18 (2 rows).",
      "concept": "grouping",
      "moral": "WHERE filters rows before grouping; HAVING filters the groups after."
-    },
-    {
-     "id": "sq-d-0029c",
-     "maxAttempts": 2,
-     "kind": "faster",
-     "label": "Which does less work?",
-     "context": {
-      "tables": [
-       {
-        "name": "neighbors",
-        "columns": [
-         "neighbor_id",
-         "neighbor_name",
-         "street"
-        ],
-        "rows": [
-         [
-          1,
-          "Omar",
-          "Elm"
-         ],
-         [
-          2,
-          "Vera",
-          "Birch"
-         ],
-         [
-          3,
-          "Gil",
-          "Birch"
-         ],
-         [
-          4,
-          "Ava",
-          "Oak"
-         ],
-         [
-          5,
-          "Nia",
-          "Birch"
-         ]
-        ]
-       },
-       {
-        "name": "borrows",
-        "columns": [
-         "borrow_id",
-         "neighbor_id",
-         "tool",
-         "days"
-        ],
-        "rows": [
-         [
-          101,
-          2,
-          "stapler",
-          1
-         ],
-         [
-          102,
-          5,
-          "rake",
-          2
-         ],
-         [
-          103,
-          5,
-          "tile saw",
-          6
-         ],
-         [
-          104,
-          4,
-          "rake",
-          12
-         ],
-         [
-          105,
-          3,
-          "tile saw",
-          14
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "days is how long the tool was out."
-      ],
-      "indexes": [
-       "borrows (neighbor_id)"
-      ]
-     },
-     "prompt": "These queries all return the same 4 rows here, with the index listed. Which one does the least work in SQLite?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT n.neighbor_id, n.neighbor_name",
-        "FROM neighbors AS n",
-        "JOIN borrows AS b",
-        "  ON b.neighbor_id = n.neighbor_id",
-        "GROUP BY n.neighbor_id, n.neighbor_name"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT DISTINCT n.neighbor_id, n.neighbor_name",
-        "FROM neighbors AS n",
-        "JOIN borrows AS b",
-        "  ON b.neighbor_id = n.neighbor_id"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT n.neighbor_id, n.neighbor_name",
-        "FROM neighbors AS n",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM borrows AS b",
-        "  WHERE b.neighbor_id = n.neighbor_id",
-        ")"
-       ]
-      }
-     ],
-     "answer": 2,
-     "explanation": "Run: all return the same 4 rows. Query C stops at each neighbor's first borrow in the index. Query A joins every borrow, then groups the repeats back together. Query B joins every borrow, making a row for each, then throws away the repeats.",
-     "moral": "To ask \"has at least one?\", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.",
-     "concept": "performance"
     }
    ],
    "concepts": [
-    "grouping",
-    "performance"
+    "grouping"
    ],
    "scenario": "where-having",
-   "performance": "distinct-join",
    "dataset": "tools",
    "capstone": false,
-   "difficulty": 5.3,
+   "difficulty": 5.2,
    "difficultyInputs": {
     "level": 5,
-    "questions": 3
+    "questions": 2
    },
    "date": "2027-01-01",
    "level": 5,
@@ -11552,18 +11417,157 @@ window.SEQUELFABLES_BANK = {
      "explanation": "Line 6: The subquery compares h.gardener_id with itself, so it doesn't look at this gardener at all: if any harvest anywhere is over 14, every gardener comes back. Run: as written it returns 5 rows; with the fix, one row: gardener_name Wes.",
      "concept": "subqueries",
      "moral": "EXISTS is only as good as the condition that ties it to the outer row."
+    },
+    {
+     "id": "sq-d-0030c",
+     "maxAttempts": 2,
+     "kind": "faster",
+     "label": "Which does less work?",
+     "context": {
+      "tables": [
+       {
+        "name": "gardeners",
+        "columns": [
+         "gardener_id",
+         "gardener_name",
+         "plot_row"
+        ],
+        "rows": [
+         [
+          1,
+          "Dev",
+          "South"
+         ],
+         [
+          2,
+          "Hal",
+          "Middle"
+         ],
+         [
+          3,
+          "Pia",
+          "North"
+         ],
+         [
+          4,
+          "Eli",
+          "Middle"
+         ]
+        ]
+       },
+       {
+        "name": "harvests",
+        "columns": [
+         "harvest_id",
+         "gardener_id",
+         "crop",
+         "kilograms"
+        ],
+        "rows": [
+         [
+          101,
+          3,
+          "leeks",
+          10
+         ],
+         [
+          102,
+          3,
+          "beets",
+          5
+         ],
+         [
+          103,
+          4,
+          "tomatoes",
+          9
+         ],
+         [
+          104,
+          4,
+          "tomatoes",
+          6
+         ],
+         [
+          105,
+          3,
+          "carrots",
+          14
+         ],
+         [
+          106,
+          2,
+          "squash",
+          17
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "plot_row is which row of plots the gardener has.",
+       "kilograms is the weight of the harvest."
+      ],
+      "indexes": [
+       "harvests (gardener_id)"
+      ]
+     },
+     "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
+     "choices": [
+      {
+       "lines": [
+        "SELECT g.gardener_name",
+        "FROM gardeners AS g",
+        "WHERE (",
+        "  SELECT COUNT(*)",
+        "  FROM harvests AS h",
+        "  WHERE h.gardener_id = g.gardener_id",
+        "    AND h.kilograms > 9",
+        ") > 0"
+       ]
+      },
+      {
+       "lines": [
+        "SELECT g.gardener_name",
+        "FROM gardeners AS g",
+        "WHERE EXISTS (",
+        "  SELECT 1",
+        "  FROM harvests AS h",
+        "  WHERE h.gardener_id = g.gardener_id",
+        "    AND h.kilograms > 9",
+        ")"
+       ]
+      },
+      {
+       "lines": [
+        "SELECT g.gardener_name",
+        "FROM gardeners AS g",
+        "WHERE (",
+        "  SELECT COUNT(*)",
+        "  FROM harvests AS h",
+        "  WHERE h.gardener_id = g.gardener_id",
+        "    AND h.kilograms > 9",
+        ") >= 1"
+       ]
+      }
+     ],
+     "answer": 1,
+     "explanation": "Run: all return the same 2 rows. Query B stops at the first matching harvest. Query A counts every matching harvest, only to ask whether the count is above 0. Query C counts every matching harvest, only to ask whether the count is at least 1.",
+     "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
+     "concept": "performance"
     }
    ],
    "concepts": [
-    "subqueries"
+    "subqueries",
+    "performance"
    ],
    "scenario": "exists",
+   "performance": "count-exists",
    "dataset": "garden",
    "capstone": false,
-   "difficulty": 6.2,
+   "difficulty": 6.3,
    "difficultyInputs": {
     "level": 6,
-    "questions": 2
+    "questions": 3
    },
    "date": "2027-01-02",
    "level": 6,
@@ -16616,153 +16620,18 @@ window.SEQUELFABLES_BANK = {
      "explanation": "Run on this data, the right one returns 4 rows. Joining absences too adds each enrollment once per absence (4 rows). SUM(DISTINCT …) adds two enrollments of the same hours only once (4 rows). COUNT counts the enrollments instead of adding them up (4 rows).",
      "concept": "grouping",
      "moral": "A SUM after an extra join adds the same rows more than once."
-    },
-    {
-     "id": "sq-d-0043c",
-     "maxAttempts": 2,
-     "kind": "faster",
-     "label": "Which does less work?",
-     "context": {
-      "tables": [
-       {
-        "name": "students",
-        "columns": [
-         "student_id",
-         "student_name",
-         "homeroom"
-        ],
-        "rows": [
-         [
-          1,
-          "Eli",
-          "Room 7"
-         ],
-         [
-          2,
-          "Uma",
-          "Room 9"
-         ],
-         [
-          3,
-          "Otto",
-          "Room 9"
-         ],
-         [
-          4,
-          "Farah",
-          "Room 7"
-         ],
-         [
-          5,
-          "Tess",
-          "Room 4"
-         ]
-        ]
-       },
-       {
-        "name": "enrollments",
-        "columns": [
-         "enrollment_id",
-         "student_id",
-         "course",
-         "hours"
-        ],
-        "rows": [
-         [
-          101,
-          5,
-          "art",
-          2
-         ],
-         [
-          102,
-          5,
-          "botany",
-          7
-         ],
-         [
-          103,
-          5,
-          "robotics",
-          3
-         ],
-         [
-          104,
-          3,
-          "algebra",
-          10
-         ],
-         [
-          105,
-          4,
-          "botany",
-          10
-         ],
-         [
-          106,
-          2,
-          "biology",
-          6
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "hours is class time each week."
-      ],
-      "indexes": [
-       "enrollments (student_id)"
-      ]
-     },
-     "prompt": "These queries all return the same 4 rows here, with the index listed. Which one does the least work in SQLite?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT DISTINCT s.student_id, s.student_name",
-        "FROM students AS s",
-        "JOIN enrollments AS e",
-        "  ON e.student_id = s.student_id"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT s.student_id, s.student_name",
-        "FROM students AS s",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM enrollments AS e",
-        "  WHERE e.student_id = s.student_id",
-        ")"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT s.student_id, s.student_name",
-        "FROM students AS s",
-        "JOIN enrollments AS e",
-        "  ON e.student_id = s.student_id",
-        "GROUP BY s.student_id, s.student_name"
-       ]
-      }
-     ],
-     "answer": 1,
-     "explanation": "Run: all return the same 4 rows. Query B stops at each student's first enrollment in the index. Query A joins every enrollment, making a row for each, then throws away the repeats. Query C joins every enrollment, then groups the repeats back together.",
-     "moral": "To ask \"has at least one?\", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.",
-     "concept": "performance"
     }
    ],
    "concepts": [
-    "grouping",
-    "performance"
+    "grouping"
    ],
    "scenario": "fan-out-sum",
-   "performance": "distinct-join",
    "dataset": "classes",
    "capstone": false,
-   "difficulty": 5.3,
+   "difficulty": 5.2,
    "difficultyInputs": {
     "level": 5,
-    "questions": 3
+    "questions": 2
    },
    "date": "2027-01-15",
    "level": 5,
@@ -17098,18 +16967,155 @@ window.SEQUELFABLES_BANK = {
      "explanation": "Run: it returns 2 rows. The others are what you'd get with > 0: the rises; without PARTITION BY, so each order is compared with the one before it, whoever's it was; or with COALESCE(change, 0), which counts each customer's first order as no change.",
      "concept": "subqueries",
      "moral": "A group's first row has nothing before it: LAG gives NULL there, and NULL fails every comparison."
+    },
+    {
+     "id": "sq-d-0044c",
+     "maxAttempts": 2,
+     "kind": "faster",
+     "label": "Which does less work?",
+     "context": {
+      "tables": [
+       {
+        "name": "customers",
+        "columns": [
+         "customer_id",
+         "customer_name",
+         "city"
+        ],
+        "rows": [
+         [
+          1,
+          "Ike",
+          "Cedar Falls"
+         ],
+         [
+          2,
+          "Farah",
+          "Cedar Falls"
+         ],
+         [
+          3,
+          "Uma",
+          "Brookline"
+         ],
+         [
+          4,
+          "Dina",
+          "Ashford"
+         ],
+         [
+          5,
+          "Vera",
+          "Ashford"
+         ]
+        ]
+       },
+       {
+        "name": "orders",
+        "columns": [
+         "order_id",
+         "customer_id",
+         "item",
+         "quantity"
+        ],
+        "rows": [
+         [
+          101,
+          2,
+          "cookie",
+          2
+         ],
+         [
+          102,
+          4,
+          "pie",
+          1
+         ],
+         [
+          103,
+          5,
+          "pie",
+          11
+         ],
+         [
+          104,
+          5,
+          "scone",
+          9
+         ],
+         [
+          105,
+          3,
+          "cookie",
+          5
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "quantity is how many items are in the order."
+      ],
+      "indexes": [
+       "orders (customer_id)"
+      ]
+     },
+     "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
+     "choices": [
+      {
+       "lines": [
+        "SELECT c.customer_name",
+        "FROM customers AS c",
+        "WHERE (",
+        "  SELECT COUNT(*)",
+        "  FROM orders AS o",
+        "  WHERE o.customer_id = c.customer_id",
+        "    AND o.quantity > 2",
+        ") >= 1"
+       ]
+      },
+      {
+       "lines": [
+        "SELECT c.customer_name",
+        "FROM customers AS c",
+        "WHERE (",
+        "  SELECT COUNT(*)",
+        "  FROM orders AS o",
+        "  WHERE o.customer_id = c.customer_id",
+        "    AND o.quantity > 2",
+        ") > 0"
+       ]
+      },
+      {
+       "lines": [
+        "SELECT c.customer_name",
+        "FROM customers AS c",
+        "WHERE EXISTS (",
+        "  SELECT 1",
+        "  FROM orders AS o",
+        "  WHERE o.customer_id = c.customer_id",
+        "    AND o.quantity > 2",
+        ")"
+       ]
+      }
+     ],
+     "answer": 2,
+     "explanation": "Run: all return the same 2 rows. Query C stops at the first matching order. Query A counts every matching order, only to ask whether the count is at least 1. Query B counts every matching order, only to ask whether the count is above 0.",
+     "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
+     "concept": "performance"
     }
    ],
    "concepts": [
-    "subqueries"
+    "subqueries",
+    "performance"
    ],
    "scenario": "lag-null",
+   "performance": "count-exists",
    "dataset": "bakery",
    "capstone": false,
-   "difficulty": 6.2,
+   "difficulty": 6.3,
    "difficultyInputs": {
     "level": 6,
-    "questions": 2
+    "questions": 3
    },
    "date": "2027-01-16",
    "level": 6,
@@ -18204,8 +18210,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0047c",
      "maxAttempts": 2,
-     "kind": "faster",
-     "label": "Which does less work?",
+     "kind": "slow-line",
+     "label": "Tap the slow line",
      "context": {
       "tables": [
        {
@@ -18219,39 +18225,39 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           101,
-          "Nia",
+          "Vera",
           "A Map of Winter",
-          8
+          17
          ],
          [
           102,
-          "Vic",
-          "Lamplight",
-          13
+          "Pax",
+          "A Map of Winter",
+          22
          ],
          [
           103,
-          "Omar",
-          "Small Engines",
-          28
+          "Rosa",
+          "North Wind",
+          30
          ],
          [
           104,
-          "Wes",
-          "Paper Kites",
-          29
+          "Nia",
+          "Paper Moons",
+          16
          ],
          [
           105,
-          "Vera",
-          "River of Lamps",
-          15
+          "Dina",
+          "The Salt Road",
+          2
          ],
          [
           106,
-          "Omar",
-          "Paper Moons",
-          20
+          "Dina",
+          "Paper Kites",
+          29
          ]
         ]
        }
@@ -18261,39 +18267,24 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "loans (book_title)"
+      ],
+      "query": [
+       "SELECT loan_id, book_title, days_out",
+       "FROM loans",
+       "WHERE book_title = 'A Map of Winter'",
+       "UNION",
+       "SELECT loan_id, book_title, days_out",
+       "FROM loans",
+       "WHERE book_title = 'Paper Kites'"
       ]
      },
-     "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT loan_id, book_title, days_out",
-        "FROM loans",
-        "WHERE book_title LIKE 'Lamplight'",
-        "   OR book_title LIKE 'Small Engines'"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT loan_id, book_title, days_out",
-        "FROM loans",
-        "WHERE book_title IN ('Lamplight', 'Small Engines')"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT loan_id, book_title, days_out",
-        "FROM loans",
-        "WHERE book_title = 'Lamplight'",
-        "UNION",
-        "SELECT loan_id, book_title, days_out",
-        "FROM loans",
-        "WHERE book_title = 'Small Engines'"
-       ]
-      }
-     ],
-     "answer": 1,
-     "explanation": "Run: all return the same 2 rows. Query B searches the index on book_title once for each value. Query A uses LIKE with no wildcard, which SQLite can't look up in this index (its LIKE ignores case), so it reads every row. Query C runs two queries, then sorts and compares their rows to remove duplicates there can't be.",
+     "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
+     "answer": 3,
+     "fix": {
+      "line": 3,
+      "text": "UNION ALL"
+     },
+     "explanation": "Line 4: UNION removes duplicate rows, so SQLite compares every row from both halves with the others. There can't be any here: every row has its own loan_id, and no row is both A Map of Winter and Paper Kites. UNION ALL skips the check. Run: with the fix it returns the same 3 rows, and SQLite does less work.",
      "moral": "UNION pays to remove duplicates; when there can't be any, UNION ALL (or IN) skips the work.",
      "concept": "performance"
     }
@@ -21754,165 +21745,18 @@ window.SEQUELFABLES_BANK = {
      "explanation": "Run on this data, the right one returns one row: neighbor_name Yara, total_days 29. >= also keeps a total of exactly 21 (2 rows). HAVING … < turns the comparison around (one row: neighbor_name Maya, total_days 11). WHERE filters single borrows before grouping, so it adds up only the big ones (no rows).",
      "concept": "grouping",
      "moral": "WHERE filters rows before grouping; HAVING filters the groups after."
-    },
-    {
-     "id": "sq-d-0057c",
-     "maxAttempts": 2,
-     "kind": "faster",
-     "label": "Which does less work?",
-     "context": {
-      "tables": [
-       {
-        "name": "neighbors",
-        "columns": [
-         "neighbor_id",
-         "neighbor_name",
-         "street"
-        ],
-        "rows": [
-         [
-          1,
-          "Rosa",
-          "Birch"
-         ],
-         [
-          2,
-          "Lena",
-          "Oak"
-         ],
-         [
-          3,
-          "Seth",
-          "Birch"
-         ],
-         [
-          4,
-          "Kai",
-          "Elm"
-         ],
-         [
-          5,
-          "Zoe",
-          "Birch"
-         ]
-        ]
-       },
-       {
-        "name": "borrows",
-        "columns": [
-         "borrow_id",
-         "neighbor_id",
-         "tool",
-         "days"
-        ],
-        "rows": [
-         [
-          101,
-          3,
-          "ladder",
-          6
-         ],
-         [
-          102,
-          4,
-          "sander",
-          12
-         ],
-         [
-          103,
-          3,
-          "stapler",
-          6
-         ],
-         [
-          104,
-          4,
-          "drill",
-          8
-         ],
-         [
-          105,
-          4,
-          "tile saw",
-          4
-         ],
-         [
-          106,
-          5,
-          "stapler",
-          13
-         ],
-         [
-          107,
-          5,
-          "saw",
-          2
-         ],
-         [
-          108,
-          2,
-          "stapler",
-          11
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "days is how long the tool was out."
-      ],
-      "indexes": [
-       "borrows (neighbor_id)"
-      ]
-     },
-     "prompt": "These queries all return the same 4 rows here, with the index listed. Which one does the least work in SQLite?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT DISTINCT n.neighbor_id, n.neighbor_name",
-        "FROM neighbors AS n",
-        "JOIN borrows AS b",
-        "  ON b.neighbor_id = n.neighbor_id"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT n.neighbor_id, n.neighbor_name",
-        "FROM neighbors AS n",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM borrows AS b",
-        "  WHERE b.neighbor_id = n.neighbor_id",
-        ")"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT n.neighbor_id, n.neighbor_name",
-        "FROM neighbors AS n",
-        "JOIN borrows AS b",
-        "  ON b.neighbor_id = n.neighbor_id",
-        "GROUP BY n.neighbor_id, n.neighbor_name"
-       ]
-      }
-     ],
-     "answer": 1,
-     "explanation": "Run: all return the same 4 rows. Query B stops at each neighbor's first borrow in the index. Query A joins every borrow, making a row for each, then throws away the repeats. Query C joins every borrow, then groups the repeats back together.",
-     "moral": "To ask \"has at least one?\", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.",
-     "concept": "performance"
     }
    ],
    "concepts": [
-    "grouping",
-    "performance"
+    "grouping"
    ],
    "scenario": "where-having",
-   "performance": "distinct-join",
    "dataset": "tools",
    "capstone": false,
-   "difficulty": 5.3,
+   "difficulty": 5.2,
    "difficultyInputs": {
     "level": 5,
-    "questions": 3
+    "questions": 2
    },
    "date": "2027-01-29",
    "level": 5,
@@ -27594,165 +27438,18 @@ window.SEQUELFABLES_BANK = {
      "explanation": "Run on this data, the right one returns 4 rows. SUM(DISTINCT …) adds two loans of the same days_out only once (4 rows). COUNT counts the loans instead of adding them up (4 rows). Joining holds too adds each loan once per hold (4 rows).",
      "concept": "grouping",
      "moral": "A SUM after an extra join adds the same rows more than once."
-    },
-    {
-     "id": "sq-d-0071c",
-     "maxAttempts": 2,
-     "kind": "faster",
-     "label": "Which does less work?",
-     "context": {
-      "tables": [
-       {
-        "name": "members",
-        "columns": [
-         "member_id",
-         "member_name",
-         "branch"
-        ],
-        "rows": [
-         [
-          1,
-          "Hal",
-          "Main"
-         ],
-         [
-          2,
-          "Wren",
-          "Eastside"
-         ],
-         [
-          3,
-          "Ivy",
-          "Eastside"
-         ],
-         [
-          4,
-          "Ben",
-          "Harbor"
-         ],
-         [
-          5,
-          "Rhea",
-          "Main"
-         ]
-        ]
-       },
-       {
-        "name": "loans",
-        "columns": [
-         "loan_id",
-         "member_id",
-         "book_title",
-         "days_out"
-        ],
-        "rows": [
-         [
-          101,
-          2,
-          "North Wind",
-          7
-         ],
-         [
-          102,
-          3,
-          "Lamplight",
-          26
-         ],
-         [
-          103,
-          2,
-          "The Salt Road",
-          2
-         ],
-         [
-          104,
-          3,
-          "Lamplight",
-          17
-         ],
-         [
-          105,
-          5,
-          "A Map of Winter",
-          22
-         ],
-         [
-          106,
-          4,
-          "The Salt Road",
-          27
-         ],
-         [
-          107,
-          2,
-          "Lamplight",
-          26
-         ],
-         [
-          108,
-          3,
-          "Lamplight",
-          2
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "days_out is how many days the book was out."
-      ],
-      "indexes": [
-       "loans (member_id)"
-      ]
-     },
-     "prompt": "These queries all return the same 4 rows here, with the index listed. Which one does the least work in SQLite?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT m.member_id, m.member_name",
-        "FROM members AS m",
-        "JOIN loans AS l",
-        "  ON l.member_id = m.member_id",
-        "GROUP BY m.member_id, m.member_name"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT m.member_id, m.member_name",
-        "FROM members AS m",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM loans AS l",
-        "  WHERE l.member_id = m.member_id",
-        ")"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT DISTINCT m.member_id, m.member_name",
-        "FROM members AS m",
-        "JOIN loans AS l",
-        "  ON l.member_id = m.member_id"
-       ]
-      }
-     ],
-     "answer": 1,
-     "explanation": "Run: all return the same 4 rows. Query B stops at each member's first loan in the index. Query A joins every loan, then groups the repeats back together. Query C joins every loan, making a row for each, then throws away the repeats.",
-     "moral": "To ask \"has at least one?\", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.",
-     "concept": "performance"
     }
    ],
    "concepts": [
-    "grouping",
-    "performance"
+    "grouping"
    ],
    "scenario": "fan-out-sum",
-   "performance": "distinct-join",
    "dataset": "library",
    "capstone": false,
-   "difficulty": 5.3,
+   "difficulty": 5.2,
    "difficultyInputs": {
     "level": 5,
-    "questions": 3
+    "questions": 2
    },
    "date": "2027-02-12",
    "level": 5,
@@ -28074,18 +27771,157 @@ window.SEQUELFABLES_BANK = {
      "explanation": "Run: it returns 4 rows. The others are what you'd get with place = 3: only the tie; with place < 3; or with ASC: the three smallest.",
      "concept": "subqueries",
      "moral": "With ties, \"top 3\" can be more than three rows: RANK keeps every tie, ROW_NUMBER picks one."
+    },
+    {
+     "id": "sq-d-0072c",
+     "maxAttempts": 2,
+     "kind": "faster",
+     "label": "Which does less work?",
+     "context": {
+      "tables": [
+       {
+        "name": "gardeners",
+        "columns": [
+         "gardener_id",
+         "gardener_name",
+         "plot_row"
+        ],
+        "rows": [
+         [
+          1,
+          "Noor",
+          "North"
+         ],
+         [
+          2,
+          "Jade",
+          "North"
+         ],
+         [
+          3,
+          "Wes",
+          "North"
+         ],
+         [
+          4,
+          "Wren",
+          "Middle"
+         ]
+        ]
+       },
+       {
+        "name": "harvests",
+        "columns": [
+         "harvest_id",
+         "gardener_id",
+         "crop",
+         "kilograms"
+        ],
+        "rows": [
+         [
+          101,
+          3,
+          "peas",
+          5
+         ],
+         [
+          102,
+          4,
+          "kale",
+          12
+         ],
+         [
+          103,
+          2,
+          "kale",
+          9
+         ],
+         [
+          104,
+          3,
+          "beets",
+          10
+         ],
+         [
+          105,
+          4,
+          "beets",
+          16
+         ],
+         [
+          106,
+          4,
+          "leeks",
+          6
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "plot_row is which row of plots the gardener has.",
+       "kilograms is the weight of the harvest."
+      ],
+      "indexes": [
+       "harvests (gardener_id)"
+      ]
+     },
+     "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
+     "choices": [
+      {
+       "lines": [
+        "SELECT g.gardener_name",
+        "FROM gardeners AS g",
+        "WHERE (",
+        "  SELECT COUNT(*)",
+        "  FROM harvests AS h",
+        "  WHERE h.gardener_id = g.gardener_id",
+        "    AND h.kilograms > 9",
+        ") >= 1"
+       ]
+      },
+      {
+       "lines": [
+        "SELECT g.gardener_name",
+        "FROM gardeners AS g",
+        "WHERE EXISTS (",
+        "  SELECT 1",
+        "  FROM harvests AS h",
+        "  WHERE h.gardener_id = g.gardener_id",
+        "    AND h.kilograms > 9",
+        ")"
+       ]
+      },
+      {
+       "lines": [
+        "SELECT g.gardener_name",
+        "FROM gardeners AS g",
+        "WHERE (",
+        "  SELECT COUNT(*)",
+        "  FROM harvests AS h",
+        "  WHERE h.gardener_id = g.gardener_id",
+        "    AND h.kilograms > 9",
+        ") > 0"
+       ]
+      }
+     ],
+     "answer": 1,
+     "explanation": "Run: all return the same 2 rows. Query B stops at the first matching harvest. Query A counts every matching harvest, only to ask whether the count is at least 1. Query C counts every matching harvest, only to ask whether the count is above 0.",
+     "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
+     "concept": "performance"
     }
    ],
    "concepts": [
-    "subqueries"
+    "subqueries",
+    "performance"
    ],
    "scenario": "ties",
+   "performance": "count-exists",
    "dataset": "garden",
    "capstone": false,
-   "difficulty": 6.2,
+   "difficulty": 6.3,
    "difficultyInputs": {
     "level": 6,
-    "questions": 2
+    "questions": 3
    },
    "date": "2027-02-13",
    "level": 6,
@@ -29197,8 +29033,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0075c",
      "maxAttempts": 2,
-     "kind": "faster",
-     "label": "Which does less work?",
+     "kind": "slow-line",
+     "label": "Tap the slow line",
      "context": {
       "tables": [
        {
@@ -29266,39 +29102,24 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "enrollments (course)"
+      ],
+      "query": [
+       "SELECT enrollment_id, course, hours",
+       "FROM enrollments",
+       "WHERE course = 'chorus'",
+       "UNION",
+       "SELECT enrollment_id, course, hours",
+       "FROM enrollments",
+       "WHERE course = 'drawing'"
       ]
      },
-     "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT enrollment_id, course, hours",
-        "FROM enrollments",
-        "WHERE course LIKE 'chorus'",
-        "   OR course LIKE 'drawing'"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT enrollment_id, course, hours",
-        "FROM enrollments",
-        "WHERE course = 'chorus'",
-        "UNION",
-        "SELECT enrollment_id, course, hours",
-        "FROM enrollments",
-        "WHERE course = 'drawing'"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT enrollment_id, course, hours",
-        "FROM enrollments",
-        "WHERE course IN ('chorus', 'drawing')"
-       ]
-      }
-     ],
-     "answer": 2,
-     "explanation": "Run: all return the same 2 rows. Query C searches the index on course once for each value. Query A uses LIKE with no wildcard, which SQLite can't look up in this index (its LIKE ignores case), so it reads every row. Query B runs two queries, then sorts and compares their rows to remove duplicates there can't be.",
+     "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
+     "answer": 3,
+     "fix": {
+      "line": 3,
+      "text": "UNION ALL"
+     },
+     "explanation": "Line 4: UNION removes duplicate rows, so SQLite compares every row from both halves with the others. There can't be any here: every row has its own enrollment_id, and no row is both chorus and drawing. UNION ALL skips the check. Run: with the fix it returns the same 2 rows, and SQLite does less work.",
      "moral": "UNION pays to remove duplicates; when there can't be any, UNION ALL (or IN) skips the work.",
      "concept": "performance"
     }
@@ -32745,142 +32566,18 @@ window.SEQUELFABLES_BANK = {
      "explanation": "Run on this data, the right one returns one row: customer_name Dina, total_quantity 26. WHERE filters single orders before grouping, so it adds up only the big ones (no rows). HAVING … < turns the comparison around (one row: customer_name Otto, total_quantity 6). >= also keeps a total of exactly 10 (2 rows).",
      "concept": "grouping",
      "moral": "WHERE filters rows before grouping; HAVING filters the groups after."
-    },
-    {
-     "id": "sq-d-0085c",
-     "maxAttempts": 2,
-     "kind": "faster",
-     "label": "Which does less work?",
-     "context": {
-      "tables": [
-       {
-        "name": "customers",
-        "columns": [
-         "customer_id",
-         "customer_name",
-         "city"
-        ],
-        "rows": [
-         [
-          1,
-          "Cy",
-          "Brookline"
-         ],
-         [
-          2,
-          "Bo",
-          "Cedar Falls"
-         ],
-         [
-          3,
-          "Ike",
-          "Cedar Falls"
-         ],
-         [
-          4,
-          "Omar",
-          "Cedar Falls"
-         ]
-        ]
-       },
-       {
-        "name": "orders",
-        "columns": [
-         "order_id",
-         "customer_id",
-         "item",
-         "quantity"
-        ],
-        "rows": [
-         [
-          101,
-          2,
-          "rye loaf",
-          3
-         ],
-         [
-          102,
-          3,
-          "bagel",
-          11
-         ],
-         [
-          103,
-          3,
-          "muffin",
-          11
-         ],
-         [
-          104,
-          3,
-          "brioche",
-          7
-         ],
-         [
-          105,
-          4,
-          "scone",
-          5
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "quantity is how many items are in the order."
-      ],
-      "indexes": [
-       "orders (customer_id)"
-      ]
-     },
-     "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
-     "choices": [
-      {
-       "lines": [
-        "SELECT c.customer_id, c.customer_name",
-        "FROM customers AS c",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM orders AS o",
-        "  WHERE o.customer_id = c.customer_id",
-        ")"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT DISTINCT c.customer_id, c.customer_name",
-        "FROM customers AS c",
-        "JOIN orders AS o",
-        "  ON o.customer_id = c.customer_id"
-       ]
-      },
-      {
-       "lines": [
-        "SELECT c.customer_id, c.customer_name",
-        "FROM customers AS c",
-        "JOIN orders AS o",
-        "  ON o.customer_id = c.customer_id",
-        "GROUP BY c.customer_id, c.customer_name"
-       ]
-      }
-     ],
-     "answer": 0,
-     "explanation": "Run: all return the same 3 rows. Query A stops at each customer's first order in the index. Query B joins every order, making a row for each, then throws away the repeats. Query C joins every order, then groups the repeats back together.",
-     "moral": "To ask \"has at least one?\", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.",
-     "concept": "performance"
     }
    ],
    "concepts": [
-    "grouping",
-    "performance"
+    "grouping"
    ],
    "scenario": "where-having",
-   "performance": "distinct-join",
    "dataset": "bakery",
    "capstone": false,
-   "difficulty": 5.3,
+   "difficulty": 5.2,
    "difficultyInputs": {
     "level": 5,
-    "questions": 3
+    "questions": 2
    },
    "date": "2027-02-26",
    "level": 5,
@@ -33148,18 +32845,150 @@ window.SEQUELFABLES_BANK = {
      "explanation": "Line 5: The window's ORDER BY decides what \"previous\" means. ORDER BY hours lines each student's enrollments up from smallest to largest, so every one but the smallest looks like a rise. ORDER BY enrollment_id follows the order they happened. Run: as written it returns 4 rows; with the fix, 1 row.",
      "concept": "subqueries",
      "moral": "LAG looks back in the window's order: order by when things happened, not by the value you compare."
+    },
+    {
+     "id": "sq-d-0086c",
+     "maxAttempts": 2,
+     "kind": "faster",
+     "label": "Which does less work?",
+     "context": {
+      "tables": [
+       {
+        "name": "students",
+        "columns": [
+         "student_id",
+         "student_name",
+         "homeroom"
+        ],
+        "rows": [
+         [
+          1,
+          "Wren",
+          "Room 7"
+         ],
+         [
+          2,
+          "Ivy",
+          "Room 9"
+         ],
+         [
+          3,
+          "Eli",
+          "Room 9"
+         ],
+         [
+          4,
+          "Dev",
+          "Room 7"
+         ]
+        ]
+       },
+       {
+        "name": "enrollments",
+        "columns": [
+         "enrollment_id",
+         "student_id",
+         "course",
+         "hours"
+        ],
+        "rows": [
+         [
+          101,
+          4,
+          "algebra",
+          3
+         ],
+         [
+          102,
+          3,
+          "chorus",
+          9
+         ],
+         [
+          103,
+          4,
+          "chorus",
+          1
+         ],
+         [
+          104,
+          2,
+          "drawing",
+          4
+         ],
+         [
+          105,
+          3,
+          "botany",
+          10
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "hours is class time each week."
+      ],
+      "indexes": [
+       "enrollments (student_id)"
+      ]
+     },
+     "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
+     "choices": [
+      {
+       "lines": [
+        "SELECT s.student_name",
+        "FROM students AS s",
+        "WHERE (",
+        "  SELECT COUNT(*)",
+        "  FROM enrollments AS e",
+        "  WHERE e.student_id = s.student_id",
+        "    AND e.hours > 3",
+        ") >= 1"
+       ]
+      },
+      {
+       "lines": [
+        "SELECT s.student_name",
+        "FROM students AS s",
+        "WHERE EXISTS (",
+        "  SELECT 1",
+        "  FROM enrollments AS e",
+        "  WHERE e.student_id = s.student_id",
+        "    AND e.hours > 3",
+        ")"
+       ]
+      },
+      {
+       "lines": [
+        "SELECT s.student_name",
+        "FROM students AS s",
+        "WHERE (",
+        "  SELECT COUNT(*)",
+        "  FROM enrollments AS e",
+        "  WHERE e.student_id = s.student_id",
+        "    AND e.hours > 3",
+        ") > 0"
+       ]
+      }
+     ],
+     "answer": 1,
+     "explanation": "Run: all return the same 2 rows. Query B stops at the first matching enrollment. Query A counts every matching enrollment, only to ask whether the count is at least 1. Query C counts every matching enrollment, only to ask whether the count is above 0.",
+     "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
+     "concept": "performance"
     }
    ],
    "concepts": [
-    "subqueries"
+    "subqueries",
+    "performance"
    ],
    "scenario": "lag-order",
+   "performance": "count-exists",
    "dataset": "classes",
    "capstone": false,
-   "difficulty": 6.2,
+   "difficulty": 6.3,
    "difficultyInputs": {
     "level": 6,
-    "questions": 2
+    "questions": 3
    },
    "date": "2027-02-27",
    "level": 6,
@@ -62281,1255 +62110,6 @@ window.SEQUELFABLES_BANK = {
    "concept": "performance",
    "level": 8,
    "difficulty": 8,
-   "scenario": "union-all",
-   "dataset": "classes",
-   "kind": "faster",
-   "label": "Which does less work?",
-   "context": {
-    "tables": [
-     {
-      "name": "enrollments",
-      "columns": [
-       "enrollment_id",
-       "student_name",
-       "course",
-       "hours"
-      ],
-      "rows": [
-       [
-        101,
-        "Gus",
-        "history",
-        4
-       ],
-       [
-        102,
-        "Otto",
-        "biology",
-        6
-       ],
-       [
-        103,
-        "Farah",
-        "chorus",
-        1
-       ],
-       [
-        104,
-        "Hana",
-        "robotics",
-        8
-       ],
-       [
-        105,
-        "Vera",
-        "botany",
-        2
-       ],
-       [
-        106,
-        "Gus",
-        "art",
-        7
-       ],
-       [
-        107,
-        "Vera",
-        "algebra",
-        5
-       ],
-       [
-        108,
-        "Hana",
-        "drawing",
-        9
-       ]
-      ]
-     }
-    ],
-    "notes": [
-     "hours is class time each week."
-    ],
-    "indexes": [
-     "enrollments (course)"
-    ]
-   },
-   "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
-   "choices": [
-    {
-     "lines": [
-      "SELECT enrollment_id, course, hours",
-      "FROM enrollments",
-      "WHERE course LIKE 'chorus'",
-      "   OR course LIKE 'history'"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT enrollment_id, course, hours",
-      "FROM enrollments",
-      "WHERE course IN ('chorus', 'history')"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT enrollment_id, course, hours",
-      "FROM enrollments",
-      "WHERE course = 'chorus'",
-      "UNION",
-      "SELECT enrollment_id, course, hours",
-      "FROM enrollments",
-      "WHERE course = 'history'"
-     ]
-    }
-   ],
-   "answer": 1,
-   "explanation": "Run: all return the same 2 rows. Query B searches the index on course once for each value. Query A uses LIKE with no wildcard, which SQLite can't look up in this index (its LIKE ignores case), so it reads every row. Query C runs two queries, then sorts and compares their rows to remove duplicates there can't be.",
-   "moral": "UNION pays to remove duplicates; when there can't be any, UNION ALL (or IN) skips the work.",
-   "serial": 174,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-u-0175",
-   "maxAttempts": 2,
-   "concept": "performance",
-   "level": 8,
-   "difficulty": 8,
-   "scenario": "union-all",
-   "dataset": "garden",
-   "kind": "faster",
-   "label": "Which does less work?",
-   "context": {
-    "tables": [
-     {
-      "name": "harvests",
-      "columns": [
-       "harvest_id",
-       "gardener_name",
-       "crop",
-       "kilograms"
-      ],
-      "rows": [
-       [
-        101,
-        "Tess",
-        "squash",
-        8
-       ],
-       [
-        102,
-        "Noor",
-        "beets",
-        16
-       ],
-       [
-        103,
-        "Rhea",
-        "kale",
-        9
-       ],
-       [
-        104,
-        "Yara",
-        "carrots",
-        17
-       ],
-       [
-        105,
-        "Rosa",
-        "leeks",
-        13
-       ],
-       [
-        106,
-        "Yara",
-        "beans",
-        4
-       ]
-      ]
-     }
-    ],
-    "notes": [
-     "kilograms is the weight of the harvest."
-    ],
-    "indexes": [
-     "harvests (crop)"
-    ]
-   },
-   "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
-   "choices": [
-    {
-     "lines": [
-      "SELECT harvest_id, crop, kilograms",
-      "FROM harvests",
-      "WHERE crop IN ('squash', 'beans')"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT harvest_id, crop, kilograms",
-      "FROM harvests",
-      "WHERE crop LIKE 'squash'",
-      "   OR crop LIKE 'beans'"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT harvest_id, crop, kilograms",
-      "FROM harvests",
-      "WHERE crop = 'squash'",
-      "UNION",
-      "SELECT harvest_id, crop, kilograms",
-      "FROM harvests",
-      "WHERE crop = 'beans'"
-     ]
-    }
-   ],
-   "answer": 0,
-   "explanation": "Run: all return the same 2 rows. Query A searches the index on crop once for each value. Query B uses LIKE with no wildcard, which SQLite can't look up in this index (its LIKE ignores case), so it reads every row. Query C runs two queries, then sorts and compares their rows to remove duplicates there can't be.",
-   "moral": "UNION pays to remove duplicates; when there can't be any, UNION ALL (or IN) skips the work.",
-   "serial": 175,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-u-0176",
-   "maxAttempts": 2,
-   "concept": "performance",
-   "level": 8,
-   "difficulty": 8,
-   "scenario": "union-all",
-   "dataset": "library",
-   "kind": "faster",
-   "label": "Which does less work?",
-   "context": {
-    "tables": [
-     {
-      "name": "loans",
-      "columns": [
-       "loan_id",
-       "member_name",
-       "book_title",
-       "days_out"
-      ],
-      "rows": [
-       [
-        101,
-        "Lena",
-        "North Wind",
-        8
-       ],
-       [
-        102,
-        "Yara",
-        "Paper Kites",
-        14
-       ],
-       [
-        103,
-        "Hal",
-        "A Map of Winter",
-        20
-       ],
-       [
-        104,
-        "Uma",
-        "North Wind",
-        15
-       ],
-       [
-        105,
-        "Jade",
-        "North Wind",
-        9
-       ],
-       [
-        106,
-        "Uma",
-        "River of Lamps",
-        11
-       ]
-      ]
-     }
-    ],
-    "notes": [
-     "days_out is how many days the book was out."
-    ],
-    "indexes": [
-     "loans (book_title)"
-    ]
-   },
-   "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
-   "choices": [
-    {
-     "lines": [
-      "SELECT loan_id, book_title, days_out",
-      "FROM loans",
-      "WHERE book_title = 'Paper Kites'",
-      "UNION",
-      "SELECT loan_id, book_title, days_out",
-      "FROM loans",
-      "WHERE book_title = 'River of Lamps'"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT loan_id, book_title, days_out",
-      "FROM loans",
-      "WHERE book_title LIKE 'Paper Kites'",
-      "   OR book_title LIKE 'River of Lamps'"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT loan_id, book_title, days_out",
-      "FROM loans",
-      "WHERE book_title IN ('Paper Kites', 'River of Lamps')"
-     ]
-    }
-   ],
-   "answer": 2,
-   "explanation": "Run: all return the same 2 rows. Query C searches the index on book_title once for each value. Query A runs two queries, then sorts and compares their rows to remove duplicates there can't be. Query B uses LIKE with no wildcard, which SQLite can't look up in this index (its LIKE ignores case), so it reads every row.",
-   "moral": "UNION pays to remove duplicates; when there can't be any, UNION ALL (or IN) skips the work.",
-   "serial": 176,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-u-0177",
-   "maxAttempts": 2,
-   "concept": "performance",
-   "level": 8,
-   "difficulty": 8,
-   "scenario": "union-all",
-   "dataset": "classes",
-   "kind": "faster",
-   "label": "Which does less work?",
-   "context": {
-    "tables": [
-     {
-      "name": "enrollments",
-      "columns": [
-       "enrollment_id",
-       "student_name",
-       "course",
-       "hours"
-      ],
-      "rows": [
-       [
-        101,
-        "Cleo",
-        "robotics",
-        5
-       ],
-       [
-        102,
-        "Omar",
-        "algebra",
-        1
-       ],
-       [
-        103,
-        "Yara",
-        "algebra",
-        3
-       ],
-       [
-        104,
-        "Zoe",
-        "robotics",
-        8
-       ],
-       [
-        105,
-        "Joel",
-        "algebra",
-        9
-       ],
-       [
-        106,
-        "Omar",
-        "drawing",
-        7
-       ],
-       [
-        107,
-        "Joel",
-        "biology",
-        4
-       ]
-      ]
-     }
-    ],
-    "notes": [
-     "hours is class time each week."
-    ],
-    "indexes": [
-     "enrollments (course)"
-    ]
-   },
-   "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
-   "choices": [
-    {
-     "lines": [
-      "SELECT enrollment_id, course, hours",
-      "FROM enrollments",
-      "WHERE course = 'drawing'",
-      "UNION",
-      "SELECT enrollment_id, course, hours",
-      "FROM enrollments",
-      "WHERE course = 'robotics'"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT enrollment_id, course, hours",
-      "FROM enrollments",
-      "WHERE course LIKE 'drawing'",
-      "   OR course LIKE 'robotics'"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT enrollment_id, course, hours",
-      "FROM enrollments",
-      "WHERE course IN ('drawing', 'robotics')"
-     ]
-    }
-   ],
-   "answer": 2,
-   "explanation": "Run: all return the same 3 rows. Query C searches the index on course once for each value. Query A runs two queries, then sorts and compares their rows to remove duplicates there can't be. Query B uses LIKE with no wildcard, which SQLite can't look up in this index (its LIKE ignores case), so it reads every row.",
-   "moral": "UNION pays to remove duplicates; when there can't be any, UNION ALL (or IN) skips the work.",
-   "serial": 177,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-u-0178",
-   "maxAttempts": 2,
-   "concept": "performance",
-   "level": 8,
-   "difficulty": 8,
-   "scenario": "union-all",
-   "dataset": "garden",
-   "kind": "faster",
-   "label": "Which does less work?",
-   "context": {
-    "tables": [
-     {
-      "name": "harvests",
-      "columns": [
-       "harvest_id",
-       "gardener_name",
-       "crop",
-       "kilograms"
-      ],
-      "rows": [
-       [
-        101,
-        "Ugo",
-        "beets",
-        19
-       ],
-       [
-        102,
-        "Maya",
-        "tomatoes",
-        7
-       ],
-       [
-        103,
-        "Noor",
-        "squash",
-        20
-       ],
-       [
-        104,
-        "Zoe",
-        "tomatoes",
-        17
-       ],
-       [
-        105,
-        "Dev",
-        "tomatoes",
-        8
-       ],
-       [
-        106,
-        "Dev",
-        "carrots",
-        13
-       ],
-       [
-        107,
-        "Dev",
-        "kale",
-        6
-       ]
-      ]
-     }
-    ],
-    "notes": [
-     "kilograms is the weight of the harvest."
-    ],
-    "indexes": [
-     "harvests (crop)"
-    ]
-   },
-   "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
-   "choices": [
-    {
-     "lines": [
-      "SELECT harvest_id, crop, kilograms",
-      "FROM harvests",
-      "WHERE crop = 'carrots'",
-      "UNION",
-      "SELECT harvest_id, crop, kilograms",
-      "FROM harvests",
-      "WHERE crop = 'squash'"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT harvest_id, crop, kilograms",
-      "FROM harvests",
-      "WHERE crop IN ('carrots', 'squash')"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT harvest_id, crop, kilograms",
-      "FROM harvests",
-      "WHERE crop LIKE 'carrots'",
-      "   OR crop LIKE 'squash'"
-     ]
-    }
-   ],
-   "answer": 1,
-   "explanation": "Run: all return the same 2 rows. Query B searches the index on crop once for each value. Query A runs two queries, then sorts and compares their rows to remove duplicates there can't be. Query C uses LIKE with no wildcard, which SQLite can't look up in this index (its LIKE ignores case), so it reads every row.",
-   "moral": "UNION pays to remove duplicates; when there can't be any, UNION ALL (or IN) skips the work.",
-   "serial": 178,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-u-0179",
-   "maxAttempts": 2,
-   "concept": "performance",
-   "level": 8,
-   "difficulty": 8,
-   "scenario": "distinct-join",
-   "dataset": "library",
-   "kind": "faster",
-   "label": "Which does less work?",
-   "context": {
-    "tables": [
-     {
-      "name": "members",
-      "columns": [
-       "member_id",
-       "member_name",
-       "branch"
-      ],
-      "rows": [
-       [
-        1,
-        "Ugo",
-        "Eastside"
-       ],
-       [
-        2,
-        "Vera",
-        "Main"
-       ],
-       [
-        3,
-        "Noor",
-        "Eastside"
-       ],
-       [
-        4,
-        "Bo",
-        "Eastside"
-       ],
-       [
-        5,
-        "Wren",
-        "Eastside"
-       ]
-      ]
-     },
-     {
-      "name": "loans",
-      "columns": [
-       "loan_id",
-       "member_id",
-       "book_title",
-       "days_out"
-      ],
-      "rows": [
-       [
-        101,
-        4,
-        "River of Lamps",
-        25
-       ],
-       [
-        102,
-        3,
-        "The Salt Road",
-        30
-       ],
-       [
-        103,
-        2,
-        "A Map of Winter",
-        7
-       ],
-       [
-        104,
-        5,
-        "The Salt Road",
-        3
-       ],
-       [
-        105,
-        5,
-        "Paper Kites",
-        14
-       ],
-       [
-        106,
-        2,
-        "The Salt Road",
-        8
-       ],
-       [
-        107,
-        3,
-        "Paper Kites",
-        21
-       ]
-      ]
-     }
-    ],
-    "notes": [
-     "days_out is how many days the book was out."
-    ],
-    "indexes": [
-     "loans (member_id)"
-    ]
-   },
-   "prompt": "These queries all return the same 4 rows here, with the index listed. Which one does the least work in SQLite?",
-   "choices": [
-    {
-     "lines": [
-      "SELECT m.member_id, m.member_name",
-      "FROM members AS m",
-      "JOIN loans AS l",
-      "  ON l.member_id = m.member_id",
-      "GROUP BY m.member_id, m.member_name"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT DISTINCT m.member_id, m.member_name",
-      "FROM members AS m",
-      "JOIN loans AS l",
-      "  ON l.member_id = m.member_id"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT m.member_id, m.member_name",
-      "FROM members AS m",
-      "WHERE EXISTS (",
-      "  SELECT 1",
-      "  FROM loans AS l",
-      "  WHERE l.member_id = m.member_id",
-      ")"
-     ]
-    }
-   ],
-   "answer": 2,
-   "explanation": "Run: all return the same 4 rows. Query C stops at each member's first loan in the index. Query A joins every loan, then groups the repeats back together. Query B joins every loan, making a row for each, then throws away the repeats.",
-   "moral": "To ask \"has at least one?\", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.",
-   "serial": 179,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-u-0180",
-   "maxAttempts": 2,
-   "concept": "performance",
-   "level": 8,
-   "difficulty": 8,
-   "scenario": "distinct-join",
-   "dataset": "classes",
-   "kind": "faster",
-   "label": "Which does less work?",
-   "context": {
-    "tables": [
-     {
-      "name": "students",
-      "columns": [
-       "student_id",
-       "student_name",
-       "homeroom"
-      ],
-      "rows": [
-       [
-        1,
-        "Wes",
-        "Room 4"
-       ],
-       [
-        2,
-        "Pia",
-        "Room 4"
-       ],
-       [
-        3,
-        "Cy",
-        "Room 4"
-       ],
-       [
-        4,
-        "Kira",
-        "Room 4"
-       ],
-       [
-        5,
-        "Tess",
-        "Room 9"
-       ]
-      ]
-     },
-     {
-      "name": "enrollments",
-      "columns": [
-       "enrollment_id",
-       "student_id",
-       "course",
-       "hours"
-      ],
-      "rows": [
-       [
-        101,
-        5,
-        "drawing",
-        1
-       ],
-       [
-        102,
-        5,
-        "art",
-        4
-       ],
-       [
-        103,
-        2,
-        "biology",
-        1
-       ],
-       [
-        104,
-        4,
-        "algebra",
-        7
-       ],
-       [
-        105,
-        3,
-        "art",
-        2
-       ],
-       [
-        106,
-        5,
-        "art",
-        7
-       ]
-      ]
-     }
-    ],
-    "notes": [
-     "hours is class time each week."
-    ],
-    "indexes": [
-     "enrollments (student_id)"
-    ]
-   },
-   "prompt": "These queries all return the same 4 rows here, with the index listed. Which one does the least work in SQLite?",
-   "choices": [
-    {
-     "lines": [
-      "SELECT s.student_id, s.student_name",
-      "FROM students AS s",
-      "WHERE EXISTS (",
-      "  SELECT 1",
-      "  FROM enrollments AS e",
-      "  WHERE e.student_id = s.student_id",
-      ")"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT DISTINCT s.student_id, s.student_name",
-      "FROM students AS s",
-      "JOIN enrollments AS e",
-      "  ON e.student_id = s.student_id"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT s.student_id, s.student_name",
-      "FROM students AS s",
-      "JOIN enrollments AS e",
-      "  ON e.student_id = s.student_id",
-      "GROUP BY s.student_id, s.student_name"
-     ]
-    }
-   ],
-   "answer": 0,
-   "explanation": "Run: all return the same 4 rows. Query A stops at each student's first enrollment in the index. Query B joins every enrollment, making a row for each, then throws away the repeats. Query C joins every enrollment, then groups the repeats back together.",
-   "moral": "To ask \"has at least one?\", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.",
-   "serial": 180,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-u-0181",
-   "maxAttempts": 2,
-   "concept": "performance",
-   "level": 8,
-   "difficulty": 8,
-   "scenario": "distinct-join",
-   "dataset": "garden",
-   "kind": "faster",
-   "label": "Which does less work?",
-   "context": {
-    "tables": [
-     {
-      "name": "gardeners",
-      "columns": [
-       "gardener_id",
-       "gardener_name",
-       "plot_row"
-      ],
-      "rows": [
-       [
-        1,
-        "Milo",
-        "Middle"
-       ],
-       [
-        2,
-        "Noor",
-        "South"
-       ],
-       [
-        3,
-        "Nia",
-        "South"
-       ],
-       [
-        4,
-        "Otto",
-        "South"
-       ]
-      ]
-     },
-     {
-      "name": "harvests",
-      "columns": [
-       "harvest_id",
-       "gardener_id",
-       "crop",
-       "kilograms"
-      ],
-      "rows": [
-       [
-        101,
-        2,
-        "beans",
-        9
-       ],
-       [
-        102,
-        3,
-        "peas",
-        1
-       ],
-       [
-        103,
-        4,
-        "beans",
-        14
-       ],
-       [
-        104,
-        2,
-        "leeks",
-        19
-       ],
-       [
-        105,
-        4,
-        "squash",
-        1
-       ],
-       [
-        106,
-        3,
-        "carrots",
-        11
-       ],
-       [
-        107,
-        3,
-        "squash",
-        6
-       ],
-       [
-        108,
-        4,
-        "squash",
-        3
-       ]
-      ]
-     }
-    ],
-    "notes": [
-     "plot_row is which row of plots the gardener has.",
-     "kilograms is the weight of the harvest."
-    ],
-    "indexes": [
-     "harvests (gardener_id)"
-    ]
-   },
-   "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
-   "choices": [
-    {
-     "lines": [
-      "SELECT g.gardener_id, g.gardener_name",
-      "FROM gardeners AS g",
-      "JOIN harvests AS h",
-      "  ON h.gardener_id = g.gardener_id",
-      "GROUP BY g.gardener_id, g.gardener_name"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT DISTINCT g.gardener_id, g.gardener_name",
-      "FROM gardeners AS g",
-      "JOIN harvests AS h",
-      "  ON h.gardener_id = g.gardener_id"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT g.gardener_id, g.gardener_name",
-      "FROM gardeners AS g",
-      "WHERE EXISTS (",
-      "  SELECT 1",
-      "  FROM harvests AS h",
-      "  WHERE h.gardener_id = g.gardener_id",
-      ")"
-     ]
-    }
-   ],
-   "answer": 2,
-   "explanation": "Run: all return the same 3 rows. Query C stops at each gardener's first harvest in the index. Query A joins every harvest, then groups the repeats back together. Query B joins every harvest, making a row for each, then throws away the repeats.",
-   "moral": "To ask \"has at least one?\", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.",
-   "serial": 181,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-u-0182",
-   "maxAttempts": 2,
-   "concept": "performance",
-   "level": 8,
-   "difficulty": 8,
-   "scenario": "distinct-join",
-   "dataset": "library",
-   "kind": "faster",
-   "label": "Which does less work?",
-   "context": {
-    "tables": [
-     {
-      "name": "members",
-      "columns": [
-       "member_id",
-       "member_name",
-       "branch"
-      ],
-      "rows": [
-       [
-        1,
-        "Kai",
-        "Main"
-       ],
-       [
-        2,
-        "Sami",
-        "Harbor"
-       ],
-       [
-        3,
-        "Kira",
-        "Eastside"
-       ],
-       [
-        4,
-        "Rosa",
-        "Harbor"
-       ],
-       [
-        5,
-        "Jade",
-        "Main"
-       ]
-      ]
-     },
-     {
-      "name": "loans",
-      "columns": [
-       "loan_id",
-       "member_id",
-       "book_title",
-       "days_out"
-      ],
-      "rows": [
-       [
-        101,
-        4,
-        "Lamplight",
-        11
-       ],
-       [
-        102,
-        5,
-        "Paper Moons",
-        22
-       ],
-       [
-        103,
-        2,
-        "Paper Kites",
-        4
-       ],
-       [
-        104,
-        3,
-        "Lamplight",
-        22
-       ],
-       [
-        105,
-        2,
-        "Lamplight",
-        3
-       ],
-       [
-        106,
-        4,
-        "Paper Kites",
-        10
-       ]
-      ]
-     }
-    ],
-    "notes": [
-     "days_out is how many days the book was out."
-    ],
-    "indexes": [
-     "loans (member_id)"
-    ]
-   },
-   "prompt": "These queries all return the same 4 rows here, with the index listed. Which one does the least work in SQLite?",
-   "choices": [
-    {
-     "lines": [
-      "SELECT DISTINCT m.member_id, m.member_name",
-      "FROM members AS m",
-      "JOIN loans AS l",
-      "  ON l.member_id = m.member_id"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT m.member_id, m.member_name",
-      "FROM members AS m",
-      "JOIN loans AS l",
-      "  ON l.member_id = m.member_id",
-      "GROUP BY m.member_id, m.member_name"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT m.member_id, m.member_name",
-      "FROM members AS m",
-      "WHERE EXISTS (",
-      "  SELECT 1",
-      "  FROM loans AS l",
-      "  WHERE l.member_id = m.member_id",
-      ")"
-     ]
-    }
-   ],
-   "answer": 2,
-   "explanation": "Run: all return the same 4 rows. Query C stops at each member's first loan in the index. Query A joins every loan, making a row for each, then throws away the repeats. Query B joins every loan, then groups the repeats back together.",
-   "moral": "To ask \"has at least one?\", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.",
-   "serial": 182,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-u-0183",
-   "maxAttempts": 2,
-   "concept": "performance",
-   "level": 8,
-   "difficulty": 8,
-   "scenario": "distinct-join",
-   "dataset": "classes",
-   "kind": "faster",
-   "label": "Which does less work?",
-   "context": {
-    "tables": [
-     {
-      "name": "students",
-      "columns": [
-       "student_id",
-       "student_name",
-       "homeroom"
-      ],
-      "rows": [
-       [
-        1,
-        "Theo",
-        "Room 9"
-       ],
-       [
-        2,
-        "Rhea",
-        "Room 4"
-       ],
-       [
-        3,
-        "Hana",
-        "Room 7"
-       ],
-       [
-        4,
-        "Sami",
-        "Room 7"
-       ],
-       [
-        5,
-        "Nia",
-        "Room 7"
-       ]
-      ]
-     },
-     {
-      "name": "enrollments",
-      "columns": [
-       "enrollment_id",
-       "student_id",
-       "course",
-       "hours"
-      ],
-      "rows": [
-       [
-        101,
-        5,
-        "chorus",
-        8
-       ],
-       [
-        102,
-        4,
-        "algebra",
-        6
-       ],
-       [
-        103,
-        4,
-        "history",
-        10
-       ],
-       [
-        104,
-        3,
-        "art",
-        6
-       ],
-       [
-        105,
-        4,
-        "drawing",
-        1
-       ],
-       [
-        106,
-        3,
-        "robotics",
-        10
-       ],
-       [
-        107,
-        2,
-        "algebra",
-        3
-       ]
-      ]
-     }
-    ],
-    "notes": [
-     "hours is class time each week."
-    ],
-    "indexes": [
-     "enrollments (student_id)"
-    ]
-   },
-   "prompt": "These queries all return the same 4 rows here, with the index listed. Which one does the least work in SQLite?",
-   "choices": [
-    {
-     "lines": [
-      "SELECT DISTINCT s.student_id, s.student_name",
-      "FROM students AS s",
-      "JOIN enrollments AS e",
-      "  ON e.student_id = s.student_id"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT s.student_id, s.student_name",
-      "FROM students AS s",
-      "JOIN enrollments AS e",
-      "  ON e.student_id = s.student_id",
-      "GROUP BY s.student_id, s.student_name"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT s.student_id, s.student_name",
-      "FROM students AS s",
-      "WHERE EXISTS (",
-      "  SELECT 1",
-      "  FROM enrollments AS e",
-      "  WHERE e.student_id = s.student_id",
-      ")"
-     ]
-    }
-   ],
-   "answer": 2,
-   "explanation": "Run: all return the same 4 rows. Query C stops at each student's first enrollment in the index. Query A joins every enrollment, making a row for each, then throws away the repeats. Query B joins every enrollment, then groups the repeats back together.",
-   "moral": "To ask \"has at least one?\", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.",
-   "serial": 183,
-   "puzzleVersion": 1
-  },
-  {
-   "id": "sq-u-0184",
-   "maxAttempts": 2,
-   "concept": "performance",
-   "level": 8,
-   "difficulty": 8,
    "scenario": "count-exists",
    "dataset": "bakery",
    "kind": "faster",
@@ -63669,11 +62249,11 @@ window.SEQUELFABLES_BANK = {
    "answer": 2,
    "explanation": "Run: all return the same 2 rows. Query C stops at the first matching order. Query A counts every matching order, only to ask whether the count is at least 1. Query B counts every matching order, only to ask whether the count is above 0.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
-   "serial": 184,
+   "serial": 174,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-u-0185",
+   "id": "sq-u-0175",
    "maxAttempts": 2,
    "concept": "performance",
    "level": 8,
@@ -63817,11 +62397,11 @@ window.SEQUELFABLES_BANK = {
    "answer": 0,
    "explanation": "Run: all return the same 3 rows. Query A stops at the first matching rental. Query B counts every matching rental, only to ask whether the count is above 0. Query C counts every matching rental, only to ask whether the count is at least 1.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
-   "serial": 185,
+   "serial": 175,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-u-0186",
+   "id": "sq-u-0176",
    "maxAttempts": 2,
    "concept": "performance",
    "level": 8,
@@ -63958,11 +62538,11 @@ window.SEQUELFABLES_BANK = {
    "answer": 2,
    "explanation": "Run: all return the same 3 rows. Query C stops at the first matching borrow. Query A counts every matching borrow, only to ask whether the count is above 0. Query B counts every matching borrow, only to ask whether the count is at least 1.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
-   "serial": 186,
+   "serial": 176,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-u-0187",
+   "id": "sq-u-0177",
    "maxAttempts": 2,
    "concept": "performance",
    "level": 8,
@@ -64117,11 +62697,11 @@ window.SEQUELFABLES_BANK = {
    "answer": 2,
    "explanation": "Run: all return the same 4 rows. Query C stops at the first matching order. Query A counts every matching order, only to ask whether the count is above 0. Query B counts every matching order, only to ask whether the count is at least 1.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
-   "serial": 187,
+   "serial": 177,
    "puzzleVersion": 1
   },
   {
-   "id": "sq-u-0188",
+   "id": "sq-u-0178",
    "maxAttempts": 2,
    "concept": "performance",
    "level": 8,
@@ -64254,7 +62834,7 @@ window.SEQUELFABLES_BANK = {
    "answer": 2,
    "explanation": "Run: all return the same 2 rows. Query C stops at the first matching rental. Query A counts every matching rental, only to ask whether the count is above 0. Query B counts every matching rental, only to ask whether the count is at least 1.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
-   "serial": 188,
+   "serial": 178,
    "puzzleVersion": 1
   }
  ]

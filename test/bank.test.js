@@ -257,7 +257,7 @@ test('LAG and LEAD join the Saturday rotation after the published puzzles, and U
 
 // ---------- performance (checked in SQLite; the rows in both engines)
 
-const LESS_WORK = 0.75;
+const LESS_WORK = 0.6;
 test('performance claims hold: the same rows in both engines, and clearly less work in SQLite', () => {
   const perf = all.filter((q) => q.kind === 'slow-line' || q.kind === 'faster');
   assert.ok(perf.length >= 40);
@@ -293,7 +293,7 @@ test('performance is woven into the daily: last on its day, from 2026-12-07, on 
   assert.ok(woven.length >= 20);
   for (const d of woven) {
     assert.ok(d.date >= '2026-12-07', d.id);
-    assert.ok([1, 2, 5, 6].includes(Fables.weekday(d.date)), `${d.id} on weekday ${Fables.weekday(d.date)}`);
+    assert.ok([1, 2, 6].includes(Fables.weekday(d.date)), `${d.id} on weekday ${Fables.weekday(d.date)}`);
     const q = d.parts.at(-1);
     assert.ok(['slow-line', 'faster'].includes(q.kind) && q.concept === 'performance' && q.moral, d.id);
     assert.ok(d.parts.slice(0, -1).every((p) => p.concept !== 'performance'), d.id);
