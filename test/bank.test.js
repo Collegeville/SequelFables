@@ -146,7 +146,7 @@ test('a tap-the-line answer is the only line whose fix gives what was meant', ()
 
 // ---------- clarity rules (spec section 5)
 
-const KEYWORDS = /\b(select|from|where|and|or|not|in|is|null|as|on|join|left|group|by|having|order|asc|desc|limit|between|like|exists|with|over|partition|distinct|count|sum|avg|round|coalesce|rank|dense_rank|row_number)\b/;
+const KEYWORDS = /\b(select|from|where|and|or|not|in|is|null|as|on|join|left|group|by|having|order|asc|desc|limit|between|like|exists|with|over|partition|distinct|count|sum|avg|round|coalesce|rank|dense_rank|row_number|lag|lead)\b/;
 const CLAUSES = /\b(SELECT|FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|JOIN|ON)\b/g;
 const outsideParens = (line) => { let depth = 0; return [...line].map((ch) => { if (ch === '(') depth++; if (ch === ')') depth--; return depth > 0 && ch !== '(' ? ' ' : ch; }).join(''); };
 const queriesIn = (q) => [q.context.query, ...(q.kind === 'pick' || q.kind === 'source' ? q.choices.map((c) => c.lines) : [])].filter(Boolean);
@@ -157,7 +157,7 @@ test('the data is always shown: every table the query reads, every row, NULL as 
     const names = q.context.tables.map((t) => t.name);
     for (const lines of queriesIn(q)) {
       for (const [, name] of lines.join('\n').matchAll(/\b(?:FROM|JOIN)\s+(\w+)/g)) {
-        if (['ranked', 'totals', 'plain', 'activity'].includes(name)) continue; // a step of the query (WITH)
+        if (['ranked', 'totals', 'plain', 'activity', 'steps', 'changes'].includes(name)) continue; // a step of the query (WITH)
         assert.ok(names.includes(name), `${q.id}: ${name} is not shown`);
       }
     }
@@ -238,11 +238,19 @@ test('"Which query made this?" shows a result, opens its day, and gives nothing 
       if (!later.fix) continue;
       for (const [i, c] of q.choices.entries()) {
         if (i === q.answer) continue;
-        assert.notEqual(c.lines[later.fix.line], later.fix.text, `${day.id}: choice ${i} shows the fix`);
+        assert.ok(!c.lines.includes(later.fix.text), `${day.id}: choice ${i} shows the fix`);
         assert.notEqual(differingLine(answer, c.lines), later.fix.line, `${day.id}: choice ${i} differs only on the culprit line`);
       }
     }
   }
+});
+
+test('LAG and LEAD join the Saturday rotation after the published puzzles, and Unlimited has them', () => {
+  const keys = ['lag-order', 'lag-null', 'filter-before-lag'];
+  const lagDays = days.filter((d) => keys.includes(d.scenario));
+  assert.ok(lagDays.length >= 4);
+  for (const d of lagDays) assert.ok(d.date >= '2026-12-07' && Fables.weekday(d.date) === 6, d.id);
+  for (const key of keys) assert.ok(committed.unlimited.filter((p) => p.scenario === key).length >= 4, key);
 });
 
 test('explanations quote what was run', () => {

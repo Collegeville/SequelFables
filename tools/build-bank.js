@@ -34,9 +34,10 @@ const LABELS = { count: 'How many', rows: 'Which rows', line: 'Tap the line', ju
 // to tap a line, in place of their first question (which its result would give away).
 const UNLIMITED_SOURCE_PER_LEVEL = 5;
 const SOURCE_FROM_WEEK = 1;
+const UNLIMITED_PER_NEW_TEMPLATE = 6;
 // The day templates with enough mistaken queries left once the meant one is kept out. (The others'
 // mistakes are mostly the fix itself, and adding more would change published Unlimited puzzles.)
-const SOURCE_OPENS = new Set(['count-star-left', 'top-per-group']);
+const SOURCE_OPENS = new Set(['count-star-left', 'top-per-group', 'lag-order']);
 // An always-true join makes a result too big to show.
 const SOURCE_SKIPS = new Set(['self-match']);
 
@@ -152,7 +153,7 @@ function differingLine(a, b) {
 const SWAPS = [[' >= ', ' > '], [' > ', ' >= '], [' <= ', ' < '], [' < ', ' <= '], [' = ', ' <> '], [' <> ', ' = '], [' ASC', ' DESC'], [' DESC', ' ASC'],
   ['LEFT JOIN ', 'JOIN '], ['JOIN ', 'LEFT JOIN '], [' AND ', ' OR '], [' OR ', ' AND '], ['= NULL', 'IS NULL'], ['IS NULL', 'IS NOT NULL'], ['IS NOT NULL', 'IS NULL'],
   ['COUNT(', 'COUNT(DISTINCT '], ['COUNT(*)', 'COUNT(1)'], ['NOT EXISTS', 'EXISTS'], ['EXISTS', 'NOT EXISTS'], [' NOT IN ', ' IN '], [' IN ', ' NOT IN '],
-  ['ROW_NUMBER()', 'RANK()'], ['RANK()', 'ROW_NUMBER()'], ['SELECT ', 'SELECT DISTINCT '], ['WHERE ', 'AND '], ['  AND ', 'WHERE '], ['SUM(', 'SUM(DISTINCT ']];
+  ['LAG(', 'LEAD('], ['LEAD(', 'LAG('], ['ROW_NUMBER()', 'RANK()'], ['RANK()', 'ROW_NUMBER()'], ['SELECT ', 'SELECT DISTINCT '], ['WHERE ', 'AND '], ['  AND ', 'WHERE '], ['SUM(', 'SUM(DISTINCT ']];
 function alternatives(lines, i) {
   const out = new Set();
   const line = lines[i];
@@ -173,21 +174,15 @@ function alternatives(lines, i) {
 // ---------- one scenario, drawn and checked
 
 // The mistaken queries a "which query made this?" question can offer. When a line question follows,
-// a mistake built on the meant query carries the fix on the culprit line, so the line is put back as
-// shown (the mistake then differs from the query by its own change only), and the meant query and
-// any version that differs only on the culprit line stay out.
+// any mistake that shows the fixed line, or differs from the query only on the culprit line, would
+// give its answer away, so it stays out.
 function sourceMutations(spec, parts) {
   const ms = (spec.mutations ?? []).filter((m) => !m.countOnly);
   if (!(parts.some((k) => k === 'line' || k === 'judge') && spec.right)) return ms;
   const culprit = differingLine(spec.query, spec.right);
   if (culprit < 0) return ms;
-  return ms.flatMap((m) => {
-    const lines = m.lines.length === spec.query.length && m.lines[culprit] === spec.right[culprit] ? swapLine(m.lines, culprit, spec.query[culprit]) : m.lines;
-    const same = sqlOf(lines) === sqlOf(spec.query) || differingLine(spec.query, lines) === culprit;
-    return same ? [] : [{ ...m, lines }];
-  });
+  return ms.filter((m) => !m.lines.includes(spec.right[culprit]) && differingLine(spec.query, m.lines) !== culprit);
 }
-const swapLine = (lines, i, text) => lines.map((l, k) => (k === i ? text : l));
 
 // Every query a spec needs run.
 function queriesFor(spec, parts) {
@@ -368,7 +363,9 @@ function draw(items) {
 // ---------- the bank
 
 const DOMAIN_KEYS = Object.keys(DOMAINS);
-const byLevel = (level) => TEMPLATES.filter((t) => t.level === level);
+// The templates in a level's rotation in week w (templates join it in their `since` week). The
+// first edition's Unlimited puzzles use the launch templates (week 0).
+const byLevel = (level, w = 0) => TEMPLATES.filter((t) => t.level === level && t.since <= w);
 
 function plan() {
   const items = [];
@@ -380,7 +377,7 @@ function plan() {
     if (order[0] === lastDomain) order = [...order.slice(1), order[0]];
     const domains = [...order, order.find((d) => d !== order[5] && d !== order[0])];
     for (let level = 1; level <= 7; level++) {
-      const list = byLevel(level);
+      const list = byLevel(level, w);
       const template = list[(w + level) % list.length];
       // About one week in four, the AI-written query is right: the answer is "It answers the request".
       const opens = w >= SOURCE_FROM_WEEK && SOURCE_OPENS.has(template.key);
@@ -404,6 +401,13 @@ function plan() {
     for (let k = 0; k < UNLIMITED_SOURCE_PER_LEVEL; k++) {
       const template = list[(k + level) % list.length];
       items.push({ label: `u:L${level}:source${k}`, unlimited: true, level, template, domain: DOMAIN_KEYS[(k + level + 3) % DOMAIN_KEYS.length], parts: ['source'] });
+    }
+  }
+  // Templates added after launch: a few Unlimited questions each, every kind it asks in turn.
+  for (const template of TEMPLATES.filter((t) => t.since > 0)) {
+    const kinds = template.parts.filter((x) => !x.endsWith('-right'));
+    for (let k = 0; k < UNLIMITED_PER_NEW_TEMPLATE; k++) {
+      items.push({ label: `u:L${template.level}:${template.key}${k}`, unlimited: true, level: template.level, template, domain: DOMAIN_KEYS[(k * 5 + template.key.length) % DOMAIN_KEYS.length], parts: [kinds[k % kinds.length]] });
     }
   }
   return items;

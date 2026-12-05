@@ -137,7 +137,9 @@ const drop = (lines, i) => lines.filter((_, k) => k !== i);
 // ---------- templates, by level (1 Monday … 7 the Sunday capstone)
 
 const T = [];
-const add = (level, key, parts, make) => T.push({ level, key, parts, make });
+// since: the first week a template is played (templates added after launch join the rotation then,
+// so published puzzles keep theirs).
+const add = (level, key, parts, make, { since = 0 } = {}) => T.push({ level, key, parts, make, since });
 
 // ===== Monday: one table, SELECT, WHERE, ORDER BY, LIMIT
 
@@ -708,6 +710,86 @@ add(6, 'exists', ['count', 'judge'], (r, D, opts = {}) => {
     moral: 'EXISTS is only as good as the condition that ties it to the outer row.',
   };
 });
+
+// ----- LAG and LEAD (added 2026-12-05): looking back and ahead within each person's rows
+
+// The id column numbers the rows in the order they happened, so it is the window's time order.
+const timeNote = (D) => `${D.C.id} numbers the ${D.C.many} in the order they happened.`;
+const lagWindow = (fn, col, part, order, as, indent) => [`${indent}${fn}(${col}) OVER (`, `${indent}  PARTITION BY ${part}`, `${indent}  ORDER BY ${order}`, `${indent}) AS ${as}`];
+
+add(6, 'lag-order', ['count', 'line'], (r, D, opts = {}) => {
+  const F = flat(r, D, { n: r.int(6, 7), people: 3, distinctAmounts: true });
+  const [p, c] = [D.P, D.C];
+  const { name, id, amount } = { name: p.name, id: c.id, amount: c.amount };
+  const prev = `previous_${amount}`;
+  const right = ['WITH steps AS (', `  SELECT ${name}, ${id}, ${amount},`, ...lagWindow('LAG', amount, name, id, prev, '         '), `  FROM ${F.name}`, ')',
+    `SELECT ${name}, ${id}, ${amount}, ${prev}`, 'FROM steps', `WHERE ${amount} > ${prev}`];
+  const query = swap(right, 4, `           ORDER BY ${amount}`);
+  return {
+    tables: [F], query, right, notes: [timeNote(D)],
+    intent: `Meant: the ${c.many} where the ${amount} went up from that ${p.one}'s previous ${c.one}.`,
+    point: `The window's ORDER BY decides what "previous" means. ORDER BY ${amount} lines each ${p.one}'s ${c.many} up from smallest to largest, so every one but the smallest looks like a rise. ORDER BY ${id} follows the order they happened.`,
+    mutations: [
+      { name: 'ORDER BY id', lines: right, why: `with ORDER BY ${id}, as meant` },
+      { name: 'no PARTITION', lines: drop(query, 3), why: `without PARTITION BY: every ${c.one} but the smallest overall` },
+      { name: 'PARTITION BY item', lines: swap(query, 3, `           PARTITION BY ${c.item}`), why: `with PARTITION BY ${c.item}: each ${c.item}'s ${c.many}, not each ${p.one}'s` },
+      { name: '<', lines: swap(query, 10, `WHERE ${amount} < ${prev}`), why: `with the comparison turned around, which is never true once ORDER BY ${amount} puts each one after a smaller one` },
+      { name: 'right <', lines: swap(right, 10, `WHERE ${amount} < ${prev}`), why: `with ORDER BY ${id} and the comparison turned around: the drops` },
+      { name: 'right no PARTITION', lines: drop(right, 3), why: `with ORDER BY ${id} but no PARTITION BY, so "previous" can be someone else's` },
+    ],
+    moral: 'LAG looks back in the window\'s order: order by when things happened, not by the value you compare.',
+  };
+}, { since: 1 });
+
+add(6, 'lag-null', ['count', 'rows'], (r, D, opts = {}) => {
+  const F = flat(r, D, { n: r.int(6, 7), people: 3, distinctAmounts: true });
+  const [p, c] = [D.P, D.C];
+  const { name, id, amount } = { name: p.name, id: c.id, amount: c.amount };
+  const w = lagWindow('LAG', amount, name, id, 'change', '         ');
+  const query = ['WITH changes AS (', `  SELECT ${name}, ${id},`, `         ${amount} - ${w[0].trim()}`, ...w.slice(1), `  FROM ${F.name}`, ')',
+    `SELECT ${name}, ${id}, change`, 'FROM changes', 'WHERE change <= 0'];
+  return {
+    tables: [F], query, notes: [timeNote(D), `change is the ${amount} minus that ${p.one}'s previous ${c.one}'s.`],
+    mutations: [
+      { name: 'COALESCE', lines: swap(query, 10, 'WHERE COALESCE(change, 0) <= 0'), why: `with COALESCE(change, 0), which counts each ${p.one}'s first ${c.one} as no change` },
+      { name: '> 0', lines: swap(query, 10, 'WHERE change > 0'), why: 'with > 0: the rises' },
+      { name: 'no PARTITION', lines: drop(query, 3), why: `without PARTITION BY, so each ${c.one} is compared with the one before it, whoever's it was` },
+      { name: 'LEAD', lines: swap(query, 2, `         ${amount} - LEAD(${amount}) OVER (`), why: `with LEAD, which compares with the next ${c.one} instead` },
+    ],
+    moral: 'A group\'s first row has nothing before it: LAG gives NULL there, and NULL fails every comparison.',
+  };
+}, { since: 1 });
+
+add(6, 'filter-before-lag', ['rows', 'pick'], (r, D, opts = {}) => {
+  const F = flat(r, D, { n: r.int(7, 8), people: 3, distinctAmounts: true });
+  const [p, c] = [D.P, D.C];
+  const { name, id, item } = { name: p.name, id: c.id, item: c.item };
+  // The item that comes up most (the first such, in table order).
+  const items = valuesOf(F, item);
+  const x = items.reduce((best, v) => (items.filter((y) => y === v).length > items.filter((y) => y === best).length ? v : best), items[0]);
+  const prev = `previous_${item}`;
+  const query = [`SELECT ${name}, ${id},`, ...lagWindow('LAG', item, name, id, prev, '       '), `FROM ${F.name}`, `WHERE ${item} = '${x}'`];
+  const right = ['WITH steps AS (', `  SELECT ${name}, ${id}, ${item},`, ...lagWindow('LAG', item, name, id, prev, '         '), `  FROM ${F.name}`, ')',
+    `SELECT ${name}, ${id}, ${prev}`, 'FROM steps', `WHERE ${item} = '${x}'`];
+  return {
+    tables: [F], query, notes: [timeNote(D)],
+    mutations: [
+      { name: 'later step', lines: right, why: `with the filter in a later step, so LAG sees every ${c.one}` },
+      { name: 'no PARTITION', lines: drop(query, 2), why: `without PARTITION BY: the ${D.C.of(x)} in one line, whoever's they are` },
+      { name: 'LEAD', lines: swap(query, 1, `       LEAD(${item}) OVER (`), why: `with LEAD, which looks ahead instead` },
+    ],
+    pick: {
+      ask: `Which query lists the ${D.C.of(x)}, each with the ${item} of that ${p.one}'s previous ${c.one}, whatever it was?`,
+      right,
+      wrong: [
+        { name: 'filter first', lines: query, why: `filtering first means LAG sees only the ${D.C.of(x)}` },
+        { name: 'no PARTITION', lines: drop(right, 3), why: `without PARTITION BY, "previous" can be someone else's ${c.one}` },
+        { name: 'LEAD', lines: swap(right, 2, `         LEAD(${item}) OVER (`), why: `LEAD gives the next ${c.one}, not the previous one` },
+      ],
+    },
+    moral: 'WHERE runs before the window: filter in a later step if LAG should see every row.',
+  };
+}, { since: 1 });
 
 // ===== Sunday capstone: a query in steps (WITH), with one trap from the week
 

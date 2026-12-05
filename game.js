@@ -22,7 +22,7 @@
   // ---------- SQL, lightly highlighted: keywords, strings, numbers and NULL
 
   const KEYWORDS = new Set(['SELECT', 'DISTINCT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT', 'IN', 'IS', 'NULL', 'AS', 'ON', 'JOIN', 'LEFT', 'INNER', 'GROUP', 'BY', 'HAVING',
-    'ORDER', 'ASC', 'DESC', 'LIMIT', 'BETWEEN', 'LIKE', 'EXISTS', 'WITH', 'OVER', 'PARTITION', 'COUNT', 'SUM', 'AVG', 'ROUND', 'COALESCE', 'RANK', 'DENSE_RANK', 'ROW_NUMBER', 'MAX', 'MIN']);
+    'ORDER', 'ASC', 'DESC', 'LIMIT', 'BETWEEN', 'LIKE', 'EXISTS', 'WITH', 'OVER', 'PARTITION', 'COUNT', 'SUM', 'AVG', 'ROUND', 'COALESCE', 'RANK', 'DENSE_RANK', 'ROW_NUMBER', 'LAG', 'LEAD', 'MAX', 'MIN']);
   function sqlLine(text) {
     const out = [];
     const re = /('[^']*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)|([^'A-Za-z0-9_]+)/g;
@@ -191,7 +191,7 @@
           <li><strong>NULLs:</strong> why = NULL is never true, what COUNT and AVG skip, and how NOT IN goes wrong.</li>
           <li><strong>Joins:</strong> rows that vanish, rows that multiply, and a WHERE that undoes a LEFT JOIN.</li>
           <li><strong>Grouping:</strong> WHERE or HAVING, and totals inflated by a join.</li>
-          <li><strong>Subqueries and windows:</strong> correlation, the top row per group, and ties.</li>
+          <li><strong>Subqueries and windows:</strong> correlation, the top row per group, ties, and looking back or ahead with LAG and LEAD.</li>
         </ol>`,
     },
 

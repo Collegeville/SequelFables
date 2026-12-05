@@ -32,7 +32,7 @@ Each day shows one to three small tables (every row, with missing values as a gr
 | Wednesday | NULLs | `= NULL` or `IS NULL`, `<>` dropping NULLs, `NOT IN` with a NULL, `COUNT(*)` or `COUNT(col)`, AVG skipping NULLs |
 | Thursday | Joins | INNER or LEFT JOIN, rows that vanish, a WHERE on the right table undoing a LEFT JOIN, a join condition that is always true |
 | Friday | Grouping | WHERE or HAVING, COUNT(*) after a LEFT JOIN, counts and sums inflated by a second join |
-| Saturday | Subqueries and windows | correlated subqueries, EXISTS, the top row per group with ROW_NUMBER, ties with RANK |
+| Saturday | Subqueries and windows | correlated subqueries, EXISTS, the top row per group with ROW_NUMBER, ties with RANK; from 2026-12-07, LAG and LEAD: a window ordered by the value instead of by time, the NULL on each group's first row, and a WHERE that runs before the window |
 | Sunday capstone | A query in steps (WITH) | one hidden trap from the week, in a query that looks reasonable |
 
 ## Nothing is asserted: every result is computed
@@ -60,7 +60,7 @@ Enforced by the builder and the tests (from ScaleFables issues #5 and #24):
 
 ## The bank
 
-`node tools/build-bank.js` (about 10 seconds) writes `puzzles/bank.js`: daily puzzles from launch day through 13 full weeks, and 140 Unlimited questions: 15 for each day of the week, then 5 "Which query made this?" for each day, added after the first edition so its numbers stay as they were. The spec asked for four weeks and about 60; the extra matches the family's standards (13 weeks of runway and at least 100 Unlimited puzzles), and costs nothing since every puzzle is generated and checked. The game launched on Friday 2026-12-04, so its first week is that Friday, Saturday and the Sunday capstone; full weeks follow from Monday 2026-12-07.
+`node tools/build-bank.js` (about 10 seconds) writes `puzzles/bank.js`: daily puzzles from launch day through 13 full weeks, and 158 Unlimited questions: 15 for each day of the week, then 5 "Which query made this?" for each day, then 6 for each Saturday LAG/LEAD template, all added after the first edition so its numbers stay as they were. Templates added after launch carry a `since` week and join the daily rotation then, so a published day keeps its template. The spec asked for four weeks and about 60; the extra matches the family's standards (13 weeks of runway and at least 100 Unlimited puzzles), and costs nothing since every puzzle is generated and checked. The game launched on Friday 2026-12-04, so its first week is that Friday, Saturday and the Sunday capstone; full weeks follow from Monday 2026-12-07.
 
 Puzzle versions go up only when a puzzle's content changes, and `test/fixtures/bank-v1.json` pins every published puzzle: the daily puzzles played so far (re-pinned to 2026-12-04 and 05 when "Which query made this?" changed days not yet published) and the first edition's 105 Unlimited puzzles, so later additions can never change a published puzzle. Unlimited has a level picker from Monday to the Sunday capstone, and Skills in Stats tracks each theme.
 

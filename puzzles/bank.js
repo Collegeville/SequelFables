@@ -3083,28 +3083,18 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           1,
-          "Zoe",
-          "Elm"
+          "Ava",
+          "Birch"
          ],
          [
           2,
-          "Ben",
+          "Zane",
           "Birch"
          ],
          [
           3,
-          "Vic",
-          "Elm"
-         ],
-         [
-          4,
-          "Cleo",
+          "Jade",
           "Birch"
-         ],
-         [
-          5,
-          "Emi",
-          "Elm"
          ]
         ]
        },
@@ -3120,44 +3110,38 @@ window.SEQUELFABLES_BANK = {
          [
           101,
           1,
-          "drill",
-          2
-         ],
-         [
-          102,
-          2,
-          "ladder",
-          10
-         ],
-         [
-          103,
-          1,
-          "tile saw",
-          6
-         ],
-         [
-          104,
-          5,
-          "sander",
-          9
-         ],
-         [
-          105,
-          3,
           "ladder",
           1
          ],
          [
-          106,
-          5,
-          "sander",
-          4
+          102,
+          3,
+          "tile saw",
+          6
          ],
          [
-          107,
-          3,
+          103,
+          2,
           "ladder",
-          12
+          13
+         ],
+         [
+          104,
+          2,
+          "stapler",
+          8
+         ],
+         [
+          105,
+          1,
+          "rake",
+          5
+         ],
+         [
+          106,
+          3,
+          "sander",
+          4
          ]
         ]
        }
@@ -3166,59 +3150,56 @@ window.SEQUELFABLES_BANK = {
        "days is how long the tool was out."
       ],
       "query": [
-       "SELECT n.neighbor_name",
-       "FROM neighbors AS n",
-       "WHERE EXISTS (",
-       "  SELECT 1",
-       "  FROM borrows AS b",
-       "  WHERE b.neighbor_id = b.neighbor_id",
-       "    AND b.days > 6",
+       "SELECT b.borrow_id, b.neighbor_id, b.days",
+       "FROM borrows AS b",
+       "WHERE b.days > (",
+       "  SELECT AVG(b2.days)",
+       "  FROM borrows AS b2",
+       "  WHERE b2.neighbor_id = b2.neighbor_id",
        ")"
       ]
      },
      "prompt": "How many rows does this query return?",
      "choices": [
       {
-       "label": "2",
-       "mutation": "NOT EXISTS",
-       "source": [
-        "SELECT n.neighbor_name",
-        "FROM neighbors AS n",
-        "WHERE NOT EXISTS (",
-        "  SELECT 1",
-        "  FROM borrows AS b",
-        "  WHERE b.neighbor_id = n.neighbor_id",
-        "    AND b.days > 6",
-        ")"
-       ]
+       "label": "2"
       },
       {
        "label": "3",
        "mutation": "correlated",
        "source": [
-        "SELECT n.neighbor_name",
-        "FROM neighbors AS n",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM borrows AS b",
-        "  WHERE b.neighbor_id = n.neighbor_id",
-        "    AND b.days > 6",
+        "SELECT b.borrow_id, b.neighbor_id, b.days",
+        "FROM borrows AS b",
+        "WHERE b.days > (",
+        "  SELECT AVG(b2.days)",
+        "  FROM borrows AS b2",
+        "  WHERE b2.neighbor_id = b.neighbor_id",
         ")"
        ]
       },
       {
-       "label": "5"
+       "label": "4",
+       "mutation": "<",
+       "source": [
+        "SELECT b.borrow_id, b.neighbor_id, b.days",
+        "FROM borrows AS b",
+        "WHERE b.days < (",
+        "  SELECT AVG(b2.days)",
+        "  FROM borrows AS b2",
+        "  WHERE b2.neighbor_id = b2.neighbor_id",
+        ")"
+       ]
       }
      ],
-     "answer": 2,
-     "explanation": "Run: this query returns 5 rows. 2 is what you'd get with NOT EXISTS. 3 is what you'd get with the subquery tied to each neighbor, as asked.",
+     "answer": 0,
+     "explanation": "Run: this query returns 2 rows. 3 is what you'd get with the subquery tied to the outer borrow, as meant. 4 is what you'd get with the comparison turned around.",
      "concept": "subqueries"
     },
     {
      "id": "sq-d-0009b",
      "maxAttempts": 2,
-     "kind": "judge",
-     "label": "Does it answer?",
+     "kind": "line",
+     "label": "Tap the line",
      "context": {
       "tables": [
        {
@@ -3231,28 +3212,18 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           1,
-          "Zoe",
-          "Elm"
+          "Ava",
+          "Birch"
          ],
          [
           2,
-          "Ben",
+          "Zane",
           "Birch"
          ],
          [
           3,
-          "Vic",
-          "Elm"
-         ],
-         [
-          4,
-          "Cleo",
+          "Jade",
           "Birch"
-         ],
-         [
-          5,
-          "Emi",
-          "Elm"
          ]
         ]
        },
@@ -3268,44 +3239,38 @@ window.SEQUELFABLES_BANK = {
          [
           101,
           1,
-          "drill",
-          2
-         ],
-         [
-          102,
-          2,
-          "ladder",
-          10
-         ],
-         [
-          103,
-          1,
-          "tile saw",
-          6
-         ],
-         [
-          104,
-          5,
-          "sander",
-          9
-         ],
-         [
-          105,
-          3,
           "ladder",
           1
          ],
          [
-          106,
-          5,
-          "sander",
-          4
+          102,
+          3,
+          "tile saw",
+          6
          ],
          [
-          107,
-          3,
+          103,
+          2,
           "ladder",
-          12
+          13
+         ],
+         [
+          104,
+          2,
+          "stapler",
+          8
+         ],
+         [
+          105,
+          1,
+          "rake",
+          5
+         ],
+         [
+          106,
+          3,
+          "sander",
+          4
          ]
         ]
        }
@@ -3314,43 +3279,265 @@ window.SEQUELFABLES_BANK = {
        "days is how long the tool was out."
       ],
       "query": [
-       "SELECT n.neighbor_name",
-       "FROM neighbors AS n",
-       "WHERE EXISTS (",
-       "  SELECT 1",
-       "  FROM borrows AS b",
-       "  WHERE b.neighbor_id = b.neighbor_id",
-       "    AND b.days > 6",
+       "SELECT b.borrow_id, b.neighbor_id, b.days",
+       "FROM borrows AS b",
+       "WHERE b.days > (",
+       "  SELECT AVG(b2.days)",
+       "  FROM borrows AS b2",
+       "  WHERE b2.neighbor_id = b2.neighbor_id",
        ")"
       ],
-      "intent": "Asked: the neighbors who have at least one borrow of more than 6 days."
+      "intent": "Meant: the borrows larger than that neighbor's own average borrow."
      },
-     "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
-     "choices": [
-      {
-       "label": "It answers the request"
-      }
-     ],
+     "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 5,
      "fix": {
       "line": 5,
-      "text": "  WHERE b.neighbor_id = n.neighbor_id"
+      "text": "  WHERE b2.neighbor_id = b.neighbor_id"
      },
-     "explanation": "Line 6: The subquery compares b.neighbor_id with itself, so it doesn't look at this neighbor at all: if any borrow anywhere is over 6, every neighbor comes back. Run: as written it returns 5 rows; with the fix, 3 rows.",
+     "explanation": "Line 6: Line 6 compares b2.neighbor_id with itself, so the subquery averages every borrow, not just this neighbor's. It should compare with the outer row, b.neighbor_id. Run: as written it returns 2 rows; with the fix, 3 rows.",
+     "concept": "subqueries"
+    },
+    {
+     "id": "sq-d-0009c",
+     "maxAttempts": 2,
+     "kind": "rows",
+     "label": "Which rows",
+     "context": {
+      "tables": [
+       {
+        "name": "neighbors",
+        "columns": [
+         "neighbor_id",
+         "neighbor_name",
+         "street"
+        ],
+        "rows": [
+         [
+          1,
+          "Ava",
+          "Birch"
+         ],
+         [
+          2,
+          "Zane",
+          "Birch"
+         ],
+         [
+          3,
+          "Jade",
+          "Birch"
+         ]
+        ]
+       },
+       {
+        "name": "borrows",
+        "columns": [
+         "borrow_id",
+         "neighbor_id",
+         "tool",
+         "days"
+        ],
+        "rows": [
+         [
+          101,
+          1,
+          "ladder",
+          1
+         ],
+         [
+          102,
+          3,
+          "tile saw",
+          6
+         ],
+         [
+          103,
+          2,
+          "ladder",
+          13
+         ],
+         [
+          104,
+          2,
+          "stapler",
+          8
+         ],
+         [
+          105,
+          1,
+          "rake",
+          5
+         ],
+         [
+          106,
+          3,
+          "sander",
+          4
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "days is how long the tool was out."
+      ],
+      "query": [
+       "SELECT b.borrow_id, b.neighbor_id, b.days",
+       "FROM borrows AS b",
+       "WHERE b.days > (",
+       "  SELECT AVG(b2.days)",
+       "  FROM borrows AS b2",
+       "  WHERE b2.neighbor_id = b.neighbor_id",
+       ")"
+      ],
+      "intent": "Meant: the borrows larger than that neighbor's own average borrow.",
+      "highlight": 5
+     },
+     "prompt": "Which result does the fixed query return? Order doesn't matter.",
+     "choices": [
+      {
+       "columns": [
+        "borrow_id",
+        "neighbor_id",
+        "days"
+       ],
+       "rows": [
+        [
+         101,
+         1,
+         1
+        ],
+        [
+         104,
+         2,
+         8
+        ],
+        [
+         106,
+         3,
+         4
+        ]
+       ],
+       "mutation": "right <",
+       "source": [
+        "SELECT b.borrow_id, b.neighbor_id, b.days",
+        "FROM borrows AS b",
+        "WHERE b.days < (",
+        "  SELECT AVG(b2.days)",
+        "  FROM borrows AS b2",
+        "  WHERE b2.neighbor_id = b.neighbor_id",
+        ")"
+       ]
+      },
+      {
+       "columns": [
+        "borrow_id",
+        "neighbor_id",
+        "days"
+       ],
+       "rows": [
+        [
+         103,
+         2,
+         13
+        ],
+        [
+         104,
+         2,
+         8
+        ]
+       ],
+       "mutation": "as written",
+       "source": [
+        "SELECT b.borrow_id, b.neighbor_id, b.days",
+        "FROM borrows AS b",
+        "WHERE b.days > (",
+        "  SELECT AVG(b2.days)",
+        "  FROM borrows AS b2",
+        "  WHERE b2.neighbor_id = b2.neighbor_id",
+        ")"
+       ]
+      },
+      {
+       "columns": [
+        "borrow_id",
+        "neighbor_id",
+        "days"
+       ],
+       "rows": [
+        [
+         101,
+         1,
+         1
+        ],
+        [
+         102,
+         3,
+         6
+        ],
+        [
+         105,
+         1,
+         5
+        ],
+        [
+         106,
+         3,
+         4
+        ]
+       ],
+       "mutation": "<",
+       "source": [
+        "SELECT b.borrow_id, b.neighbor_id, b.days",
+        "FROM borrows AS b",
+        "WHERE b.days < (",
+        "  SELECT AVG(b2.days)",
+        "  FROM borrows AS b2",
+        "  WHERE b2.neighbor_id = b2.neighbor_id",
+        ")"
+       ]
+      },
+      {
+       "columns": [
+        "borrow_id",
+        "neighbor_id",
+        "days"
+       ],
+       "rows": [
+        [
+         102,
+         3,
+         6
+        ],
+        [
+         103,
+         2,
+         13
+        ],
+        [
+         105,
+         1,
+         5
+        ]
+       ]
+      }
+     ],
+     "answer": 3,
+     "explanation": "Run: it returns 3 rows. The others are what you'd get with the right subquery but the comparison turned around; from the query as written, before the fix; or with the comparison turned around.",
      "concept": "subqueries",
-     "moral": "EXISTS is only as good as the condition that ties it to the outer row."
+     "moral": "A correlated subquery must point back to the outer row, or it answers a different question."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "exists",
+   "scenario": "correlated",
    "dataset": "tools",
    "capstone": false,
-   "difficulty": 6.2,
+   "difficulty": 6.3,
    "difficultyInputs": {
     "level": 6,
-    "questions": 2
+    "questions": 3
    },
    "date": "2026-12-12",
    "level": 6,
@@ -5411,8 +5598,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0016a",
      "maxAttempts": 2,
-     "kind": "count",
-     "label": "How many",
+     "kind": "source",
+     "label": "Which query made this?",
      "context": {
       "tables": [
        {
@@ -5425,17 +5612,17 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           1,
+          "Ines",
+          "yearly"
+         ],
+         [
+          2,
           "Tess",
           "pay as you go"
          ],
          [
-          2,
-          "Lena",
-          "pay as you go"
-         ],
-         [
           3,
-          "Emi",
+          "Ivy",
           "yearly"
          ]
         ]
@@ -5451,51 +5638,45 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           101,
-          1,
-          "Mill Pond",
-          81
+          3,
+          "Hilltop",
+          87
          ],
          [
           102,
-          3,
-          "Park Gate",
-          43
+          2,
+          "Mill Pond",
+          73
          ],
          [
           103,
           3,
-          "Market",
-          24
+          "Hilltop",
+          67
          ],
          [
           104,
-          3,
-          "Depot",
-          32
+          2,
+          "Mill St",
+          75
          ],
          [
           105,
           1,
-          "Market",
-          13
+          "Mill St",
+          51
          ],
          [
           106,
-          2,
-          "Riverside",
-          39
+          3,
+          "Mill Pond",
+          76
          ],
          [
           107,
-          2,
-          "Mill St",
-          38
-         ],
-         [
-          108,
           1,
-          "Riverside",
-          33
+          "Mill St",
+          79
          ]
         ]
        }
@@ -5504,50 +5685,82 @@ window.SEQUELFABLES_BANK = {
        "station is where the rental started.",
        "minutes is how long the bike was out."
       ],
-      "query": [
-       "SELECT b.rental_id, b.rider_id, b.minutes",
-       "FROM rentals AS b",
-       "WHERE b.minutes > (",
-       "  SELECT AVG(b2.minutes)",
-       "  FROM rentals AS b2",
-       "  WHERE b2.rider_id = b2.rider_id",
-       ")"
-      ]
+      "result": {
+       "columns": [
+        "rider_id",
+        "station",
+        "minutes"
+       ],
+       "rows": [
+        [
+         1,
+         "Mill St",
+         51
+        ],
+        [
+         2,
+         "Mill Pond",
+         73
+        ],
+        [
+         3,
+         "Hilltop",
+         67
+        ]
+       ]
+      }
      },
-     "prompt": "How many rows does this query return?",
+     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
      "choices": [
       {
-       "label": "3",
-       "mutation": "correlated",
-       "source": [
-        "SELECT b.rental_id, b.rider_id, b.minutes",
-        "FROM rentals AS b",
-        "WHERE b.minutes > (",
-        "  SELECT AVG(b2.minutes)",
-        "  FROM rentals AS b2",
-        "  WHERE b2.rider_id = b.rider_id",
-        ")"
-       ]
+       "lines": [
+        "WITH ranked AS (",
+        "  SELECT rider_id, station, minutes,",
+        "         ROW_NUMBER() OVER (",
+        "           PARTITION BY rider_id",
+        "           ORDER BY minutes ASC",
+        "         ) AS place",
+        "  FROM rentals",
+        ")",
+        "SELECT rider_id, station, minutes",
+        "FROM ranked",
+        "WHERE place <= 2"
+       ],
+       "mutation": "place <= 2"
       },
       {
-       "label": "4"
+       "lines": [
+        "WITH ranked AS (",
+        "  SELECT rider_id, station, minutes,",
+        "         ROW_NUMBER() OVER (",
+        "           ORDER BY minutes ASC",
+        "         ) AS place",
+        "  FROM rentals",
+        ")",
+        "SELECT rider_id, station, minutes",
+        "FROM ranked",
+        "WHERE place = 1"
+       ],
+       "mutation": "no PARTITION"
       },
       {
-       "label": "5",
-       "mutation": "right <",
-       "source": [
-        "SELECT b.rental_id, b.rider_id, b.minutes",
-        "FROM rentals AS b",
-        "WHERE b.minutes < (",
-        "  SELECT AVG(b2.minutes)",
-        "  FROM rentals AS b2",
-        "  WHERE b2.rider_id = b.rider_id",
-        ")"
+       "lines": [
+        "WITH ranked AS (",
+        "  SELECT rider_id, station, minutes,",
+        "         ROW_NUMBER() OVER (",
+        "           PARTITION BY rider_id",
+        "           ORDER BY minutes ASC",
+        "         ) AS place",
+        "  FROM rentals",
+        ")",
+        "SELECT rider_id, station, minutes",
+        "FROM ranked",
+        "WHERE place = 1"
        ]
       }
      ],
-     "answer": 1,
-     "explanation": "Run: this query returns 4 rows. 3 is what you'd get with the subquery tied to the outer rental, as meant. 5 is what you'd get with the right subquery but the comparison turned around.",
+     "answer": 2,
+     "explanation": "Run: query C returns 3 rows, the result shown. Query A is what you'd get with place <= 2: each rider's two smallest (6 rows). Query B is what you'd get without PARTITION BY: one row in all, the smallest overall (one row: rider_id 1, station Mill St, minutes 51).",
      "concept": "subqueries"
     },
     {
@@ -5567,17 +5780,17 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           1,
+          "Ines",
+          "yearly"
+         ],
+         [
+          2,
           "Tess",
           "pay as you go"
          ],
          [
-          2,
-          "Lena",
-          "pay as you go"
-         ],
-         [
           3,
-          "Emi",
+          "Ivy",
           "yearly"
          ]
         ]
@@ -5593,51 +5806,45 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           101,
-          1,
-          "Mill Pond",
-          81
+          3,
+          "Hilltop",
+          87
          ],
          [
           102,
-          3,
-          "Park Gate",
-          43
+          2,
+          "Mill Pond",
+          73
          ],
          [
           103,
           3,
-          "Market",
-          24
+          "Hilltop",
+          67
          ],
          [
           104,
-          3,
-          "Depot",
-          32
+          2,
+          "Mill St",
+          75
          ],
          [
           105,
           1,
-          "Market",
-          13
+          "Mill St",
+          51
          ],
          [
           106,
-          2,
-          "Riverside",
-          39
+          3,
+          "Mill Pond",
+          76
          ],
          [
           107,
-          2,
-          "Mill St",
-          38
-         ],
-         [
-          108,
           1,
-          "Riverside",
-          33
+          "Mill St",
+          79
          ]
         ]
        }
@@ -5647,298 +5854,41 @@ window.SEQUELFABLES_BANK = {
        "minutes is how long the bike was out."
       ],
       "query": [
-       "SELECT b.rental_id, b.rider_id, b.minutes",
-       "FROM rentals AS b",
-       "WHERE b.minutes > (",
-       "  SELECT AVG(b2.minutes)",
-       "  FROM rentals AS b2",
-       "  WHERE b2.rider_id = b2.rider_id",
-       ")"
+       "WITH ranked AS (",
+       "  SELECT rider_id, station, minutes,",
+       "         ROW_NUMBER() OVER (",
+       "           PARTITION BY rider_id",
+       "           ORDER BY minutes ASC",
+       "         ) AS place",
+       "  FROM rentals",
+       ")",
+       "SELECT rider_id, station, minutes",
+       "FROM ranked",
+       "WHERE place = 1"
       ],
-      "intent": "Meant: the rentals larger than that rider's own average rental."
+      "intent": "Meant: each rider's largest rental."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
-     "answer": 5,
+     "answer": 4,
      "fix": {
-      "line": 5,
-      "text": "  WHERE b2.rider_id = b.rider_id"
+      "line": 4,
+      "text": "           ORDER BY minutes DESC"
      },
-     "explanation": "Line 6: Line 6 compares b2.rider_id with itself, so the subquery averages every rental, not just this rider's. It should compare with the outer row, b.rider_id. Run: as written it returns 4 rows; with the fix, 3 rows.",
-     "concept": "subqueries"
-    },
-    {
-     "id": "sq-d-0016c",
-     "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
-     "context": {
-      "tables": [
-       {
-        "name": "riders",
-        "columns": [
-         "rider_id",
-         "rider_name",
-         "plan"
-        ],
-        "rows": [
-         [
-          1,
-          "Tess",
-          "pay as you go"
-         ],
-         [
-          2,
-          "Lena",
-          "pay as you go"
-         ],
-         [
-          3,
-          "Emi",
-          "yearly"
-         ]
-        ]
-       },
-       {
-        "name": "rentals",
-        "columns": [
-         "rental_id",
-         "rider_id",
-         "station",
-         "minutes"
-        ],
-        "rows": [
-         [
-          101,
-          1,
-          "Mill Pond",
-          81
-         ],
-         [
-          102,
-          3,
-          "Park Gate",
-          43
-         ],
-         [
-          103,
-          3,
-          "Market",
-          24
-         ],
-         [
-          104,
-          3,
-          "Depot",
-          32
-         ],
-         [
-          105,
-          1,
-          "Market",
-          13
-         ],
-         [
-          106,
-          2,
-          "Riverside",
-          39
-         ],
-         [
-          107,
-          2,
-          "Mill St",
-          38
-         ],
-         [
-          108,
-          1,
-          "Riverside",
-          33
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "station is where the rental started.",
-       "minutes is how long the bike was out."
-      ],
-      "query": [
-       "SELECT b.rental_id, b.rider_id, b.minutes",
-       "FROM rentals AS b",
-       "WHERE b.minutes > (",
-       "  SELECT AVG(b2.minutes)",
-       "  FROM rentals AS b2",
-       "  WHERE b2.rider_id = b.rider_id",
-       ")"
-      ],
-      "intent": "Meant: the rentals larger than that rider's own average rental.",
-      "highlight": 5
-     },
-     "prompt": "Which result does the fixed query return? Order doesn't matter.",
-     "choices": [
-      {
-       "columns": [
-        "rental_id",
-        "rider_id",
-        "minutes"
-       ],
-       "rows": [
-        [
-         103,
-         3,
-         24
-        ],
-        [
-         104,
-         3,
-         32
-        ],
-        [
-         105,
-         1,
-         13
-        ],
-        [
-         107,
-         2,
-         38
-        ],
-        [
-         108,
-         1,
-         33
-        ]
-       ],
-       "mutation": "right <",
-       "source": [
-        "SELECT b.rental_id, b.rider_id, b.minutes",
-        "FROM rentals AS b",
-        "WHERE b.minutes < (",
-        "  SELECT AVG(b2.minutes)",
-        "  FROM rentals AS b2",
-        "  WHERE b2.rider_id = b.rider_id",
-        ")"
-       ]
-      },
-      {
-       "columns": [
-        "rental_id",
-        "rider_id",
-        "minutes"
-       ],
-       "rows": [
-        [
-         103,
-         3,
-         24
-        ],
-        [
-         104,
-         3,
-         32
-        ],
-        [
-         105,
-         1,
-         13
-        ],
-        [
-         108,
-         1,
-         33
-        ]
-       ],
-       "mutation": "<",
-       "source": [
-        "SELECT b.rental_id, b.rider_id, b.minutes",
-        "FROM rentals AS b",
-        "WHERE b.minutes < (",
-        "  SELECT AVG(b2.minutes)",
-        "  FROM rentals AS b2",
-        "  WHERE b2.rider_id = b2.rider_id",
-        ")"
-       ]
-      },
-      {
-       "columns": [
-        "rental_id",
-        "rider_id",
-        "minutes"
-       ],
-       "rows": [
-        [
-         101,
-         1,
-         81
-        ],
-        [
-         102,
-         3,
-         43
-        ],
-        [
-         106,
-         2,
-         39
-        ],
-        [
-         107,
-         2,
-         38
-        ]
-       ],
-       "mutation": "as written",
-       "source": [
-        "SELECT b.rental_id, b.rider_id, b.minutes",
-        "FROM rentals AS b",
-        "WHERE b.minutes > (",
-        "  SELECT AVG(b2.minutes)",
-        "  FROM rentals AS b2",
-        "  WHERE b2.rider_id = b2.rider_id",
-        ")"
-       ]
-      },
-      {
-       "columns": [
-        "rental_id",
-        "rider_id",
-        "minutes"
-       ],
-       "rows": [
-        [
-         101,
-         1,
-         81
-        ],
-        [
-         102,
-         3,
-         43
-        ],
-        [
-         106,
-         2,
-         39
-        ]
-       ]
-      }
-     ],
-     "answer": 3,
-     "explanation": "Run: it returns 3 rows. The others are what you'd get with the right subquery but the comparison turned around; with the comparison turned around; or from the query as written, before the fix.",
+     "explanation": "Line 5: ROW_NUMBER gives place 1 to the first row in the window's order. ORDER BY minutes ASC puts the smallest first, so it keeps each rider's smallest. DESC keeps the largest. Run: as written it returns 3 rows, (1, Mill St, 51) (2, Mill Pond, 73) (3, Hilltop, 67); with the fix, 3 rows, (1, Mill St, 79) (2, Mill St, 75) (3, Hilltop, 87).",
      "concept": "subqueries",
-     "moral": "A correlated subquery must point back to the outer row, or it answers a different question."
+     "moral": "For the top row per group, the window's ORDER BY decides what \"top\" means."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "correlated",
+   "scenario": "top-per-group",
    "dataset": "bikes",
    "capstone": false,
-   "difficulty": 6.3,
+   "difficulty": 6.2,
    "difficultyInputs": {
     "level": 6,
-    "questions": 3
+    "questions": 2
    },
    "date": "2026-12-19",
    "level": 6,
@@ -8054,264 +8004,60 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0023a",
      "maxAttempts": 2,
-     "kind": "source",
-     "label": "Which query made this?",
+     "kind": "count",
+     "label": "How many",
      "context": {
       "tables": [
-       {
-        "name": "students",
-        "columns": [
-         "student_id",
-         "student_name",
-         "homeroom"
-        ],
-        "rows": [
-         [
-          1,
-          "Farah",
-          "Room 9"
-         ],
-         [
-          2,
-          "Yara",
-          "Room 7"
-         ],
-         [
-          3,
-          "Wes",
-          "Room 7"
-         ]
-        ]
-       },
        {
         "name": "enrollments",
         "columns": [
          "enrollment_id",
-         "student_id",
+         "student_name",
          "course",
          "hours"
         ],
         "rows": [
          [
           101,
-          3,
-          "art",
-          9
-         ],
-         [
-          102,
-          2,
-          "biology",
+          "Emi",
+          "chorus",
           6
          ],
          [
+          102,
+          "Gil",
+          "biology",
+          1
+         ],
+         [
           103,
-          2,
+          "Noor",
           "botany",
-          4
+          6
          ],
          [
           104,
-          1,
+          "Lena",
           "drawing",
-          7
+          4
          ],
          [
           105,
-          3,
-          "art",
+          "Quinn",
+          "robotics",
           3
          ],
          [
           106,
-          3,
+          "Nia",
           "biology",
-          8
+          10
          ],
          [
           107,
-          1,
-          "chorus",
-          2
-         ],
-         [
-          108,
-          1,
-          "chorus",
-          1
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "hours is class time each week."
-      ],
-      "result": {
-       "columns": [
-        "student_id",
-        "course",
-        "hours"
-       ],
-       "rows": [
-        [
-         1,
-         "chorus",
-         1
-        ],
-        [
-         2,
-         "botany",
-         4
-        ],
-        [
-         3,
-         "art",
-         3
-        ]
-       ]
-      }
-     },
-     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
-     "choices": [
-      {
-       "lines": [
-        "WITH ranked AS (",
-        "  SELECT student_id, course, hours,",
-        "         ROW_NUMBER() OVER (",
-        "           PARTITION BY student_id",
-        "           ORDER BY hours ASC",
-        "         ) AS place",
-        "  FROM enrollments",
-        ")",
-        "SELECT student_id, course, hours",
-        "FROM ranked",
-        "WHERE place <= 2"
-       ],
-       "mutation": "place <= 2"
-      },
-      {
-       "lines": [
-        "WITH ranked AS (",
-        "  SELECT student_id, course, hours,",
-        "         ROW_NUMBER() OVER (",
-        "           PARTITION BY student_id",
-        "           ORDER BY hours ASC",
-        "         ) AS place",
-        "  FROM enrollments",
-        ")",
-        "SELECT student_id, course, hours",
-        "FROM ranked",
-        "WHERE place = 1"
-       ]
-      },
-      {
-       "lines": [
-        "WITH ranked AS (",
-        "  SELECT student_id, course, hours,",
-        "         ROW_NUMBER() OVER (",
-        "           ORDER BY hours ASC",
-        "         ) AS place",
-        "  FROM enrollments",
-        ")",
-        "SELECT student_id, course, hours",
-        "FROM ranked",
-        "WHERE place = 1"
-       ],
-       "mutation": "no PARTITION"
-      }
-     ],
-     "answer": 1,
-     "explanation": "Run: query B returns 3 rows, the result shown. Query A is what you'd get with place <= 2: each student's two smallest (6 rows). Query C is what you'd get without PARTITION BY: one row in all, the smallest overall (one row: student_id 1, course chorus, hours 1).",
-     "concept": "subqueries"
-    },
-    {
-     "id": "sq-d-0023b",
-     "maxAttempts": 2,
-     "kind": "line",
-     "label": "Tap the line",
-     "context": {
-      "tables": [
-       {
-        "name": "students",
-        "columns": [
-         "student_id",
-         "student_name",
-         "homeroom"
-        ],
-        "rows": [
-         [
-          1,
-          "Farah",
-          "Room 9"
-         ],
-         [
-          2,
-          "Yara",
-          "Room 7"
-         ],
-         [
-          3,
-          "Wes",
-          "Room 7"
-         ]
-        ]
-       },
-       {
-        "name": "enrollments",
-        "columns": [
-         "enrollment_id",
-         "student_id",
-         "course",
-         "hours"
-        ],
-        "rows": [
-         [
-          101,
-          3,
-          "art",
+          "Hal",
+          "history",
           9
-         ],
-         [
-          102,
-          2,
-          "biology",
-          6
-         ],
-         [
-          103,
-          2,
-          "botany",
-          4
-         ],
-         [
-          104,
-          1,
-          "drawing",
-          7
-         ],
-         [
-          105,
-          3,
-          "art",
-          3
-         ],
-         [
-          106,
-          3,
-          "biology",
-          8
-         ],
-         [
-          107,
-          1,
-          "chorus",
-          2
-         ],
-         [
-          108,
-          1,
-          "chorus",
-          1
          ]
         ]
        }
@@ -8321,34 +8067,265 @@ window.SEQUELFABLES_BANK = {
       ],
       "query": [
        "WITH ranked AS (",
-       "  SELECT student_id, course, hours,",
-       "         ROW_NUMBER() OVER (",
-       "           PARTITION BY student_id",
-       "           ORDER BY hours ASC",
-       "         ) AS place",
+       "  SELECT student_name, course, hours,",
+       "         RANK() OVER (ORDER BY hours DESC) AS place",
        "  FROM enrollments",
        ")",
-       "SELECT student_id, course, hours",
+       "SELECT student_name, course, hours",
        "FROM ranked",
-       "WHERE place = 1"
+       "WHERE place <= 3"
+      ]
+     },
+     "prompt": "How many rows does this query return?",
+     "choices": [
+      {
+       "label": "2",
+       "mutation": "place < 3",
+       "source": [
+        "WITH ranked AS (",
+        "  SELECT student_name, course, hours,",
+        "         RANK() OVER (ORDER BY hours DESC) AS place",
+        "  FROM enrollments",
+        ")",
+        "SELECT student_name, course, hours",
+        "FROM ranked",
+        "WHERE place < 3"
+       ]
+      },
+      {
+       "label": "3",
+       "mutation": "ROW_NUMBER",
+       "source": [
+        "WITH ranked AS (",
+        "  SELECT student_name, course, hours,",
+        "         ROW_NUMBER() OVER (ORDER BY hours DESC) AS place",
+        "  FROM enrollments",
+        ")",
+        "SELECT student_name, course, hours",
+        "FROM ranked",
+        "WHERE place <= 3"
+       ]
+      },
+      {
+       "label": "4"
+      }
+     ],
+     "answer": 2,
+     "explanation": "Run: this query returns 4 rows. 2 is what you'd get with place < 3. 3 is what you'd get with ROW_NUMBER, which breaks the tie and keeps exactly 3.",
+     "concept": "subqueries"
+    },
+    {
+     "id": "sq-d-0023b",
+     "maxAttempts": 2,
+     "kind": "rows",
+     "label": "Which rows",
+     "context": {
+      "tables": [
+       {
+        "name": "enrollments",
+        "columns": [
+         "enrollment_id",
+         "student_name",
+         "course",
+         "hours"
+        ],
+        "rows": [
+         [
+          101,
+          "Emi",
+          "chorus",
+          6
+         ],
+         [
+          102,
+          "Gil",
+          "biology",
+          1
+         ],
+         [
+          103,
+          "Noor",
+          "botany",
+          6
+         ],
+         [
+          104,
+          "Lena",
+          "drawing",
+          4
+         ],
+         [
+          105,
+          "Quinn",
+          "robotics",
+          3
+         ],
+         [
+          106,
+          "Nia",
+          "biology",
+          10
+         ],
+         [
+          107,
+          "Hal",
+          "history",
+          9
+         ]
+        ]
+       }
       ],
-      "intent": "Meant: each student's largest enrollment."
+      "notes": [
+       "hours is class time each week."
+      ],
+      "query": [
+       "WITH ranked AS (",
+       "  SELECT student_name, course, hours,",
+       "         RANK() OVER (ORDER BY hours DESC) AS place",
+       "  FROM enrollments",
+       ")",
+       "SELECT student_name, course, hours",
+       "FROM ranked",
+       "WHERE place <= 3"
+      ]
      },
-     "prompt": "Tap the line that keeps this query from doing what was meant.",
-     "answer": 4,
-     "fix": {
-      "line": 4,
-      "text": "           ORDER BY hours DESC"
-     },
-     "explanation": "Line 5: ROW_NUMBER gives place 1 to the first row in the window's order. ORDER BY hours ASC puts the smallest first, so it keeps each student's smallest. DESC keeps the largest. Run: as written it returns 3 rows, (1, chorus, 1) (2, botany, 4) (3, art, 3); with the fix, 3 rows, (1, drawing, 7) (2, biology, 6) (3, art, 9).",
+     "prompt": "Which result does this query return? Order doesn't matter.",
+     "choices": [
+      {
+       "columns": [
+        "student_name",
+        "course",
+        "hours"
+       ],
+       "rows": [
+        [
+         "Hal",
+         "history",
+         9
+        ],
+        [
+         "Nia",
+         "biology",
+         10
+        ]
+       ],
+       "mutation": "place < 3",
+       "source": [
+        "WITH ranked AS (",
+        "  SELECT student_name, course, hours,",
+        "         RANK() OVER (ORDER BY hours DESC) AS place",
+        "  FROM enrollments",
+        ")",
+        "SELECT student_name, course, hours",
+        "FROM ranked",
+        "WHERE place < 3"
+       ]
+      },
+      {
+       "columns": [
+        "student_name",
+        "course",
+        "hours"
+       ],
+       "rows": [
+        [
+         "Gil",
+         "biology",
+         1
+        ],
+        [
+         "Lena",
+         "drawing",
+         4
+        ],
+        [
+         "Quinn",
+         "robotics",
+         3
+        ]
+       ],
+       "mutation": "ASC",
+       "source": [
+        "WITH ranked AS (",
+        "  SELECT student_name, course, hours,",
+        "         RANK() OVER (ORDER BY hours ASC) AS place",
+        "  FROM enrollments",
+        ")",
+        "SELECT student_name, course, hours",
+        "FROM ranked",
+        "WHERE place <= 3"
+       ]
+      },
+      {
+       "columns": [
+        "student_name",
+        "course",
+        "hours"
+       ],
+       "rows": [
+        [
+         "Emi",
+         "chorus",
+         6
+        ],
+        [
+         "Noor",
+         "botany",
+         6
+        ]
+       ],
+       "mutation": "place = 3",
+       "source": [
+        "WITH ranked AS (",
+        "  SELECT student_name, course, hours,",
+        "         RANK() OVER (ORDER BY hours DESC) AS place",
+        "  FROM enrollments",
+        ")",
+        "SELECT student_name, course, hours",
+        "FROM ranked",
+        "WHERE place = 3"
+       ]
+      },
+      {
+       "columns": [
+        "student_name",
+        "course",
+        "hours"
+       ],
+       "rows": [
+        [
+         "Emi",
+         "chorus",
+         6
+        ],
+        [
+         "Hal",
+         "history",
+         9
+        ],
+        [
+         "Nia",
+         "biology",
+         10
+        ],
+        [
+         "Noor",
+         "botany",
+         6
+        ]
+       ]
+      }
+     ],
+     "answer": 3,
+     "explanation": "Run: it returns 4 rows. The others are what you'd get with place < 3; with ASC: the three smallest; or with place = 3: only the tie.",
      "concept": "subqueries",
-     "moral": "For the top row per group, the window's ORDER BY decides what \"top\" means."
+     "moral": "With ties, \"top 3\" can be more than three rows: RANK keeps every tie, ROW_NUMBER picks one."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "top-per-group",
+   "scenario": "ties",
    "dataset": "classes",
    "capstone": false,
    "difficulty": 6.2,
@@ -10507,323 +10484,269 @@ window.SEQUELFABLES_BANK = {
      "context": {
       "tables": [
        {
+        "name": "gardeners",
+        "columns": [
+         "gardener_id",
+         "gardener_name",
+         "plot_row"
+        ],
+        "rows": [
+         [
+          1,
+          "Dina",
+          "South"
+         ],
+         [
+          2,
+          "Wes",
+          "North"
+         ],
+         [
+          3,
+          "Quinn",
+          "Middle"
+         ],
+         [
+          4,
+          "Cleo",
+          "North"
+         ],
+         [
+          5,
+          "Luis",
+          "South"
+         ]
+        ]
+       },
+       {
         "name": "harvests",
         "columns": [
          "harvest_id",
-         "gardener_name",
+         "gardener_id",
          "crop",
          "kilograms"
         ],
         "rows": [
          [
           101,
-          "Dina",
-          "tomatoes",
-          3
+          5,
+          "beets",
+          8
          ],
          [
           102,
-          "Wes",
-          "squash",
-          17
+          2,
+          "kale",
+          15
          ],
          [
           103,
-          "Quinn",
-          "beets",
-          13
-         ],
-         [
-          104,
-          "Cleo",
-          "tomatoes",
-          10
-         ],
-         [
-          105,
-          "Luis",
-          "squash",
-          20
-         ],
-         [
-          106,
-          "Noor",
+          2,
           "leeks",
           18
          ],
          [
-          107,
-          "Hal",
-          "tomatoes",
-          17
+          104,
+          4,
+          "beets",
+          14
+         ],
+         [
+          105,
+          3,
+          "beans",
+          2
          ]
         ]
        }
       ],
       "notes": [
+       "plot_row is which row of plots the gardener has.",
        "kilograms is the weight of the harvest."
       ],
       "query": [
-       "WITH ranked AS (",
-       "  SELECT gardener_name, crop, kilograms,",
-       "         RANK() OVER (ORDER BY kilograms DESC) AS place",
-       "  FROM harvests",
-       ")",
-       "SELECT gardener_name, crop, kilograms",
-       "FROM ranked",
-       "WHERE place <= 3"
+       "SELECT g.gardener_name",
+       "FROM gardeners AS g",
+       "WHERE EXISTS (",
+       "  SELECT 1",
+       "  FROM harvests AS h",
+       "  WHERE h.gardener_id = h.gardener_id",
+       "    AND h.kilograms > 14",
+       ")"
       ]
      },
      "prompt": "How many rows does this query return?",
      "choices": [
       {
-       "label": "2",
-       "mutation": "place < 3",
+       "label": "1",
+       "mutation": "correlated",
        "source": [
-        "WITH ranked AS (",
-        "  SELECT gardener_name, crop, kilograms,",
-        "         RANK() OVER (ORDER BY kilograms DESC) AS place",
-        "  FROM harvests",
-        ")",
-        "SELECT gardener_name, crop, kilograms",
-        "FROM ranked",
-        "WHERE place < 3"
+        "SELECT g.gardener_name",
+        "FROM gardeners AS g",
+        "WHERE EXISTS (",
+        "  SELECT 1",
+        "  FROM harvests AS h",
+        "  WHERE h.gardener_id = g.gardener_id",
+        "    AND h.kilograms > 14",
+        ")"
        ]
       },
       {
        "label": "3",
-       "mutation": "ROW_NUMBER",
+       "mutation": "<=",
        "source": [
-        "WITH ranked AS (",
-        "  SELECT gardener_name, crop, kilograms,",
-        "         ROW_NUMBER() OVER (ORDER BY kilograms DESC) AS place",
-        "  FROM harvests",
-        ")",
-        "SELECT gardener_name, crop, kilograms",
-        "FROM ranked",
-        "WHERE place <= 3"
+        "SELECT g.gardener_name",
+        "FROM gardeners AS g",
+        "WHERE EXISTS (",
+        "  SELECT 1",
+        "  FROM harvests AS h",
+        "  WHERE h.gardener_id = g.gardener_id",
+        "    AND h.kilograms <= 14",
+        ")"
        ]
       },
       {
-       "label": "4"
+       "label": "4",
+       "mutation": "NOT EXISTS",
+       "source": [
+        "SELECT g.gardener_name",
+        "FROM gardeners AS g",
+        "WHERE NOT EXISTS (",
+        "  SELECT 1",
+        "  FROM harvests AS h",
+        "  WHERE h.gardener_id = g.gardener_id",
+        "    AND h.kilograms > 14",
+        ")"
+       ]
+      },
+      {
+       "label": "5"
       }
      ],
-     "answer": 2,
-     "explanation": "Run: this query returns 4 rows. 2 is what you'd get with place < 3. 3 is what you'd get with ROW_NUMBER, which breaks the tie and keeps exactly 3.",
+     "answer": 3,
+     "explanation": "Run: this query returns 5 rows. 1 is what you'd get with the subquery tied to each gardener, as asked. 3 is what you'd get with the comparison turned around. 4 is what you'd get with NOT EXISTS.",
      "concept": "subqueries"
     },
     {
      "id": "sq-d-0030b",
      "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
+     "kind": "judge",
+     "label": "Does it answer?",
      "context": {
       "tables": [
+       {
+        "name": "gardeners",
+        "columns": [
+         "gardener_id",
+         "gardener_name",
+         "plot_row"
+        ],
+        "rows": [
+         [
+          1,
+          "Dina",
+          "South"
+         ],
+         [
+          2,
+          "Wes",
+          "North"
+         ],
+         [
+          3,
+          "Quinn",
+          "Middle"
+         ],
+         [
+          4,
+          "Cleo",
+          "North"
+         ],
+         [
+          5,
+          "Luis",
+          "South"
+         ]
+        ]
+       },
        {
         "name": "harvests",
         "columns": [
          "harvest_id",
-         "gardener_name",
+         "gardener_id",
          "crop",
          "kilograms"
         ],
         "rows": [
          [
           101,
-          "Dina",
-          "tomatoes",
-          3
+          5,
+          "beets",
+          8
          ],
          [
           102,
-          "Wes",
-          "squash",
-          17
+          2,
+          "kale",
+          15
          ],
          [
           103,
-          "Quinn",
-          "beets",
-          13
-         ],
-         [
-          104,
-          "Cleo",
-          "tomatoes",
-          10
-         ],
-         [
-          105,
-          "Luis",
-          "squash",
-          20
-         ],
-         [
-          106,
-          "Noor",
+          2,
           "leeks",
           18
          ],
          [
-          107,
-          "Hal",
-          "tomatoes",
-          17
+          104,
+          4,
+          "beets",
+          14
+         ],
+         [
+          105,
+          3,
+          "beans",
+          2
          ]
         ]
        }
       ],
       "notes": [
+       "plot_row is which row of plots the gardener has.",
        "kilograms is the weight of the harvest."
       ],
       "query": [
-       "WITH ranked AS (",
-       "  SELECT gardener_name, crop, kilograms,",
-       "         RANK() OVER (ORDER BY kilograms DESC) AS place",
-       "  FROM harvests",
-       ")",
-       "SELECT gardener_name, crop, kilograms",
-       "FROM ranked",
-       "WHERE place <= 3"
-      ]
+       "SELECT g.gardener_name",
+       "FROM gardeners AS g",
+       "WHERE EXISTS (",
+       "  SELECT 1",
+       "  FROM harvests AS h",
+       "  WHERE h.gardener_id = h.gardener_id",
+       "    AND h.kilograms > 14",
+       ")"
+      ],
+      "intent": "Asked: the gardeners who have at least one harvest of more than 14 kilograms."
      },
-     "prompt": "Which result does this query return? Order doesn't matter.",
+     "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
       {
-       "columns": [
-        "gardener_name",
-        "crop",
-        "kilograms"
-       ],
-       "rows": [
-        [
-         "Cleo",
-         "tomatoes",
-         10
-        ],
-        [
-         "Dina",
-         "tomatoes",
-         3
-        ],
-        [
-         "Quinn",
-         "beets",
-         13
-        ]
-       ],
-       "mutation": "ASC",
-       "source": [
-        "WITH ranked AS (",
-        "  SELECT gardener_name, crop, kilograms,",
-        "         RANK() OVER (ORDER BY kilograms ASC) AS place",
-        "  FROM harvests",
-        ")",
-        "SELECT gardener_name, crop, kilograms",
-        "FROM ranked",
-        "WHERE place <= 3"
-       ]
-      },
-      {
-       "columns": [
-        "gardener_name",
-        "crop",
-        "kilograms"
-       ],
-       "rows": [
-        [
-         "Hal",
-         "tomatoes",
-         17
-        ],
-        [
-         "Luis",
-         "squash",
-         20
-        ],
-        [
-         "Noor",
-         "leeks",
-         18
-        ],
-        [
-         "Wes",
-         "squash",
-         17
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "gardener_name",
-        "crop",
-        "kilograms"
-       ],
-       "rows": [
-        [
-         "Luis",
-         "squash",
-         20
-        ],
-        [
-         "Noor",
-         "leeks",
-         18
-        ]
-       ],
-       "mutation": "place < 3",
-       "source": [
-        "WITH ranked AS (",
-        "  SELECT gardener_name, crop, kilograms,",
-        "         RANK() OVER (ORDER BY kilograms DESC) AS place",
-        "  FROM harvests",
-        ")",
-        "SELECT gardener_name, crop, kilograms",
-        "FROM ranked",
-        "WHERE place < 3"
-       ]
-      },
-      {
-       "columns": [
-        "gardener_name",
-        "crop",
-        "kilograms"
-       ],
-       "rows": [
-        [
-         "Hal",
-         "tomatoes",
-         17
-        ],
-        [
-         "Wes",
-         "squash",
-         17
-        ]
-       ],
-       "mutation": "place = 3",
-       "source": [
-        "WITH ranked AS (",
-        "  SELECT gardener_name, crop, kilograms,",
-        "         RANK() OVER (ORDER BY kilograms DESC) AS place",
-        "  FROM harvests",
-        ")",
-        "SELECT gardener_name, crop, kilograms",
-        "FROM ranked",
-        "WHERE place = 3"
-       ]
+       "label": "It answers the request"
       }
      ],
-     "answer": 1,
-     "explanation": "Run: it returns 4 rows. The others are what you'd get with ASC: the three smallest; with place < 3; or with place = 3: only the tie.",
+     "answer": 5,
+     "fix": {
+      "line": 5,
+      "text": "  WHERE h.gardener_id = g.gardener_id"
+     },
+     "explanation": "Line 6: The subquery compares h.gardener_id with itself, so it doesn't look at this gardener at all: if any harvest anywhere is over 14, every gardener comes back. Run: as written it returns 5 rows; with the fix, one row: gardener_name Wes.",
      "concept": "subqueries",
-     "moral": "With ties, \"top 3\" can be more than three rows: RANK keeps every tie, ROW_NUMBER picks one."
+     "moral": "EXISTS is only as good as the condition that ties it to the outer row."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "ties",
+   "scenario": "exists",
    "dataset": "garden",
    "capstone": false,
    "difficulty": 6.2,
@@ -13095,238 +13018,249 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0037a",
      "maxAttempts": 2,
-     "kind": "count",
-     "label": "How many",
+     "kind": "source",
+     "label": "Which query made this?",
      "context": {
       "tables": [
-       {
-        "name": "students",
-        "columns": [
-         "student_id",
-         "student_name",
-         "homeroom"
-        ],
-        "rows": [
-         [
-          1,
-          "Milo",
-          "Room 7"
-         ],
-         [
-          2,
-          "Tess",
-          "Room 7"
-         ],
-         [
-          3,
-          "Gil",
-          "Room 9"
-         ],
-         [
-          4,
-          "Kai",
-          "Room 7"
-         ]
-        ]
-       },
        {
         "name": "enrollments",
         "columns": [
          "enrollment_id",
-         "student_id",
+         "student_name",
          "course",
          "hours"
         ],
         "rows": [
          [
           101,
-          3,
+          "Milo",
           "botany",
-          10
+          2
          ],
          [
           102,
-          4,
-          "drawing",
+          "Tess",
+          "art",
           7
          ],
          [
           103,
-          1,
-          "chorus",
-          4
+          "Gil",
+          "art",
+          9
+         ],
+         [
+          104,
+          "Tess",
+          "biology",
+          8
+         ],
+         [
+          105,
+          "Tess",
+          "art",
+          5
+         ],
+         [
+          106,
+          "Gil",
+          "algebra",
+          6
          ]
         ]
        }
       ],
       "notes": [
-       "hours is class time each week."
+       "hours is class time each week.",
+       "enrollment_id numbers the enrollments in the order they happened."
       ],
-      "query": [
-       "SELECT s.student_name",
-       "FROM students AS s",
-       "WHERE EXISTS (",
-       "  SELECT 1",
-       "  FROM enrollments AS e",
-       "  WHERE e.student_id = e.student_id",
-       "    AND e.hours > 7",
-       ")"
-      ]
+      "result": {
+       "columns": [
+        "student_name",
+        "enrollment_id",
+        "hours",
+        "previous_hours"
+       ],
+       "rows": [
+        [
+         "Gil",
+         103,
+         9,
+         6
+        ],
+        [
+         "Tess",
+         102,
+         7,
+         5
+        ],
+        [
+         "Tess",
+         104,
+         8,
+         7
+        ]
+       ]
+      }
      },
-     "prompt": "How many rows does this query return?",
+     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
      "choices": [
       {
-       "label": "1",
-       "mutation": "correlated",
-       "source": [
-        "SELECT s.student_name",
-        "FROM students AS s",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM enrollments AS e",
-        "  WHERE e.student_id = s.student_id",
-        "    AND e.hours > 7",
-        ")"
+       "lines": [
+        "WITH steps AS (",
+        "  SELECT student_name, enrollment_id, hours,",
+        "         LAG(hours) OVER (",
+        "           ORDER BY hours",
+        "         ) AS previous_hours",
+        "  FROM enrollments",
+        ")",
+        "SELECT student_name, enrollment_id, hours, previous_hours",
+        "FROM steps",
+        "WHERE hours > previous_hours"
+       ],
+       "mutation": "no PARTITION"
+      },
+      {
+       "lines": [
+        "WITH steps AS (",
+        "  SELECT student_name, enrollment_id, hours,",
+        "         LAG(hours) OVER (",
+        "           PARTITION BY course",
+        "           ORDER BY hours",
+        "         ) AS previous_hours",
+        "  FROM enrollments",
+        ")",
+        "SELECT student_name, enrollment_id, hours, previous_hours",
+        "FROM steps",
+        "WHERE hours > previous_hours"
+       ],
+       "mutation": "PARTITION BY item"
+      },
+      {
+       "lines": [
+        "WITH steps AS (",
+        "  SELECT student_name, enrollment_id, hours,",
+        "         LAG(hours) OVER (",
+        "           PARTITION BY student_name",
+        "           ORDER BY hours",
+        "         ) AS previous_hours",
+        "  FROM enrollments",
+        ")",
+        "SELECT student_name, enrollment_id, hours, previous_hours",
+        "FROM steps",
+        "WHERE hours > previous_hours"
        ]
       },
       {
-       "label": "2",
-       "mutation": "<=",
-       "source": [
-        "SELECT s.student_name",
-        "FROM students AS s",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM enrollments AS e",
-        "  WHERE e.student_id = s.student_id",
-        "    AND e.hours <= 7",
-        ")"
-       ]
-      },
-      {
-       "label": "3",
-       "mutation": "NOT EXISTS",
-       "source": [
-        "SELECT s.student_name",
-        "FROM students AS s",
-        "WHERE NOT EXISTS (",
-        "  SELECT 1",
-        "  FROM enrollments AS e",
-        "  WHERE e.student_id = s.student_id",
-        "    AND e.hours > 7",
-        ")"
-       ]
-      },
-      {
-       "label": "4"
+       "lines": [
+        "WITH steps AS (",
+        "  SELECT student_name, enrollment_id, hours,",
+        "         LAG(hours) OVER (",
+        "           PARTITION BY student_name",
+        "           ORDER BY hours",
+        "         ) AS previous_hours",
+        "  FROM enrollments",
+        ")",
+        "SELECT student_name, enrollment_id, hours, previous_hours",
+        "FROM steps",
+        "WHERE hours < previous_hours"
+       ],
+       "mutation": "<"
       }
      ],
-     "answer": 3,
-     "explanation": "Run: this query returns 4 rows. 1 is what you'd get with the subquery tied to each student, as asked. 2 is what you'd get with the comparison turned around. 3 is what you'd get with NOT EXISTS.",
+     "answer": 2,
+     "explanation": "Run: query C returns 3 rows, the result shown. Query A is what you'd get without PARTITION BY: every enrollment but the smallest overall (5 rows). Query B is what you'd get with PARTITION BY course: each course's enrollments, not each student's (2 rows). Query D is what you'd get with the comparison turned around, which is never true once ORDER BY hours puts each one after a smaller one (no rows).",
      "concept": "subqueries"
     },
     {
      "id": "sq-d-0037b",
      "maxAttempts": 2,
-     "kind": "judge",
-     "label": "Does it answer?",
+     "kind": "line",
+     "label": "Tap the line",
      "context": {
       "tables": [
-       {
-        "name": "students",
-        "columns": [
-         "student_id",
-         "student_name",
-         "homeroom"
-        ],
-        "rows": [
-         [
-          1,
-          "Milo",
-          "Room 7"
-         ],
-         [
-          2,
-          "Tess",
-          "Room 7"
-         ],
-         [
-          3,
-          "Gil",
-          "Room 9"
-         ],
-         [
-          4,
-          "Kai",
-          "Room 7"
-         ]
-        ]
-       },
        {
         "name": "enrollments",
         "columns": [
          "enrollment_id",
-         "student_id",
+         "student_name",
          "course",
          "hours"
         ],
         "rows": [
          [
           101,
-          3,
+          "Milo",
           "botany",
-          10
+          2
          ],
          [
           102,
-          4,
-          "drawing",
+          "Tess",
+          "art",
           7
          ],
          [
           103,
-          1,
-          "chorus",
-          4
+          "Gil",
+          "art",
+          9
+         ],
+         [
+          104,
+          "Tess",
+          "biology",
+          8
+         ],
+         [
+          105,
+          "Tess",
+          "art",
+          5
+         ],
+         [
+          106,
+          "Gil",
+          "algebra",
+          6
          ]
         ]
        }
       ],
       "notes": [
-       "hours is class time each week."
+       "hours is class time each week.",
+       "enrollment_id numbers the enrollments in the order they happened."
       ],
       "query": [
-       "SELECT s.student_name",
-       "FROM students AS s",
-       "WHERE EXISTS (",
-       "  SELECT 1",
-       "  FROM enrollments AS e",
-       "  WHERE e.student_id = e.student_id",
-       "    AND e.hours > 7",
-       ")"
+       "WITH steps AS (",
+       "  SELECT student_name, enrollment_id, hours,",
+       "         LAG(hours) OVER (",
+       "           PARTITION BY student_name",
+       "           ORDER BY hours",
+       "         ) AS previous_hours",
+       "  FROM enrollments",
+       ")",
+       "SELECT student_name, enrollment_id, hours, previous_hours",
+       "FROM steps",
+       "WHERE hours > previous_hours"
       ],
-      "intent": "Asked: the students who have at least one enrollment of more than 7 hours a week."
+      "intent": "Meant: the enrollments where the hours went up from that student's previous enrollment."
      },
-     "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
-     "choices": [
-      {
-       "label": "It answers the request"
-      }
-     ],
-     "answer": 5,
+     "prompt": "Tap the line that keeps this query from doing what was meant.",
+     "answer": 4,
      "fix": {
-      "line": 5,
-      "text": "  WHERE e.student_id = s.student_id"
+      "line": 4,
+      "text": "           ORDER BY enrollment_id"
      },
-     "explanation": "Line 6: The subquery compares e.student_id with itself, so it doesn't look at this student at all: if any enrollment anywhere is over 7, every student comes back. Run: as written it returns 4 rows; with the fix, one row: student_name Gil.",
+     "explanation": "Line 5: The window's ORDER BY decides what \"previous\" means. ORDER BY hours lines each student's enrollments up from smallest to largest, so every one but the smallest looks like a rise. ORDER BY enrollment_id follows the order they happened. Run: as written it returns 3 rows; with the fix, 1 row.",
      "concept": "subqueries",
-     "moral": "EXISTS is only as good as the condition that ties it to the outer row."
+     "moral": "LAG looks back in the window's order: order by when things happened, not by the value you compare."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "exists",
+   "scenario": "lag-order",
    "dataset": "classes",
    "capstone": false,
    "difficulty": 6.2,
@@ -15544,531 +15478,336 @@ window.SEQUELFABLES_BANK = {
      "context": {
       "tables": [
        {
-        "name": "customers",
-        "columns": [
-         "customer_id",
-         "customer_name",
-         "city"
-        ],
-        "rows": [
-         [
-          1,
-          "Lena",
-          "Brookline"
-         ],
-         [
-          2,
-          "Tess",
-          "Cedar Falls"
-         ],
-         [
-          3,
-          "Ike",
-          "Brookline"
-         ]
-        ]
-       },
-       {
         "name": "orders",
         "columns": [
          "order_id",
-         "customer_id",
+         "customer_name",
          "item",
          "quantity"
         ],
         "rows": [
          [
           101,
-          2,
-          "bagel",
-          10
+          "Gil",
+          "cookie",
+          7
          ],
          [
           102,
-          3,
+          "Quinn",
           "crumb cake",
-          4
-         ],
-         [
-          103,
-          2,
-          "muffin",
           9
          ],
          [
-          104,
-          1,
+          103,
+          "Luis",
           "scone",
-          2
+          3
+         ],
+         [
+          104,
+          "Quinn",
+          "muffin",
+          4
          ],
          [
           105,
-          2,
-          "muffin",
-          1
+          "Gil",
+          "bagel",
+          2
          ],
          [
           106,
-          3,
-          "bagel",
-          6
-         ],
-         [
-          107,
-          1,
-          "rye loaf",
-          5
-         ],
-         [
-          108,
-          3,
-          "crumb cake",
-          8
+          "Gil",
+          "scone",
+          10
          ]
         ]
        }
       ],
       "notes": [
-       "quantity is how many items are in the order."
+       "quantity is how many items are in the order.",
+       "order_id numbers the orders in the order they happened.",
+       "change is the quantity minus that customer's previous order's."
       ],
       "query": [
-       "SELECT o.order_id, o.customer_id, o.quantity",
-       "FROM orders AS o",
-       "WHERE o.quantity > (",
-       "  SELECT AVG(o2.quantity)",
-       "  FROM orders AS o2",
-       "  WHERE o2.customer_id = o2.customer_id",
-       ")"
+       "WITH changes AS (",
+       "  SELECT customer_name, order_id,",
+       "         quantity - LAG(quantity) OVER (",
+       "           PARTITION BY customer_name",
+       "           ORDER BY order_id",
+       "         ) AS change",
+       "  FROM orders",
+       ")",
+       "SELECT customer_name, order_id, change",
+       "FROM changes",
+       "WHERE change <= 0"
       ]
      },
      "prompt": "How many rows does this query return?",
      "choices": [
       {
-       "label": "3",
-       "mutation": "right <",
+       "label": "1",
+       "mutation": "> 0",
        "source": [
-        "SELECT o.order_id, o.customer_id, o.quantity",
-        "FROM orders AS o",
-        "WHERE o.quantity < (",
-        "  SELECT AVG(o2.quantity)",
-        "  FROM orders AS o2",
-        "  WHERE o2.customer_id = o.customer_id",
-        ")"
+        "WITH changes AS (",
+        "  SELECT customer_name, order_id,",
+        "         quantity - LAG(quantity) OVER (",
+        "           PARTITION BY customer_name",
+        "           ORDER BY order_id",
+        "         ) AS change",
+        "  FROM orders",
+        ")",
+        "SELECT customer_name, order_id, change",
+        "FROM changes",
+        "WHERE change > 0"
        ]
       },
       {
-       "label": "4"
+       "label": "2"
       },
       {
        "label": "5",
-       "mutation": ">=",
+       "mutation": "COALESCE",
        "source": [
-        "SELECT o.order_id, o.customer_id, o.quantity",
-        "FROM orders AS o",
-        "WHERE o.quantity >= (",
-        "  SELECT AVG(o2.quantity)",
-        "  FROM orders AS o2",
-        "  WHERE o2.customer_id = o.customer_id",
-        ")"
+        "WITH changes AS (",
+        "  SELECT customer_name, order_id,",
+        "         quantity - LAG(quantity) OVER (",
+        "           PARTITION BY customer_name",
+        "           ORDER BY order_id",
+        "         ) AS change",
+        "  FROM orders",
+        ")",
+        "SELECT customer_name, order_id, change",
+        "FROM changes",
+        "WHERE COALESCE(change, 0) <= 0"
        ]
       }
      ],
      "answer": 1,
-     "explanation": "Run: this query returns 4 rows. 3 is what you'd get with the right subquery but the comparison turned around. 5 is what you'd get with >= and the right subquery.",
+     "explanation": "Run: this query returns 2 rows. 1 is what you'd get with > 0: the rises. 5 is what you'd get with COALESCE(change, 0), which counts each customer's first order as no change.",
      "concept": "subqueries"
     },
     {
      "id": "sq-d-0044b",
-     "maxAttempts": 2,
-     "kind": "line",
-     "label": "Tap the line",
-     "context": {
-      "tables": [
-       {
-        "name": "customers",
-        "columns": [
-         "customer_id",
-         "customer_name",
-         "city"
-        ],
-        "rows": [
-         [
-          1,
-          "Lena",
-          "Brookline"
-         ],
-         [
-          2,
-          "Tess",
-          "Cedar Falls"
-         ],
-         [
-          3,
-          "Ike",
-          "Brookline"
-         ]
-        ]
-       },
-       {
-        "name": "orders",
-        "columns": [
-         "order_id",
-         "customer_id",
-         "item",
-         "quantity"
-        ],
-        "rows": [
-         [
-          101,
-          2,
-          "bagel",
-          10
-         ],
-         [
-          102,
-          3,
-          "crumb cake",
-          4
-         ],
-         [
-          103,
-          2,
-          "muffin",
-          9
-         ],
-         [
-          104,
-          1,
-          "scone",
-          2
-         ],
-         [
-          105,
-          2,
-          "muffin",
-          1
-         ],
-         [
-          106,
-          3,
-          "bagel",
-          6
-         ],
-         [
-          107,
-          1,
-          "rye loaf",
-          5
-         ],
-         [
-          108,
-          3,
-          "crumb cake",
-          8
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "quantity is how many items are in the order."
-      ],
-      "query": [
-       "SELECT o.order_id, o.customer_id, o.quantity",
-       "FROM orders AS o",
-       "WHERE o.quantity > (",
-       "  SELECT AVG(o2.quantity)",
-       "  FROM orders AS o2",
-       "  WHERE o2.customer_id = o2.customer_id",
-       ")"
-      ],
-      "intent": "Meant: the orders larger than that customer's own average order."
-     },
-     "prompt": "Tap the line that keeps this query from doing what was meant.",
-     "answer": 5,
-     "fix": {
-      "line": 5,
-      "text": "  WHERE o2.customer_id = o.customer_id"
-     },
-     "explanation": "Line 6: Line 6 compares o2.customer_id with itself, so the subquery averages every order, not just this customer's. It should compare with the outer row, o.customer_id. Run: as written it returns 4 rows, (101, 2, 10) (103, 2, 9) (106, 3, 6) (108, 3, 8); with the fix, 4 rows, (101, 2, 10) (103, 2, 9) (107, 1, 5) (108, 3, 8).",
-     "concept": "subqueries"
-    },
-    {
-     "id": "sq-d-0044c",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
      "context": {
       "tables": [
        {
-        "name": "customers",
-        "columns": [
-         "customer_id",
-         "customer_name",
-         "city"
-        ],
-        "rows": [
-         [
-          1,
-          "Lena",
-          "Brookline"
-         ],
-         [
-          2,
-          "Tess",
-          "Cedar Falls"
-         ],
-         [
-          3,
-          "Ike",
-          "Brookline"
-         ]
-        ]
-       },
-       {
         "name": "orders",
         "columns": [
          "order_id",
-         "customer_id",
+         "customer_name",
          "item",
          "quantity"
         ],
         "rows": [
          [
           101,
-          2,
-          "bagel",
-          10
+          "Gil",
+          "cookie",
+          7
          ],
          [
           102,
-          3,
+          "Quinn",
           "crumb cake",
-          4
-         ],
-         [
-          103,
-          2,
-          "muffin",
           9
          ],
          [
-          104,
-          1,
+          103,
+          "Luis",
           "scone",
-          2
+          3
+         ],
+         [
+          104,
+          "Quinn",
+          "muffin",
+          4
          ],
          [
           105,
-          2,
-          "muffin",
-          1
+          "Gil",
+          "bagel",
+          2
          ],
          [
           106,
-          3,
-          "bagel",
-          6
-         ],
-         [
-          107,
-          1,
-          "rye loaf",
-          5
-         ],
-         [
-          108,
-          3,
-          "crumb cake",
-          8
+          "Gil",
+          "scone",
+          10
          ]
         ]
        }
       ],
       "notes": [
-       "quantity is how many items are in the order."
+       "quantity is how many items are in the order.",
+       "order_id numbers the orders in the order they happened.",
+       "change is the quantity minus that customer's previous order's."
       ],
       "query": [
-       "SELECT o.order_id, o.customer_id, o.quantity",
-       "FROM orders AS o",
-       "WHERE o.quantity > (",
-       "  SELECT AVG(o2.quantity)",
-       "  FROM orders AS o2",
-       "  WHERE o2.customer_id = o.customer_id",
-       ")"
-      ],
-      "intent": "Meant: the orders larger than that customer's own average order.",
-      "highlight": 5
+       "WITH changes AS (",
+       "  SELECT customer_name, order_id,",
+       "         quantity - LAG(quantity) OVER (",
+       "           PARTITION BY customer_name",
+       "           ORDER BY order_id",
+       "         ) AS change",
+       "  FROM orders",
+       ")",
+       "SELECT customer_name, order_id, change",
+       "FROM changes",
+       "WHERE change <= 0"
+      ]
      },
-     "prompt": "Which result does the fixed query return? Order doesn't matter.",
+     "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
       {
        "columns": [
+        "customer_name",
         "order_id",
-        "customer_id",
-        "quantity"
+        "change"
        ],
        "rows": [
         [
-         101,
-         2,
-         10
-        ],
-        [
-         103,
-         2,
-         9
-        ],
-        [
-         107,
-         1,
-         5
-        ],
-        [
-         108,
-         3,
-         8
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "order_id",
-        "customer_id",
-        "quantity"
-       ],
-       "rows": [
-        [
-         101,
-         2,
-         10
-        ],
-        [
-         103,
-         2,
-         9
-        ],
-        [
+         "Gil",
          106,
-         3,
-         6
-        ],
-        [
-         107,
-         1,
-         5
-        ],
-        [
-         108,
-         3,
          8
         ]
        ],
-       "mutation": ">=",
+       "mutation": "> 0",
        "source": [
-        "SELECT o.order_id, o.customer_id, o.quantity",
-        "FROM orders AS o",
-        "WHERE o.quantity >= (",
-        "  SELECT AVG(o2.quantity)",
-        "  FROM orders AS o2",
-        "  WHERE o2.customer_id = o.customer_id",
-        ")"
+        "WITH changes AS (",
+        "  SELECT customer_name, order_id,",
+        "         quantity - LAG(quantity) OVER (",
+        "           PARTITION BY customer_name",
+        "           ORDER BY order_id",
+        "         ) AS change",
+        "  FROM orders",
+        ")",
+        "SELECT customer_name, order_id, change",
+        "FROM changes",
+        "WHERE change > 0"
        ]
       },
       {
        "columns": [
+        "customer_name",
         "order_id",
-        "customer_id",
-        "quantity"
+        "change"
        ],
        "rows": [
         [
-         102,
-         3,
-         4
-        ],
-        [
-         104,
-         1,
-         2
-        ],
-        [
+         "Gil",
          105,
-         2,
-         1
+         -5
         ],
         [
-         107,
-         1,
-         5
+         "Quinn",
+         104,
+         -5
         ]
-       ],
-       "mutation": "<",
-       "source": [
-        "SELECT o.order_id, o.customer_id, o.quantity",
-        "FROM orders AS o",
-        "WHERE o.quantity < (",
-        "  SELECT AVG(o2.quantity)",
-        "  FROM orders AS o2",
-        "  WHERE o2.customer_id = o2.customer_id",
-        ")"
        ]
       },
       {
        "columns": [
+        "customer_name",
         "order_id",
-        "customer_id",
-        "quantity"
+        "change"
        ],
        "rows": [
         [
-         101,
-         2,
-         10
+         "Gil",
+         105,
+         -2
         ],
         [
+         "Luis",
          103,
-         2,
-         9
-        ],
-        [
-         106,
-         3,
-         6
-        ],
-        [
-         108,
-         3,
-         8
+         -6
         ]
        ],
-       "mutation": "as written",
+       "mutation": "no PARTITION",
        "source": [
-        "SELECT o.order_id, o.customer_id, o.quantity",
-        "FROM orders AS o",
-        "WHERE o.quantity > (",
-        "  SELECT AVG(o2.quantity)",
-        "  FROM orders AS o2",
-        "  WHERE o2.customer_id = o2.customer_id",
-        ")"
+        "WITH changes AS (",
+        "  SELECT customer_name, order_id,",
+        "         quantity - LAG(quantity) OVER (",
+        "           ORDER BY order_id",
+        "         ) AS change",
+        "  FROM orders",
+        ")",
+        "SELECT customer_name, order_id, change",
+        "FROM changes",
+        "WHERE change <= 0"
+       ]
+      },
+      {
+       "columns": [
+        "customer_name",
+        "order_id",
+        "change"
+       ],
+       "rows": [
+        [
+         "Gil",
+         101,
+         null
+        ],
+        [
+         "Gil",
+         105,
+         -5
+        ],
+        [
+         "Luis",
+         103,
+         null
+        ],
+        [
+         "Quinn",
+         102,
+         null
+        ],
+        [
+         "Quinn",
+         104,
+         -5
+        ]
+       ],
+       "mutation": "COALESCE",
+       "source": [
+        "WITH changes AS (",
+        "  SELECT customer_name, order_id,",
+        "         quantity - LAG(quantity) OVER (",
+        "           PARTITION BY customer_name",
+        "           ORDER BY order_id",
+        "         ) AS change",
+        "  FROM orders",
+        ")",
+        "SELECT customer_name, order_id, change",
+        "FROM changes",
+        "WHERE COALESCE(change, 0) <= 0"
        ]
       }
      ],
-     "answer": 0,
-     "explanation": "Run: it returns 4 rows. The others are what you'd get with >= and the right subquery; with the comparison turned around; or from the query as written, before the fix.",
+     "answer": 1,
+     "explanation": "Run: it returns 2 rows. The others are what you'd get with > 0: the rises; without PARTITION BY, so each order is compared with the one before it, whoever's it was; or with COALESCE(change, 0), which counts each customer's first order as no change.",
      "concept": "subqueries",
-     "moral": "A correlated subquery must point back to the outer row, or it answers a different question."
+     "moral": "A group's first row has nothing before it: LAG gives NULL there, and NULL fails every comparison."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "correlated",
+   "scenario": "lag-null",
    "dataset": "bakery",
    "capstone": false,
-   "difficulty": 6.3,
+   "difficulty": 6.2,
    "difficultyInputs": {
     "level": 6,
-    "questions": 3
+    "questions": 2
    },
    "date": "2027-01-16",
    "level": 6,
@@ -18054,301 +17793,314 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0051a",
      "maxAttempts": 2,
-     "kind": "source",
-     "label": "Which query made this?",
+     "kind": "rows",
+     "label": "Which rows",
      "context": {
       "tables": [
-       {
-        "name": "customers",
-        "columns": [
-         "customer_id",
-         "customer_name",
-         "city"
-        ],
-        "rows": [
-         [
-          1,
-          "Seth",
-          "Cedar Falls"
-         ],
-         [
-          2,
-          "Quinn",
-          "Cedar Falls"
-         ],
-         [
-          3,
-          "Theo",
-          "Cedar Falls"
-         ]
-        ]
-       },
        {
         "name": "orders",
         "columns": [
          "order_id",
-         "customer_id",
+         "customer_name",
          "item",
          "quantity"
         ],
         "rows": [
          [
           101,
-          2,
-          "bagel",
+          "Kira",
+          "brioche",
           6
          ],
          [
           102,
-          2,
-          "brioche",
-          12
+          "Wes",
+          "crumb cake",
+          9
          ],
          [
           103,
-          1,
-          "scone",
-          3
+          "Ava",
+          "rye loaf",
+          11
          ],
          [
           104,
-          2,
+          "Ava",
           "bagel",
           4
          ],
          [
           105,
-          3,
+          "Wes",
           "cookie",
-          7
+          8
          ],
          [
           106,
-          3,
-          "muffin",
-          1
+          "Kira",
+          "rye loaf",
+          7
          ],
          [
           107,
-          3,
-          "cookie",
-          5
+          "Ava",
+          "crumb cake",
+          1
          ],
          [
           108,
-          1,
-          "pie",
-          8
+          "Wes",
+          "bagel",
+          5
          ]
         ]
        }
       ],
       "notes": [
-       "quantity is how many items are in the order."
+       "quantity is how many items are in the order.",
+       "order_id numbers the orders in the order they happened."
       ],
-      "result": {
+      "query": [
+       "SELECT customer_name, order_id,",
+       "       LAG(item) OVER (",
+       "         PARTITION BY customer_name",
+       "         ORDER BY order_id",
+       "       ) AS previous_item",
+       "FROM orders",
+       "WHERE item = 'crumb cake'"
+      ]
+     },
+     "prompt": "Which result does this query return? Order doesn't matter.",
+     "choices": [
+      {
        "columns": [
-        "customer_id",
-        "item",
-        "quantity"
+        "customer_name",
+        "order_id",
+        "previous_item"
        ],
        "rows": [
         [
-         1,
-         "scone",
-         3
+         "Ava",
+         107,
+         "crumb cake"
         ],
         [
-         2,
-         "bagel",
-         4
+         "Wes",
+         102,
+         null
+        ]
+       ],
+       "mutation": "no PARTITION",
+       "source": [
+        "SELECT customer_name, order_id,",
+        "       LAG(item) OVER (",
+        "         ORDER BY order_id",
+        "       ) AS previous_item",
+        "FROM orders",
+        "WHERE item = 'crumb cake'"
+       ]
+      },
+      {
+       "columns": [
+        "customer_name",
+        "order_id",
+        "previous_item"
+       ],
+       "rows": [
+        [
+         "Ava",
+         107,
+         "bagel"
         ],
         [
-         3,
-         "muffin",
-         1
+         "Wes",
+         102,
+         null
+        ]
+       ],
+       "mutation": "later step",
+       "source": [
+        "WITH steps AS (",
+        "  SELECT customer_name, order_id, item,",
+        "         LAG(item) OVER (",
+        "           PARTITION BY customer_name",
+        "           ORDER BY order_id",
+        "         ) AS previous_item",
+        "  FROM orders",
+        ")",
+        "SELECT customer_name, order_id, previous_item",
+        "FROM steps",
+        "WHERE item = 'crumb cake'"
+       ]
+      },
+      {
+       "columns": [
+        "customer_name",
+        "order_id",
+        "previous_item"
+       ],
+       "rows": [
+        [
+         "Ava",
+         107,
+         null
+        ],
+        [
+         "Wes",
+         102,
+         null
         ]
        ]
       }
-     },
-     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
-     "choices": [
-      {
-       "lines": [
-        "WITH ranked AS (",
-        "  SELECT customer_id, item, quantity,",
-        "         ROW_NUMBER() OVER (",
-        "           PARTITION BY customer_id",
-        "           ORDER BY quantity ASC",
-        "         ) AS place",
-        "  FROM orders",
-        ")",
-        "SELECT customer_id, item, quantity",
-        "FROM ranked",
-        "WHERE place <= 2"
-       ],
-       "mutation": "place <= 2"
-      },
-      {
-       "lines": [
-        "WITH ranked AS (",
-        "  SELECT customer_id, item, quantity,",
-        "         ROW_NUMBER() OVER (",
-        "           PARTITION BY customer_id",
-        "           ORDER BY quantity ASC",
-        "         ) AS place",
-        "  FROM orders",
-        ")",
-        "SELECT customer_id, item, quantity",
-        "FROM ranked",
-        "WHERE place = 1"
-       ]
-      },
-      {
-       "lines": [
-        "WITH ranked AS (",
-        "  SELECT customer_id, item, quantity,",
-        "         ROW_NUMBER() OVER (",
-        "           ORDER BY quantity ASC",
-        "         ) AS place",
-        "  FROM orders",
-        ")",
-        "SELECT customer_id, item, quantity",
-        "FROM ranked",
-        "WHERE place = 1"
-       ],
-       "mutation": "no PARTITION"
-      }
      ],
-     "answer": 1,
-     "explanation": "Run: query B returns 3 rows, the result shown. Query A is what you'd get with place <= 2: each customer's two smallest (6 rows). Query C is what you'd get without PARTITION BY: one row in all, the smallest overall (one row: customer_id 3, item muffin, quantity 1).",
+     "answer": 2,
+     "explanation": "Run: it returns 2 rows. The others are what you'd get without PARTITION BY: the orders for crumb cake in one line, whoever's they are; or with the filter in a later step, so LAG sees every order.",
      "concept": "subqueries"
     },
     {
      "id": "sq-d-0051b",
      "maxAttempts": 2,
-     "kind": "line",
-     "label": "Tap the line",
+     "kind": "pick",
+     "label": "Which query",
      "context": {
       "tables": [
-       {
-        "name": "customers",
-        "columns": [
-         "customer_id",
-         "customer_name",
-         "city"
-        ],
-        "rows": [
-         [
-          1,
-          "Seth",
-          "Cedar Falls"
-         ],
-         [
-          2,
-          "Quinn",
-          "Cedar Falls"
-         ],
-         [
-          3,
-          "Theo",
-          "Cedar Falls"
-         ]
-        ]
-       },
        {
         "name": "orders",
         "columns": [
          "order_id",
-         "customer_id",
+         "customer_name",
          "item",
          "quantity"
         ],
         "rows": [
          [
           101,
-          2,
-          "bagel",
+          "Kira",
+          "brioche",
           6
          ],
          [
           102,
-          2,
-          "brioche",
-          12
+          "Wes",
+          "crumb cake",
+          9
          ],
          [
           103,
-          1,
-          "scone",
-          3
+          "Ava",
+          "rye loaf",
+          11
          ],
          [
           104,
-          2,
+          "Ava",
           "bagel",
           4
          ],
          [
           105,
-          3,
+          "Wes",
           "cookie",
-          7
+          8
          ],
          [
           106,
-          3,
-          "muffin",
-          1
+          "Kira",
+          "rye loaf",
+          7
          ],
          [
           107,
-          3,
-          "cookie",
-          5
+          "Ava",
+          "crumb cake",
+          1
          ],
          [
           108,
-          1,
-          "pie",
-          8
+          "Wes",
+          "bagel",
+          5
          ]
         ]
        }
       ],
       "notes": [
-       "quantity is how many items are in the order."
-      ],
-      "query": [
-       "WITH ranked AS (",
-       "  SELECT customer_id, item, quantity,",
-       "         ROW_NUMBER() OVER (",
-       "           PARTITION BY customer_id",
-       "           ORDER BY quantity ASC",
-       "         ) AS place",
-       "  FROM orders",
-       ")",
-       "SELECT customer_id, item, quantity",
-       "FROM ranked",
-       "WHERE place = 1"
-      ],
-      "intent": "Meant: each customer's largest order."
+       "quantity is how many items are in the order.",
+       "order_id numbers the orders in the order they happened."
+      ]
      },
-     "prompt": "Tap the line that keeps this query from doing what was meant.",
-     "answer": 4,
-     "fix": {
-      "line": 4,
-      "text": "           ORDER BY quantity DESC"
-     },
-     "explanation": "Line 5: ROW_NUMBER gives place 1 to the first row in the window's order. ORDER BY quantity ASC puts the smallest first, so it keeps each customer's smallest. DESC keeps the largest. Run: as written it returns 3 rows, (1, scone, 3) (2, bagel, 4) (3, muffin, 1); with the fix, 3 rows, (1, pie, 8) (2, brioche, 12) (3, cookie, 7).",
+     "prompt": "Which query lists the orders for crumb cake, each with the item of that customer's previous order, whatever it was?",
+     "choices": [
+      {
+       "lines": [
+        "WITH steps AS (",
+        "  SELECT customer_name, order_id, item,",
+        "         LAG(item) OVER (",
+        "           ORDER BY order_id",
+        "         ) AS previous_item",
+        "  FROM orders",
+        ")",
+        "SELECT customer_name, order_id, previous_item",
+        "FROM steps",
+        "WHERE item = 'crumb cake'"
+       ],
+       "mutation": "no PARTITION"
+      },
+      {
+       "lines": [
+        "SELECT customer_name, order_id,",
+        "       LAG(item) OVER (",
+        "         PARTITION BY customer_name",
+        "         ORDER BY order_id",
+        "       ) AS previous_item",
+        "FROM orders",
+        "WHERE item = 'crumb cake'"
+       ],
+       "mutation": "filter first"
+      },
+      {
+       "lines": [
+        "WITH steps AS (",
+        "  SELECT customer_name, order_id, item,",
+        "         LAG(item) OVER (",
+        "           PARTITION BY customer_name",
+        "           ORDER BY order_id",
+        "         ) AS previous_item",
+        "  FROM orders",
+        ")",
+        "SELECT customer_name, order_id, previous_item",
+        "FROM steps",
+        "WHERE item = 'crumb cake'"
+       ]
+      },
+      {
+       "lines": [
+        "WITH steps AS (",
+        "  SELECT customer_name, order_id, item,",
+        "         LEAD(item) OVER (",
+        "           PARTITION BY customer_name",
+        "           ORDER BY order_id",
+        "         ) AS previous_item",
+        "  FROM orders",
+        ")",
+        "SELECT customer_name, order_id, previous_item",
+        "FROM steps",
+        "WHERE item = 'crumb cake'"
+       ],
+       "mutation": "LEAD"
+      }
+     ],
+     "answer": 2,
+     "explanation": "Run on this data, the right one returns 2 rows. Without PARTITION BY, \"previous\" can be someone else's order (2 rows). Filtering first means LAG sees only the orders for crumb cake (2 rows). LEAD gives the next order, not the previous one (2 rows).",
      "concept": "subqueries",
-     "moral": "For the top row per group, the window's ORDER BY decides what \"top\" means."
+     "moral": "WHERE runs before the window: filter in a later step if LAG should see every row."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "top-per-group",
+   "scenario": "filter-before-lag",
    "dataset": "bakery",
    "capstone": false,
    "difficulty": 6.2,
@@ -20408,322 +20160,529 @@ window.SEQUELFABLES_BANK = {
      "context": {
       "tables": [
        {
+        "name": "gardeners",
+        "columns": [
+         "gardener_id",
+         "gardener_name",
+         "plot_row"
+        ],
+        "rows": [
+         [
+          1,
+          "Emi",
+          "South"
+         ],
+         [
+          2,
+          "Omar",
+          "North"
+         ],
+         [
+          3,
+          "Sami",
+          "North"
+         ]
+        ]
+       },
+       {
         "name": "harvests",
         "columns": [
          "harvest_id",
-         "gardener_name",
+         "gardener_id",
          "crop",
          "kilograms"
         ],
         "rows": [
          [
           101,
-          "Ava",
-          "kale",
-          6
-         ],
-         [
-          102,
-          "Uma",
-          "beans",
-          2
-         ],
-         [
-          103,
-          "Bo",
-          "peas",
-          15
-         ],
-         [
-          104,
-          "Zane",
-          "squash",
-          13
-         ],
-         [
-          105,
-          "Lena",
-          "kale",
+          3,
+          "tomatoes",
           19
          ],
          [
-          106,
-          "Hana",
+          102,
+          3,
+          "kale",
+          7
+         ],
+         [
+          103,
+          1,
           "peas",
-          13
+          9
+         ],
+         [
+          104,
+          1,
+          "kale",
+          14
+         ],
+         [
+          105,
+          2,
+          "peas",
+          10
+         ],
+         [
+          106,
+          3,
+          "carrots",
+          12
+         ],
+         [
+          107,
+          1,
+          "squash",
+          5
+         ],
+         [
+          108,
+          2,
+          "peas",
+          1
          ]
         ]
        }
       ],
       "notes": [
+       "plot_row is which row of plots the gardener has.",
        "kilograms is the weight of the harvest."
       ],
       "query": [
-       "WITH ranked AS (",
-       "  SELECT gardener_name, crop, kilograms,",
-       "         RANK() OVER (ORDER BY kilograms DESC) AS place",
-       "  FROM harvests",
-       ")",
-       "SELECT gardener_name, crop, kilograms",
-       "FROM ranked",
-       "WHERE place <= 3"
+       "SELECT h.harvest_id, h.gardener_id, h.kilograms",
+       "FROM harvests AS h",
+       "WHERE h.kilograms > (",
+       "  SELECT AVG(h2.kilograms)",
+       "  FROM harvests AS h2",
+       "  WHERE h2.gardener_id = h2.gardener_id",
+       ")"
       ]
      },
      "prompt": "How many rows does this query return?",
      "choices": [
       {
-       "label": "2",
-       "mutation": "place < 3",
-       "source": [
-        "WITH ranked AS (",
-        "  SELECT gardener_name, crop, kilograms,",
-        "         RANK() OVER (ORDER BY kilograms DESC) AS place",
-        "  FROM harvests",
-        ")",
-        "SELECT gardener_name, crop, kilograms",
-        "FROM ranked",
-        "WHERE place < 3"
-       ]
-      },
-      {
        "label": "3",
-       "mutation": "ROW_NUMBER",
+       "mutation": "correlated",
        "source": [
-        "WITH ranked AS (",
-        "  SELECT gardener_name, crop, kilograms,",
-        "         ROW_NUMBER() OVER (ORDER BY kilograms DESC) AS place",
-        "  FROM harvests",
-        ")",
-        "SELECT gardener_name, crop, kilograms",
-        "FROM ranked",
-        "WHERE place <= 3"
+        "SELECT h.harvest_id, h.gardener_id, h.kilograms",
+        "FROM harvests AS h",
+        "WHERE h.kilograms > (",
+        "  SELECT AVG(h2.kilograms)",
+        "  FROM harvests AS h2",
+        "  WHERE h2.gardener_id = h.gardener_id",
+        ")"
        ]
       },
       {
        "label": "4"
+      },
+      {
+       "label": "5",
+       "mutation": "right <",
+       "source": [
+        "SELECT h.harvest_id, h.gardener_id, h.kilograms",
+        "FROM harvests AS h",
+        "WHERE h.kilograms < (",
+        "  SELECT AVG(h2.kilograms)",
+        "  FROM harvests AS h2",
+        "  WHERE h2.gardener_id = h.gardener_id",
+        ")"
+       ]
       }
      ],
-     "answer": 2,
-     "explanation": "Run: this query returns 4 rows. 2 is what you'd get with place < 3. 3 is what you'd get with ROW_NUMBER, which breaks the tie and keeps exactly 3.",
+     "answer": 1,
+     "explanation": "Run: this query returns 4 rows. 3 is what you'd get with the subquery tied to the outer harvest, as meant. 5 is what you'd get with the right subquery but the comparison turned around.",
      "concept": "subqueries"
     },
     {
      "id": "sq-d-0058b",
+     "maxAttempts": 2,
+     "kind": "line",
+     "label": "Tap the line",
+     "context": {
+      "tables": [
+       {
+        "name": "gardeners",
+        "columns": [
+         "gardener_id",
+         "gardener_name",
+         "plot_row"
+        ],
+        "rows": [
+         [
+          1,
+          "Emi",
+          "South"
+         ],
+         [
+          2,
+          "Omar",
+          "North"
+         ],
+         [
+          3,
+          "Sami",
+          "North"
+         ]
+        ]
+       },
+       {
+        "name": "harvests",
+        "columns": [
+         "harvest_id",
+         "gardener_id",
+         "crop",
+         "kilograms"
+        ],
+        "rows": [
+         [
+          101,
+          3,
+          "tomatoes",
+          19
+         ],
+         [
+          102,
+          3,
+          "kale",
+          7
+         ],
+         [
+          103,
+          1,
+          "peas",
+          9
+         ],
+         [
+          104,
+          1,
+          "kale",
+          14
+         ],
+         [
+          105,
+          2,
+          "peas",
+          10
+         ],
+         [
+          106,
+          3,
+          "carrots",
+          12
+         ],
+         [
+          107,
+          1,
+          "squash",
+          5
+         ],
+         [
+          108,
+          2,
+          "peas",
+          1
+         ]
+        ]
+       }
+      ],
+      "notes": [
+       "plot_row is which row of plots the gardener has.",
+       "kilograms is the weight of the harvest."
+      ],
+      "query": [
+       "SELECT h.harvest_id, h.gardener_id, h.kilograms",
+       "FROM harvests AS h",
+       "WHERE h.kilograms > (",
+       "  SELECT AVG(h2.kilograms)",
+       "  FROM harvests AS h2",
+       "  WHERE h2.gardener_id = h2.gardener_id",
+       ")"
+      ],
+      "intent": "Meant: the harvests larger than that gardener's own average harvest."
+     },
+     "prompt": "Tap the line that keeps this query from doing what was meant.",
+     "answer": 5,
+     "fix": {
+      "line": 5,
+      "text": "  WHERE h2.gardener_id = h.gardener_id"
+     },
+     "explanation": "Line 6: Line 6 compares h2.gardener_id with itself, so the subquery averages every harvest, not just this gardener's. It should compare with the outer row, h.gardener_id. Run: as written it returns 4 rows; with the fix, 3 rows.",
+     "concept": "subqueries"
+    },
+    {
+     "id": "sq-d-0058c",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
      "context": {
       "tables": [
        {
+        "name": "gardeners",
+        "columns": [
+         "gardener_id",
+         "gardener_name",
+         "plot_row"
+        ],
+        "rows": [
+         [
+          1,
+          "Emi",
+          "South"
+         ],
+         [
+          2,
+          "Omar",
+          "North"
+         ],
+         [
+          3,
+          "Sami",
+          "North"
+         ]
+        ]
+       },
+       {
         "name": "harvests",
         "columns": [
          "harvest_id",
-         "gardener_name",
+         "gardener_id",
          "crop",
          "kilograms"
         ],
         "rows": [
          [
           101,
-          "Ava",
-          "kale",
-          6
-         ],
-         [
-          102,
-          "Uma",
-          "beans",
-          2
-         ],
-         [
-          103,
-          "Bo",
-          "peas",
-          15
-         ],
-         [
-          104,
-          "Zane",
-          "squash",
-          13
-         ],
-         [
-          105,
-          "Lena",
-          "kale",
+          3,
+          "tomatoes",
           19
          ],
          [
-          106,
-          "Hana",
+          102,
+          3,
+          "kale",
+          7
+         ],
+         [
+          103,
+          1,
           "peas",
-          13
+          9
+         ],
+         [
+          104,
+          1,
+          "kale",
+          14
+         ],
+         [
+          105,
+          2,
+          "peas",
+          10
+         ],
+         [
+          106,
+          3,
+          "carrots",
+          12
+         ],
+         [
+          107,
+          1,
+          "squash",
+          5
+         ],
+         [
+          108,
+          2,
+          "peas",
+          1
          ]
         ]
        }
       ],
       "notes": [
+       "plot_row is which row of plots the gardener has.",
        "kilograms is the weight of the harvest."
       ],
       "query": [
-       "WITH ranked AS (",
-       "  SELECT gardener_name, crop, kilograms,",
-       "         RANK() OVER (ORDER BY kilograms DESC) AS place",
-       "  FROM harvests",
-       ")",
-       "SELECT gardener_name, crop, kilograms",
-       "FROM ranked",
-       "WHERE place <= 3"
-      ]
+       "SELECT h.harvest_id, h.gardener_id, h.kilograms",
+       "FROM harvests AS h",
+       "WHERE h.kilograms > (",
+       "  SELECT AVG(h2.kilograms)",
+       "  FROM harvests AS h2",
+       "  WHERE h2.gardener_id = h.gardener_id",
+       ")"
+      ],
+      "intent": "Meant: the harvests larger than that gardener's own average harvest.",
+      "highlight": 5
      },
-     "prompt": "Which result does this query return? Order doesn't matter.",
+     "prompt": "Which result does the fixed query return? Order doesn't matter.",
      "choices": [
       {
        "columns": [
-        "gardener_name",
-        "crop",
+        "harvest_id",
+        "gardener_id",
         "kilograms"
        ],
        "rows": [
         [
-         "Ava",
-         "kale",
-         6
+         102,
+         3,
+         7
         ],
         [
-         "Hana",
-         "peas",
-         13
+         103,
+         1,
+         9
         ],
         [
-         "Uma",
-         "beans",
-         2
+         107,
+         1,
+         5
         ],
         [
-         "Zane",
-         "squash",
-         13
+         108,
+         2,
+         1
         ]
        ],
-       "mutation": "ASC",
+       "mutation": "<",
        "source": [
-        "WITH ranked AS (",
-        "  SELECT gardener_name, crop, kilograms,",
-        "         RANK() OVER (ORDER BY kilograms ASC) AS place",
-        "  FROM harvests",
-        ")",
-        "SELECT gardener_name, crop, kilograms",
-        "FROM ranked",
-        "WHERE place <= 3"
+        "SELECT h.harvest_id, h.gardener_id, h.kilograms",
+        "FROM harvests AS h",
+        "WHERE h.kilograms < (",
+        "  SELECT AVG(h2.kilograms)",
+        "  FROM harvests AS h2",
+        "  WHERE h2.gardener_id = h2.gardener_id",
+        ")"
        ]
       },
       {
        "columns": [
-        "gardener_name",
-        "crop",
+        "harvest_id",
+        "gardener_id",
         "kilograms"
        ],
        "rows": [
         [
-         "Hana",
-         "peas",
-         13
-        ],
-        [
-         "Zane",
-         "squash",
-         13
-        ]
-       ],
-       "mutation": "place = 3",
-       "source": [
-        "WITH ranked AS (",
-        "  SELECT gardener_name, crop, kilograms,",
-        "         RANK() OVER (ORDER BY kilograms DESC) AS place",
-        "  FROM harvests",
-        ")",
-        "SELECT gardener_name, crop, kilograms",
-        "FROM ranked",
-        "WHERE place = 3"
-       ]
-      },
-      {
-       "columns": [
-        "gardener_name",
-        "crop",
-        "kilograms"
-       ],
-       "rows": [
-        [
-         "Bo",
-         "peas",
-         15
-        ],
-        [
-         "Hana",
-         "peas",
-         13
-        ],
-        [
-         "Lena",
-         "kale",
+         101,
+         3,
          19
         ],
         [
-         "Zane",
-         "squash",
-         13
+         104,
+         1,
+         14
+        ],
+        [
+         105,
+         2,
+         10
         ]
        ]
       },
       {
        "columns": [
-        "gardener_name",
-        "crop",
+        "harvest_id",
+        "gardener_id",
         "kilograms"
        ],
        "rows": [
         [
-         "Bo",
-         "peas",
-         15
+         102,
+         3,
+         7
         ],
         [
-         "Lena",
-         "kale",
-         19
+         103,
+         1,
+         9
+        ],
+        [
+         106,
+         3,
+         12
+        ],
+        [
+         107,
+         1,
+         5
+        ],
+        [
+         108,
+         2,
+         1
         ]
        ],
-       "mutation": "place < 3",
+       "mutation": "right <",
        "source": [
-        "WITH ranked AS (",
-        "  SELECT gardener_name, crop, kilograms,",
-        "         RANK() OVER (ORDER BY kilograms DESC) AS place",
-        "  FROM harvests",
-        ")",
-        "SELECT gardener_name, crop, kilograms",
-        "FROM ranked",
-        "WHERE place < 3"
+        "SELECT h.harvest_id, h.gardener_id, h.kilograms",
+        "FROM harvests AS h",
+        "WHERE h.kilograms < (",
+        "  SELECT AVG(h2.kilograms)",
+        "  FROM harvests AS h2",
+        "  WHERE h2.gardener_id = h.gardener_id",
+        ")"
+       ]
+      },
+      {
+       "columns": [
+        "harvest_id",
+        "gardener_id",
+        "kilograms"
+       ],
+       "rows": [
+        [
+         101,
+         3,
+         19
+        ],
+        [
+         104,
+         1,
+         14
+        ],
+        [
+         105,
+         2,
+         10
+        ],
+        [
+         106,
+         3,
+         12
+        ]
+       ],
+       "mutation": "as written",
+       "source": [
+        "SELECT h.harvest_id, h.gardener_id, h.kilograms",
+        "FROM harvests AS h",
+        "WHERE h.kilograms > (",
+        "  SELECT AVG(h2.kilograms)",
+        "  FROM harvests AS h2",
+        "  WHERE h2.gardener_id = h2.gardener_id",
+        ")"
        ]
       }
      ],
-     "answer": 2,
-     "explanation": "Run: it returns 4 rows. The others are what you'd get with ASC: the three smallest; with place = 3: only the tie; or with place < 3.",
+     "answer": 1,
+     "explanation": "Run: it returns 3 rows. The others are what you'd get with the comparison turned around; with the right subquery but the comparison turned around; or from the query as written, before the fix.",
      "concept": "subqueries",
-     "moral": "With ties, \"top 3\" can be more than three rows: RANK keeps every tie, ROW_NUMBER picks one."
+     "moral": "A correlated subquery must point back to the outer row, or it answers a different question."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "ties",
+   "scenario": "correlated",
    "dataset": "garden",
    "capstone": false,
-   "difficulty": 6.2,
+   "difficulty": 6.3,
    "difficultyInputs": {
     "level": 6,
-    "questions": 2
+    "questions": 3
    },
    "date": "2027-01-30",
    "level": 6,
@@ -23107,8 +23066,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0065a",
      "maxAttempts": 2,
-     "kind": "count",
-     "label": "How many",
+     "kind": "source",
+     "label": "Which query made this?",
      "context": {
       "tables": [
        {
@@ -23121,28 +23080,18 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           1,
-          "Hal",
+          "Ugo",
           "Ashford"
          ],
          [
           2,
-          "Ben",
-          "Ashford"
-         ],
-         [
-          3,
-          "Bo",
+          "Ivy",
           "Cedar Falls"
          ],
          [
-          4,
-          "Luis",
-          "Ashford"
-         ],
-         [
-          5,
-          "Nia",
-          "Brookline"
+          3,
+          "Ava",
+          "Cedar Falls"
          ]
         ]
        },
@@ -23158,32 +23107,50 @@ window.SEQUELFABLES_BANK = {
          [
           101,
           3,
-          "cookie",
-          9
+          "scone",
+          2
          ],
          [
           102,
           2,
-          "muffin",
-          2
+          "rye loaf",
+          12
          ],
          [
           103,
-          5,
-          "brioche",
-          6
+          3,
+          "muffin",
+          10
          ],
          [
           104,
-          4,
-          "bagel",
-          8
+          3,
+          "rye loaf",
+          1
          ],
          [
           105,
-          4,
+          1,
+          "brioche",
+          5
+         ],
+         [
+          106,
+          1,
+          "brioche",
+          4
+         ],
+         [
+          107,
+          2,
           "muffin",
           7
+         ],
+         [
+          108,
+          2,
+          "bread",
+          11
          ]
         ]
        }
@@ -23191,60 +23158,89 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "quantity is how many items are in the order."
       ],
-      "query": [
-       "SELECT c.customer_name",
-       "FROM customers AS c",
-       "WHERE EXISTS (",
-       "  SELECT 1",
-       "  FROM orders AS o",
-       "  WHERE o.customer_id = o.customer_id",
-       "    AND o.quantity > 7",
-       ")"
-      ]
+      "result": {
+       "columns": [
+        "customer_id",
+        "item",
+        "quantity"
+       ],
+       "rows": [
+        [
+         1,
+         "brioche",
+         4
+        ],
+        [
+         2,
+         "muffin",
+         7
+        ],
+        [
+         3,
+         "rye loaf",
+         1
+        ]
+       ]
+      }
      },
-     "prompt": "How many rows does this query return?",
+     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
      "choices": [
       {
-       "label": "2",
-       "mutation": "correlated",
-       "source": [
-        "SELECT c.customer_name",
-        "FROM customers AS c",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM orders AS o",
-        "  WHERE o.customer_id = c.customer_id",
-        "    AND o.quantity > 7",
-        ")"
+       "lines": [
+        "WITH ranked AS (",
+        "  SELECT customer_id, item, quantity,",
+        "         ROW_NUMBER() OVER (",
+        "           PARTITION BY customer_id",
+        "           ORDER BY quantity ASC",
+        "         ) AS place",
+        "  FROM orders",
+        ")",
+        "SELECT customer_id, item, quantity",
+        "FROM ranked",
+        "WHERE place = 1"
        ]
       },
       {
-       "label": "3",
-       "mutation": "NOT EXISTS",
-       "source": [
-        "SELECT c.customer_name",
-        "FROM customers AS c",
-        "WHERE NOT EXISTS (",
-        "  SELECT 1",
-        "  FROM orders AS o",
-        "  WHERE o.customer_id = c.customer_id",
-        "    AND o.quantity > 7",
-        ")"
-       ]
+       "lines": [
+        "WITH ranked AS (",
+        "  SELECT customer_id, item, quantity,",
+        "         ROW_NUMBER() OVER (",
+        "           ORDER BY quantity ASC",
+        "         ) AS place",
+        "  FROM orders",
+        ")",
+        "SELECT customer_id, item, quantity",
+        "FROM ranked",
+        "WHERE place = 1"
+       ],
+       "mutation": "no PARTITION"
       },
       {
-       "label": "5"
+       "lines": [
+        "WITH ranked AS (",
+        "  SELECT customer_id, item, quantity,",
+        "         ROW_NUMBER() OVER (",
+        "           PARTITION BY customer_id",
+        "           ORDER BY quantity ASC",
+        "         ) AS place",
+        "  FROM orders",
+        ")",
+        "SELECT customer_id, item, quantity",
+        "FROM ranked",
+        "WHERE place <= 2"
+       ],
+       "mutation": "place <= 2"
       }
      ],
-     "answer": 2,
-     "explanation": "Run: this query returns 5 rows. 2 is what you'd get with the subquery tied to each customer, as asked. 3 is what you'd get with NOT EXISTS.",
+     "answer": 0,
+     "explanation": "Run: query A returns 3 rows, the result shown. Query B is what you'd get without PARTITION BY: one row in all, the smallest overall (one row: customer_id 3, item rye loaf, quantity 1). Query C is what you'd get with place <= 2: each customer's two smallest (6 rows).",
      "concept": "subqueries"
     },
     {
      "id": "sq-d-0065b",
      "maxAttempts": 2,
-     "kind": "judge",
-     "label": "Does it answer?",
+     "kind": "line",
+     "label": "Tap the line",
      "context": {
       "tables": [
        {
@@ -23257,28 +23253,18 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           1,
-          "Hal",
+          "Ugo",
           "Ashford"
          ],
          [
           2,
-          "Ben",
-          "Ashford"
-         ],
-         [
-          3,
-          "Bo",
+          "Ivy",
           "Cedar Falls"
          ],
          [
-          4,
-          "Luis",
-          "Ashford"
-         ],
-         [
-          5,
-          "Nia",
-          "Brookline"
+          3,
+          "Ava",
+          "Cedar Falls"
          ]
         ]
        },
@@ -23294,32 +23280,50 @@ window.SEQUELFABLES_BANK = {
          [
           101,
           3,
-          "cookie",
-          9
+          "scone",
+          2
          ],
          [
           102,
           2,
-          "muffin",
-          2
+          "rye loaf",
+          12
          ],
          [
           103,
-          5,
-          "brioche",
-          6
+          3,
+          "muffin",
+          10
          ],
          [
           104,
-          4,
-          "bagel",
-          8
+          3,
+          "rye loaf",
+          1
          ],
          [
           105,
-          4,
+          1,
+          "brioche",
+          5
+         ],
+         [
+          106,
+          1,
+          "brioche",
+          4
+         ],
+         [
+          107,
+          2,
           "muffin",
           7
+         ],
+         [
+          108,
+          2,
+          "bread",
+          11
          ]
         ]
        }
@@ -23328,37 +23332,35 @@ window.SEQUELFABLES_BANK = {
        "quantity is how many items are in the order."
       ],
       "query": [
-       "SELECT c.customer_name",
-       "FROM customers AS c",
-       "WHERE EXISTS (",
-       "  SELECT 1",
-       "  FROM orders AS o",
-       "  WHERE o.customer_id = o.customer_id",
-       "    AND o.quantity > 7",
-       ")"
+       "WITH ranked AS (",
+       "  SELECT customer_id, item, quantity,",
+       "         ROW_NUMBER() OVER (",
+       "           PARTITION BY customer_id",
+       "           ORDER BY quantity ASC",
+       "         ) AS place",
+       "  FROM orders",
+       ")",
+       "SELECT customer_id, item, quantity",
+       "FROM ranked",
+       "WHERE place = 1"
       ],
-      "intent": "Asked: the customers who have at least one order of more than 7 items."
+      "intent": "Meant: each customer's largest order."
      },
-     "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
-     "choices": [
-      {
-       "label": "It answers the request"
-      }
-     ],
-     "answer": 5,
+     "prompt": "Tap the line that keeps this query from doing what was meant.",
+     "answer": 4,
      "fix": {
-      "line": 5,
-      "text": "  WHERE o.customer_id = c.customer_id"
+      "line": 4,
+      "text": "           ORDER BY quantity DESC"
      },
-     "explanation": "Line 6: The subquery compares o.customer_id with itself, so it doesn't look at this customer at all: if any order anywhere is over 7, every customer comes back. Run: as written it returns 5 rows; with the fix, 2 rows.",
+     "explanation": "Line 5: ROW_NUMBER gives place 1 to the first row in the window's order. ORDER BY quantity ASC puts the smallest first, so it keeps each customer's smallest. DESC keeps the largest. Run: as written it returns 3 rows, (1, brioche, 4) (2, muffin, 7) (3, rye loaf, 1); with the fix, 3 rows, (1, brioche, 5) (2, rye loaf, 12) (3, muffin, 10).",
      "concept": "subqueries",
-     "moral": "EXISTS is only as good as the condition that ties it to the outer row."
+     "moral": "For the top row per group, the window's ORDER BY decides what \"top\" means."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "exists",
+   "scenario": "top-per-group",
    "dataset": "bakery",
    "capstone": false,
    "difficulty": 6.2,
@@ -25524,529 +25526,322 @@ window.SEQUELFABLES_BANK = {
      "context": {
       "tables": [
        {
-        "name": "gardeners",
-        "columns": [
-         "gardener_id",
-         "gardener_name",
-         "plot_row"
-        ],
-        "rows": [
-         [
-          1,
-          "Dina",
-          "North"
-         ],
-         [
-          2,
-          "Eli",
-          "North"
-         ],
-         [
-          3,
-          "Cy",
-          "North"
-         ]
-        ]
-       },
-       {
         "name": "harvests",
         "columns": [
          "harvest_id",
-         "gardener_id",
+         "gardener_name",
          "crop",
          "kilograms"
         ],
         "rows": [
          [
           101,
-          1,
-          "beans",
-          16
+          "Uma",
+          "squash",
+          1
          ],
          [
           102,
-          3,
-          "leeks",
-          6
+          "Ivy",
+          "beans",
+          4
          ],
          [
           103,
-          1,
-          "carrots",
-          18
-         ],
-         [
-          104,
-          3,
-          "beets",
-          20
-         ],
-         [
-          105,
-          2,
-          "peas",
+          "Hal",
+          "squash",
           17
          ],
          [
+          104,
+          "Cy",
+          "tomatoes",
+          16
+         ],
+         [
+          105,
+          "Wes",
+          "leeks",
+          8
+         ],
+         [
           106,
-          2,
-          "leeks",
-          9
-         ],
-         [
-          107,
-          2,
-          "peas",
-          10
-         ],
-         [
-          108,
-          3,
-          "leeks",
-          12
+          "Zoe",
+          "carrots",
+          8
          ]
         ]
        }
       ],
       "notes": [
-       "plot_row is which row of plots the gardener has.",
        "kilograms is the weight of the harvest."
       ],
       "query": [
-       "SELECT h.harvest_id, h.gardener_id, h.kilograms",
-       "FROM harvests AS h",
-       "WHERE h.kilograms > (",
-       "  SELECT AVG(h2.kilograms)",
-       "  FROM harvests AS h2",
-       "  WHERE h2.gardener_id = h2.gardener_id",
-       ")"
+       "WITH ranked AS (",
+       "  SELECT gardener_name, crop, kilograms,",
+       "         RANK() OVER (ORDER BY kilograms DESC) AS place",
+       "  FROM harvests",
+       ")",
+       "SELECT gardener_name, crop, kilograms",
+       "FROM ranked",
+       "WHERE place <= 3"
       ]
      },
      "prompt": "How many rows does this query return?",
      "choices": [
       {
-       "label": "3",
-       "mutation": "correlated",
+       "label": "2",
+       "mutation": "place < 3",
        "source": [
-        "SELECT h.harvest_id, h.gardener_id, h.kilograms",
-        "FROM harvests AS h",
-        "WHERE h.kilograms > (",
-        "  SELECT AVG(h2.kilograms)",
-        "  FROM harvests AS h2",
-        "  WHERE h2.gardener_id = h.gardener_id",
-        ")"
+        "WITH ranked AS (",
+        "  SELECT gardener_name, crop, kilograms,",
+        "         RANK() OVER (ORDER BY kilograms DESC) AS place",
+        "  FROM harvests",
+        ")",
+        "SELECT gardener_name, crop, kilograms",
+        "FROM ranked",
+        "WHERE place < 3"
+       ]
+      },
+      {
+       "label": "3",
+       "mutation": "ROW_NUMBER",
+       "source": [
+        "WITH ranked AS (",
+        "  SELECT gardener_name, crop, kilograms,",
+        "         ROW_NUMBER() OVER (ORDER BY kilograms DESC) AS place",
+        "  FROM harvests",
+        ")",
+        "SELECT gardener_name, crop, kilograms",
+        "FROM ranked",
+        "WHERE place <= 3"
        ]
       },
       {
        "label": "4"
-      },
-      {
-       "label": "5",
-       "mutation": "right <",
-       "source": [
-        "SELECT h.harvest_id, h.gardener_id, h.kilograms",
-        "FROM harvests AS h",
-        "WHERE h.kilograms < (",
-        "  SELECT AVG(h2.kilograms)",
-        "  FROM harvests AS h2",
-        "  WHERE h2.gardener_id = h.gardener_id",
-        ")"
-       ]
       }
      ],
-     "answer": 1,
-     "explanation": "Run: this query returns 4 rows. 3 is what you'd get with the subquery tied to the outer harvest, as meant. 5 is what you'd get with the right subquery but the comparison turned around.",
+     "answer": 2,
+     "explanation": "Run: this query returns 4 rows. 2 is what you'd get with place < 3. 3 is what you'd get with ROW_NUMBER, which breaks the tie and keeps exactly 3.",
      "concept": "subqueries"
     },
     {
      "id": "sq-d-0072b",
-     "maxAttempts": 2,
-     "kind": "line",
-     "label": "Tap the line",
-     "context": {
-      "tables": [
-       {
-        "name": "gardeners",
-        "columns": [
-         "gardener_id",
-         "gardener_name",
-         "plot_row"
-        ],
-        "rows": [
-         [
-          1,
-          "Dina",
-          "North"
-         ],
-         [
-          2,
-          "Eli",
-          "North"
-         ],
-         [
-          3,
-          "Cy",
-          "North"
-         ]
-        ]
-       },
-       {
-        "name": "harvests",
-        "columns": [
-         "harvest_id",
-         "gardener_id",
-         "crop",
-         "kilograms"
-        ],
-        "rows": [
-         [
-          101,
-          1,
-          "beans",
-          16
-         ],
-         [
-          102,
-          3,
-          "leeks",
-          6
-         ],
-         [
-          103,
-          1,
-          "carrots",
-          18
-         ],
-         [
-          104,
-          3,
-          "beets",
-          20
-         ],
-         [
-          105,
-          2,
-          "peas",
-          17
-         ],
-         [
-          106,
-          2,
-          "leeks",
-          9
-         ],
-         [
-          107,
-          2,
-          "peas",
-          10
-         ],
-         [
-          108,
-          3,
-          "leeks",
-          12
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "plot_row is which row of plots the gardener has.",
-       "kilograms is the weight of the harvest."
-      ],
-      "query": [
-       "SELECT h.harvest_id, h.gardener_id, h.kilograms",
-       "FROM harvests AS h",
-       "WHERE h.kilograms > (",
-       "  SELECT AVG(h2.kilograms)",
-       "  FROM harvests AS h2",
-       "  WHERE h2.gardener_id = h2.gardener_id",
-       ")"
-      ],
-      "intent": "Meant: the harvests larger than that gardener's own average harvest."
-     },
-     "prompt": "Tap the line that keeps this query from doing what was meant.",
-     "answer": 5,
-     "fix": {
-      "line": 5,
-      "text": "  WHERE h2.gardener_id = h.gardener_id"
-     },
-     "explanation": "Line 6: Line 6 compares h2.gardener_id with itself, so the subquery averages every harvest, not just this gardener's. It should compare with the outer row, h.gardener_id. Run: as written it returns 4 rows; with the fix, 3 rows.",
-     "concept": "subqueries"
-    },
-    {
-     "id": "sq-d-0072c",
      "maxAttempts": 2,
      "kind": "rows",
      "label": "Which rows",
      "context": {
       "tables": [
        {
-        "name": "gardeners",
-        "columns": [
-         "gardener_id",
-         "gardener_name",
-         "plot_row"
-        ],
-        "rows": [
-         [
-          1,
-          "Dina",
-          "North"
-         ],
-         [
-          2,
-          "Eli",
-          "North"
-         ],
-         [
-          3,
-          "Cy",
-          "North"
-         ]
-        ]
-       },
-       {
         "name": "harvests",
         "columns": [
          "harvest_id",
-         "gardener_id",
+         "gardener_name",
          "crop",
          "kilograms"
         ],
         "rows": [
          [
           101,
-          1,
-          "beans",
-          16
+          "Uma",
+          "squash",
+          1
          ],
          [
           102,
-          3,
-          "leeks",
-          6
+          "Ivy",
+          "beans",
+          4
          ],
          [
           103,
-          1,
-          "carrots",
-          18
-         ],
-         [
-          104,
-          3,
-          "beets",
-          20
-         ],
-         [
-          105,
-          2,
-          "peas",
+          "Hal",
+          "squash",
           17
          ],
          [
+          104,
+          "Cy",
+          "tomatoes",
+          16
+         ],
+         [
+          105,
+          "Wes",
+          "leeks",
+          8
+         ],
+         [
           106,
-          2,
-          "leeks",
-          9
-         ],
-         [
-          107,
-          2,
-          "peas",
-          10
-         ],
-         [
-          108,
-          3,
-          "leeks",
-          12
+          "Zoe",
+          "carrots",
+          8
          ]
         ]
        }
       ],
       "notes": [
-       "plot_row is which row of plots the gardener has.",
        "kilograms is the weight of the harvest."
       ],
       "query": [
-       "SELECT h.harvest_id, h.gardener_id, h.kilograms",
-       "FROM harvests AS h",
-       "WHERE h.kilograms > (",
-       "  SELECT AVG(h2.kilograms)",
-       "  FROM harvests AS h2",
-       "  WHERE h2.gardener_id = h.gardener_id",
-       ")"
-      ],
-      "intent": "Meant: the harvests larger than that gardener's own average harvest.",
-      "highlight": 5
+       "WITH ranked AS (",
+       "  SELECT gardener_name, crop, kilograms,",
+       "         RANK() OVER (ORDER BY kilograms DESC) AS place",
+       "  FROM harvests",
+       ")",
+       "SELECT gardener_name, crop, kilograms",
+       "FROM ranked",
+       "WHERE place <= 3"
+      ]
      },
-     "prompt": "Which result does the fixed query return? Order doesn't matter.",
+     "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
       {
        "columns": [
-        "harvest_id",
-        "gardener_id",
+        "gardener_name",
+        "crop",
         "kilograms"
        ],
        "rows": [
         [
-         103,
-         1,
-         18
+         "Wes",
+         "leeks",
+         8
         ],
         [
-         104,
-         3,
-         20
-        ],
-        [
-         105,
-         2,
-         17
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "harvest_id",
-        "gardener_id",
-        "kilograms"
-       ],
-       "rows": [
-        [
-         102,
-         3,
-         6
-        ],
-        [
-         106,
-         2,
-         9
-        ],
-        [
-         107,
-         2,
-         10
-        ],
-        [
-         108,
-         3,
-         12
+         "Zoe",
+         "carrots",
+         8
         ]
        ],
-       "mutation": "<",
+       "mutation": "place = 3",
        "source": [
-        "SELECT h.harvest_id, h.gardener_id, h.kilograms",
-        "FROM harvests AS h",
-        "WHERE h.kilograms < (",
-        "  SELECT AVG(h2.kilograms)",
-        "  FROM harvests AS h2",
-        "  WHERE h2.gardener_id = h2.gardener_id",
-        ")"
+        "WITH ranked AS (",
+        "  SELECT gardener_name, crop, kilograms,",
+        "         RANK() OVER (ORDER BY kilograms DESC) AS place",
+        "  FROM harvests",
+        ")",
+        "SELECT gardener_name, crop, kilograms",
+        "FROM ranked",
+        "WHERE place = 3"
        ]
       },
       {
        "columns": [
-        "harvest_id",
-        "gardener_id",
+        "gardener_name",
+        "crop",
         "kilograms"
        ],
        "rows": [
         [
-         101,
-         1,
+         "Cy",
+         "tomatoes",
          16
         ],
         [
-         103,
-         1,
-         18
-        ],
-        [
-         104,
-         3,
-         20
-        ],
-        [
-         105,
-         2,
+         "Hal",
+         "squash",
          17
         ]
        ],
-       "mutation": "as written",
+       "mutation": "place < 3",
        "source": [
-        "SELECT h.harvest_id, h.gardener_id, h.kilograms",
-        "FROM harvests AS h",
-        "WHERE h.kilograms > (",
-        "  SELECT AVG(h2.kilograms)",
-        "  FROM harvests AS h2",
-        "  WHERE h2.gardener_id = h2.gardener_id",
-        ")"
+        "WITH ranked AS (",
+        "  SELECT gardener_name, crop, kilograms,",
+        "         RANK() OVER (ORDER BY kilograms DESC) AS place",
+        "  FROM harvests",
+        ")",
+        "SELECT gardener_name, crop, kilograms",
+        "FROM ranked",
+        "WHERE place < 3"
        ]
       },
       {
        "columns": [
-        "harvest_id",
-        "gardener_id",
+        "gardener_name",
+        "crop",
         "kilograms"
        ],
        "rows": [
         [
-         101,
-         1,
+         "Ivy",
+         "beans",
+         4
+        ],
+        [
+         "Uma",
+         "squash",
+         1
+        ],
+        [
+         "Wes",
+         "leeks",
+         8
+        ],
+        [
+         "Zoe",
+         "carrots",
+         8
+        ]
+       ],
+       "mutation": "ASC",
+       "source": [
+        "WITH ranked AS (",
+        "  SELECT gardener_name, crop, kilograms,",
+        "         RANK() OVER (ORDER BY kilograms ASC) AS place",
+        "  FROM harvests",
+        ")",
+        "SELECT gardener_name, crop, kilograms",
+        "FROM ranked",
+        "WHERE place <= 3"
+       ]
+      },
+      {
+       "columns": [
+        "gardener_name",
+        "crop",
+        "kilograms"
+       ],
+       "rows": [
+        [
+         "Cy",
+         "tomatoes",
          16
         ],
         [
-         102,
-         3,
-         6
+         "Hal",
+         "squash",
+         17
         ],
         [
-         106,
-         2,
-         9
+         "Wes",
+         "leeks",
+         8
         ],
         [
-         107,
-         2,
-         10
-        ],
-        [
-         108,
-         3,
-         12
+         "Zoe",
+         "carrots",
+         8
         ]
-       ],
-       "mutation": "right <",
-       "source": [
-        "SELECT h.harvest_id, h.gardener_id, h.kilograms",
-        "FROM harvests AS h",
-        "WHERE h.kilograms < (",
-        "  SELECT AVG(h2.kilograms)",
-        "  FROM harvests AS h2",
-        "  WHERE h2.gardener_id = h.gardener_id",
-        ")"
        ]
       }
      ],
-     "answer": 0,
-     "explanation": "Run: it returns 3 rows. The others are what you'd get with the comparison turned around; from the query as written, before the fix; or with the right subquery but the comparison turned around.",
+     "answer": 3,
+     "explanation": "Run: it returns 4 rows. The others are what you'd get with place = 3: only the tie; with place < 3; or with ASC: the three smallest.",
      "concept": "subqueries",
-     "moral": "A correlated subquery must point back to the outer row, or it answers a different question."
+     "moral": "With ties, \"top 3\" can be more than three rows: RANK keeps every tie, ROW_NUMBER picks one."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "correlated",
+   "scenario": "ties",
    "dataset": "garden",
    "capstone": false,
-   "difficulty": 6.3,
+   "difficulty": 6.2,
    "difficultyInputs": {
     "level": 6,
-    "questions": 3
+    "questions": 2
    },
    "date": "2027-02-13",
    "level": 6,
@@ -28181,8 +27976,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0079a",
      "maxAttempts": 2,
-     "kind": "source",
-     "label": "Which query made this?",
+     "kind": "count",
+     "label": "How many",
      "context": {
       "tables": [
        {
@@ -28207,179 +28002,10 @@ window.SEQUELFABLES_BANK = {
           3,
           "Vera",
           "pay as you go"
-         ]
-        ]
-       },
-       {
-        "name": "rentals",
-        "columns": [
-         "rental_id",
-         "rider_id",
-         "station",
-         "minutes"
-        ],
-        "rows": [
-         [
-          101,
-          1,
-          "Park Row",
-          58
          ],
          [
-          102,
-          1,
-          "Hilltop",
-          12
-         ],
-         [
-          103,
-          1,
-          "Park Row",
-          53
-         ],
-         [
-          104,
-          3,
-          "Park Row",
-          60
-         ],
-         [
-          105,
-          3,
-          "Hilltop",
-          16
-         ],
-         [
-          106,
-          3,
-          "Riverside",
-          74
-         ],
-         [
-          107,
-          2,
-          "Mill St",
-          47
-         ],
-         [
-          108,
-          2,
-          "Riverside",
-          36
-         ]
-        ]
-       }
-      ],
-      "notes": [
-       "station is where the rental started.",
-       "minutes is how long the bike was out."
-      ],
-      "result": {
-       "columns": [
-        "rider_id",
-        "station",
-        "minutes"
-       ],
-       "rows": [
-        [
-         1,
-         "Hilltop",
-         12
-        ],
-        [
-         2,
-         "Riverside",
-         36
-        ],
-        [
-         3,
-         "Hilltop",
-         16
-        ]
-       ]
-      }
-     },
-     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
-     "choices": [
-      {
-       "lines": [
-        "WITH ranked AS (",
-        "  SELECT rider_id, station, minutes,",
-        "         ROW_NUMBER() OVER (",
-        "           PARTITION BY rider_id",
-        "           ORDER BY minutes ASC",
-        "         ) AS place",
-        "  FROM rentals",
-        ")",
-        "SELECT rider_id, station, minutes",
-        "FROM ranked",
-        "WHERE place <= 2"
-       ],
-       "mutation": "place <= 2"
-      },
-      {
-       "lines": [
-        "WITH ranked AS (",
-        "  SELECT rider_id, station, minutes,",
-        "         ROW_NUMBER() OVER (",
-        "           PARTITION BY rider_id",
-        "           ORDER BY minutes ASC",
-        "         ) AS place",
-        "  FROM rentals",
-        ")",
-        "SELECT rider_id, station, minutes",
-        "FROM ranked",
-        "WHERE place = 1"
-       ]
-      },
-      {
-       "lines": [
-        "WITH ranked AS (",
-        "  SELECT rider_id, station, minutes,",
-        "         ROW_NUMBER() OVER (",
-        "           ORDER BY minutes ASC",
-        "         ) AS place",
-        "  FROM rentals",
-        ")",
-        "SELECT rider_id, station, minutes",
-        "FROM ranked",
-        "WHERE place = 1"
-       ],
-       "mutation": "no PARTITION"
-      }
-     ],
-     "answer": 1,
-     "explanation": "Run: query B returns 3 rows, the result shown. Query A is what you'd get with place <= 2: each rider's two smallest (6 rows). Query C is what you'd get without PARTITION BY: one row in all, the smallest overall (one row: rider_id 1, station Hilltop, minutes 12).",
-     "concept": "subqueries"
-    },
-    {
-     "id": "sq-d-0079b",
-     "maxAttempts": 2,
-     "kind": "line",
-     "label": "Tap the line",
-     "context": {
-      "tables": [
-       {
-        "name": "riders",
-        "columns": [
-         "rider_id",
-         "rider_name",
-         "plan"
-        ],
-        "rows": [
-         [
-          1,
-          "Kira",
-          "yearly"
-         ],
-         [
-          2,
-          "Hal",
-          "monthly"
-         ],
-         [
-          3,
-          "Vera",
+          4,
+          "Nia",
           "pay as you go"
          ]
         ]
@@ -28395,51 +28021,27 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           101,
-          1,
-          "Park Row",
+          3,
+          "Depot",
           58
          ],
          [
           102,
-          1,
-          "Hilltop",
+          2,
+          "Park Gate",
           12
          ],
          [
           103,
-          1,
-          "Park Row",
+          4,
+          "Depot",
           53
          ],
          [
           104,
-          3,
-          "Park Row",
+          4,
+          "Park Gate",
           60
-         ],
-         [
-          105,
-          3,
-          "Hilltop",
-          16
-         ],
-         [
-          106,
-          3,
-          "Riverside",
-          74
-         ],
-         [
-          107,
-          2,
-          "Mill St",
-          47
-         ],
-         [
-          108,
-          2,
-          "Riverside",
-          36
          ]
         ]
        }
@@ -28449,35 +28051,163 @@ window.SEQUELFABLES_BANK = {
        "minutes is how long the bike was out."
       ],
       "query": [
-       "WITH ranked AS (",
-       "  SELECT rider_id, station, minutes,",
-       "         ROW_NUMBER() OVER (",
-       "           PARTITION BY rider_id",
-       "           ORDER BY minutes ASC",
-       "         ) AS place",
-       "  FROM rentals",
-       ")",
-       "SELECT rider_id, station, minutes",
-       "FROM ranked",
-       "WHERE place = 1"
+       "SELECT r.rider_name",
+       "FROM riders AS r",
+       "WHERE EXISTS (",
+       "  SELECT 1",
+       "  FROM rentals AS b",
+       "  WHERE b.rider_id = b.rider_id",
+       "    AND b.minutes > 58",
+       ")"
+      ]
+     },
+     "prompt": "How many rows does this query return?",
+     "choices": [
+      {
+       "label": "1",
+       "mutation": "correlated",
+       "source": [
+        "SELECT r.rider_name",
+        "FROM riders AS r",
+        "WHERE EXISTS (",
+        "  SELECT 1",
+        "  FROM rentals AS b",
+        "  WHERE b.rider_id = r.rider_id",
+        "    AND b.minutes > 58",
+        ")"
+       ]
+      },
+      {
+       "label": "3",
+       "mutation": "NOT EXISTS",
+       "source": [
+        "SELECT r.rider_name",
+        "FROM riders AS r",
+        "WHERE NOT EXISTS (",
+        "  SELECT 1",
+        "  FROM rentals AS b",
+        "  WHERE b.rider_id = r.rider_id",
+        "    AND b.minutes > 58",
+        ")"
+       ]
+      },
+      {
+       "label": "4"
+      }
+     ],
+     "answer": 2,
+     "explanation": "Run: this query returns 4 rows. 1 is what you'd get with the subquery tied to each rider, as asked. 3 is what you'd get with NOT EXISTS.",
+     "concept": "subqueries"
+    },
+    {
+     "id": "sq-d-0079b",
+     "maxAttempts": 2,
+     "kind": "judge",
+     "label": "Does it answer?",
+     "context": {
+      "tables": [
+       {
+        "name": "riders",
+        "columns": [
+         "rider_id",
+         "rider_name",
+         "plan"
+        ],
+        "rows": [
+         [
+          1,
+          "Kira",
+          "yearly"
+         ],
+         [
+          2,
+          "Hal",
+          "monthly"
+         ],
+         [
+          3,
+          "Vera",
+          "pay as you go"
+         ],
+         [
+          4,
+          "Nia",
+          "pay as you go"
+         ]
+        ]
+       },
+       {
+        "name": "rentals",
+        "columns": [
+         "rental_id",
+         "rider_id",
+         "station",
+         "minutes"
+        ],
+        "rows": [
+         [
+          101,
+          3,
+          "Depot",
+          58
+         ],
+         [
+          102,
+          2,
+          "Park Gate",
+          12
+         ],
+         [
+          103,
+          4,
+          "Depot",
+          53
+         ],
+         [
+          104,
+          4,
+          "Park Gate",
+          60
+         ]
+        ]
+       }
       ],
-      "intent": "Meant: each rider's largest rental."
+      "notes": [
+       "station is where the rental started.",
+       "minutes is how long the bike was out."
+      ],
+      "query": [
+       "SELECT r.rider_name",
+       "FROM riders AS r",
+       "WHERE EXISTS (",
+       "  SELECT 1",
+       "  FROM rentals AS b",
+       "  WHERE b.rider_id = b.rider_id",
+       "    AND b.minutes > 58",
+       ")"
+      ],
+      "intent": "Asked: the riders who have at least one rental of more than 58 minutes."
      },
-     "prompt": "Tap the line that keeps this query from doing what was meant.",
-     "answer": 4,
+     "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
+     "choices": [
+      {
+       "label": "It answers the request"
+      }
+     ],
+     "answer": 5,
      "fix": {
-      "line": 4,
-      "text": "           ORDER BY minutes DESC"
+      "line": 5,
+      "text": "  WHERE b.rider_id = r.rider_id"
      },
-     "explanation": "Line 5: ROW_NUMBER gives place 1 to the first row in the window's order. ORDER BY minutes ASC puts the smallest first, so it keeps each rider's smallest. DESC keeps the largest. Run: as written it returns 3 rows, (1, Hilltop, 12) (2, Riverside, 36) (3, Hilltop, 16); with the fix, 3 rows, (1, Park Row, 58) (2, Mill St, 47) (3, Riverside, 74).",
+     "explanation": "Line 6: The subquery compares b.rider_id with itself, so it doesn't look at this rider at all: if any rental anywhere is over 58, every rider comes back. Run: as written it returns 4 rows; with the fix, one row: rider_name Nia.",
      "concept": "subqueries",
-     "moral": "For the top row per group, the window's ORDER BY decides what \"top\" means."
+     "moral": "EXISTS is only as good as the condition that ties it to the outer row."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "top-per-group",
+   "scenario": "exists",
    "dataset": "bikes",
    "capstone": false,
    "difficulty": 6.2,
@@ -30473,8 +30203,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0086a",
      "maxAttempts": 2,
-     "kind": "count",
-     "label": "How many",
+     "kind": "source",
+     "label": "Which query made this?",
      "context": {
       "tables": [
        {
@@ -30489,105 +30219,161 @@ window.SEQUELFABLES_BANK = {
          [
           101,
           "Sami",
-          "history",
-          8
+          "drawing",
+          1
          ],
          [
           102,
           "Wes",
-          "drawing",
-          3
+          "botany",
+          7
          ],
          [
           103,
           "Joel",
           "algebra",
-          2
-         ],
-         [
-          104,
-          "Milo",
-          "art",
           10
          ],
          [
-          105,
-          "Ike",
-          "drawing",
+          104,
+          "Joel",
+          "art",
           5
+         ],
+         [
+          105,
+          "Joel",
+          "art",
+          6
          ],
          [
           106,
-          "Pax",
-          "botany",
-          1
+          "Wes",
+          "robotics",
+          4
          ],
          [
           107,
-          "Dev",
+          "Wes",
           "algebra",
-          5
+          3
          ]
         ]
        }
       ],
       "notes": [
-       "hours is class time each week."
+       "hours is class time each week.",
+       "enrollment_id numbers the enrollments in the order they happened."
       ],
-      "query": [
-       "WITH ranked AS (",
-       "  SELECT student_name, course, hours,",
-       "         RANK() OVER (ORDER BY hours DESC) AS place",
-       "  FROM enrollments",
-       ")",
-       "SELECT student_name, course, hours",
-       "FROM ranked",
-       "WHERE place <= 3"
-      ]
+      "result": {
+       "columns": [
+        "student_name",
+        "enrollment_id",
+        "hours",
+        "previous_hours"
+       ],
+       "rows": [
+        [
+         "Joel",
+         103,
+         10,
+         6
+        ],
+        [
+         "Joel",
+         105,
+         6,
+         5
+        ],
+        [
+         "Wes",
+         102,
+         7,
+         4
+        ],
+        [
+         "Wes",
+         106,
+         4,
+         3
+        ]
+       ]
+      }
      },
-     "prompt": "How many rows does this query return?",
+     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
      "choices": [
       {
-       "label": "2",
-       "mutation": "place < 3",
-       "source": [
-        "WITH ranked AS (",
-        "  SELECT student_name, course, hours,",
-        "         RANK() OVER (ORDER BY hours DESC) AS place",
+       "lines": [
+        "WITH steps AS (",
+        "  SELECT student_name, enrollment_id, hours,",
+        "         LAG(hours) OVER (",
+        "           PARTITION BY student_name",
+        "           ORDER BY hours",
+        "         ) AS previous_hours",
         "  FROM enrollments",
         ")",
-        "SELECT student_name, course, hours",
-        "FROM ranked",
-        "WHERE place < 3"
+        "SELECT student_name, enrollment_id, hours, previous_hours",
+        "FROM steps",
+        "WHERE hours < previous_hours"
+       ],
+       "mutation": "<"
+      },
+      {
+       "lines": [
+        "WITH steps AS (",
+        "  SELECT student_name, enrollment_id, hours,",
+        "         LAG(hours) OVER (",
+        "           PARTITION BY student_name",
+        "           ORDER BY hours",
+        "         ) AS previous_hours",
+        "  FROM enrollments",
+        ")",
+        "SELECT student_name, enrollment_id, hours, previous_hours",
+        "FROM steps",
+        "WHERE hours > previous_hours"
        ]
       },
       {
-       "label": "3",
-       "mutation": "ROW_NUMBER",
-       "source": [
-        "WITH ranked AS (",
-        "  SELECT student_name, course, hours,",
-        "         ROW_NUMBER() OVER (ORDER BY hours DESC) AS place",
+       "lines": [
+        "WITH steps AS (",
+        "  SELECT student_name, enrollment_id, hours,",
+        "         LAG(hours) OVER (",
+        "           ORDER BY hours",
+        "         ) AS previous_hours",
         "  FROM enrollments",
         ")",
-        "SELECT student_name, course, hours",
-        "FROM ranked",
-        "WHERE place <= 3"
-       ]
+        "SELECT student_name, enrollment_id, hours, previous_hours",
+        "FROM steps",
+        "WHERE hours > previous_hours"
+       ],
+       "mutation": "no PARTITION"
       },
       {
-       "label": "4"
+       "lines": [
+        "WITH steps AS (",
+        "  SELECT student_name, enrollment_id, hours,",
+        "         LAG(hours) OVER (",
+        "           PARTITION BY course",
+        "           ORDER BY hours",
+        "         ) AS previous_hours",
+        "  FROM enrollments",
+        ")",
+        "SELECT student_name, enrollment_id, hours, previous_hours",
+        "FROM steps",
+        "WHERE hours > previous_hours"
+       ],
+       "mutation": "PARTITION BY item"
       }
      ],
-     "answer": 2,
-     "explanation": "Run: this query returns 4 rows. 2 is what you'd get with place < 3. 3 is what you'd get with ROW_NUMBER, which breaks the tie and keeps exactly 3.",
+     "answer": 1,
+     "explanation": "Run: query B returns 4 rows, the result shown. Query A is what you'd get with the comparison turned around, which is never true once ORDER BY hours puts each one after a smaller one (no rows). Query C is what you'd get without PARTITION BY: every enrollment but the smallest overall (6 rows). Query D is what you'd get with PARTITION BY course: each course's enrollments, not each student's (2 rows).",
      "concept": "subqueries"
     },
     {
      "id": "sq-d-0086b",
      "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
+     "kind": "line",
+     "label": "Tap the line",
      "context": {
       "tables": [
        {
@@ -30602,199 +30388,82 @@ window.SEQUELFABLES_BANK = {
          [
           101,
           "Sami",
-          "history",
-          8
+          "drawing",
+          1
          ],
          [
           102,
           "Wes",
-          "drawing",
-          3
+          "botany",
+          7
          ],
          [
           103,
           "Joel",
           "algebra",
-          2
-         ],
-         [
-          104,
-          "Milo",
-          "art",
           10
          ],
          [
-          105,
-          "Ike",
-          "drawing",
+          104,
+          "Joel",
+          "art",
           5
+         ],
+         [
+          105,
+          "Joel",
+          "art",
+          6
          ],
          [
           106,
-          "Pax",
-          "botany",
-          1
+          "Wes",
+          "robotics",
+          4
          ],
          [
           107,
-          "Dev",
+          "Wes",
           "algebra",
-          5
+          3
          ]
         ]
        }
       ],
       "notes": [
-       "hours is class time each week."
+       "hours is class time each week.",
+       "enrollment_id numbers the enrollments in the order they happened."
       ],
       "query": [
-       "WITH ranked AS (",
-       "  SELECT student_name, course, hours,",
-       "         RANK() OVER (ORDER BY hours DESC) AS place",
+       "WITH steps AS (",
+       "  SELECT student_name, enrollment_id, hours,",
+       "         LAG(hours) OVER (",
+       "           PARTITION BY student_name",
+       "           ORDER BY hours",
+       "         ) AS previous_hours",
        "  FROM enrollments",
        ")",
-       "SELECT student_name, course, hours",
-       "FROM ranked",
-       "WHERE place <= 3"
-      ]
+       "SELECT student_name, enrollment_id, hours, previous_hours",
+       "FROM steps",
+       "WHERE hours > previous_hours"
+      ],
+      "intent": "Meant: the enrollments where the hours went up from that student's previous enrollment."
      },
-     "prompt": "Which result does this query return? Order doesn't matter.",
-     "choices": [
-      {
-       "columns": [
-        "student_name",
-        "course",
-        "hours"
-       ],
-       "rows": [
-        [
-         "Joel",
-         "algebra",
-         2
-        ],
-        [
-         "Pax",
-         "botany",
-         1
-        ],
-        [
-         "Wes",
-         "drawing",
-         3
-        ]
-       ],
-       "mutation": "ASC",
-       "source": [
-        "WITH ranked AS (",
-        "  SELECT student_name, course, hours,",
-        "         RANK() OVER (ORDER BY hours ASC) AS place",
-        "  FROM enrollments",
-        ")",
-        "SELECT student_name, course, hours",
-        "FROM ranked",
-        "WHERE place <= 3"
-       ]
-      },
-      {
-       "columns": [
-        "student_name",
-        "course",
-        "hours"
-       ],
-       "rows": [
-        [
-         "Dev",
-         "algebra",
-         5
-        ],
-        [
-         "Ike",
-         "drawing",
-         5
-        ],
-        [
-         "Milo",
-         "art",
-         10
-        ],
-        [
-         "Sami",
-         "history",
-         8
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "student_name",
-        "course",
-        "hours"
-       ],
-       "rows": [
-        [
-         "Milo",
-         "art",
-         10
-        ],
-        [
-         "Sami",
-         "history",
-         8
-        ]
-       ],
-       "mutation": "place < 3",
-       "source": [
-        "WITH ranked AS (",
-        "  SELECT student_name, course, hours,",
-        "         RANK() OVER (ORDER BY hours DESC) AS place",
-        "  FROM enrollments",
-        ")",
-        "SELECT student_name, course, hours",
-        "FROM ranked",
-        "WHERE place < 3"
-       ]
-      },
-      {
-       "columns": [
-        "student_name",
-        "course",
-        "hours"
-       ],
-       "rows": [
-        [
-         "Dev",
-         "algebra",
-         5
-        ],
-        [
-         "Ike",
-         "drawing",
-         5
-        ]
-       ],
-       "mutation": "place = 3",
-       "source": [
-        "WITH ranked AS (",
-        "  SELECT student_name, course, hours,",
-        "         RANK() OVER (ORDER BY hours DESC) AS place",
-        "  FROM enrollments",
-        ")",
-        "SELECT student_name, course, hours",
-        "FROM ranked",
-        "WHERE place = 3"
-       ]
-      }
-     ],
-     "answer": 1,
-     "explanation": "Run: it returns 4 rows. The others are what you'd get with ASC: the three smallest; with place < 3; or with place = 3: only the tie.",
+     "prompt": "Tap the line that keeps this query from doing what was meant.",
+     "answer": 4,
+     "fix": {
+      "line": 4,
+      "text": "           ORDER BY enrollment_id"
+     },
+     "explanation": "Line 5: The window's ORDER BY decides what \"previous\" means. ORDER BY hours lines each student's enrollments up from smallest to largest, so every one but the smallest looks like a rise. ORDER BY enrollment_id follows the order they happened. Run: as written it returns 4 rows; with the fix, 1 row.",
      "concept": "subqueries",
-     "moral": "With ties, \"top 3\" can be more than three rows: RANK keeps every tie, ROW_NUMBER picks one."
+     "moral": "LAG looks back in the window's order: order by when things happened, not by the value you compare."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "ties",
+   "scenario": "lag-order",
    "dataset": "classes",
    "capstone": false,
    "difficulty": 6.2,
@@ -33115,233 +32784,360 @@ window.SEQUELFABLES_BANK = {
      "context": {
       "tables": [
        {
-        "name": "members",
-        "columns": [
-         "member_id",
-         "member_name",
-         "branch"
-        ],
-        "rows": [
-         [
-          1,
-          "Ben",
-          "Eastside"
-         ],
-         [
-          2,
-          "Seth",
-          "Main"
-         ],
-         [
-          3,
-          "Rhea",
-          "Harbor"
-         ],
-         [
-          4,
-          "Farah",
-          "Eastside"
-         ]
-        ]
-       },
-       {
         "name": "loans",
         "columns": [
          "loan_id",
-         "member_id",
+         "member_name",
          "book_title",
          "days_out"
         ],
         "rows": [
          [
           101,
-          2,
-          "North Wind",
-          28
+          "Vic",
+          "The Salt Road",
+          27
          ],
          [
           102,
-          4,
-          "The Salt Road",
-          19
+          "Ugo",
+          "Small Engines",
+          25
          ],
          [
           103,
-          1,
+          "Dev",
+          "Lamplight",
+          15
+         ],
+         [
+          104,
+          "Vic",
+          "Paper Moons",
+          17
+         ],
+         [
+          105,
+          "Ugo",
+          "Small Engines",
+          14
+         ],
+         [
+          106,
+          "Ugo",
           "North Wind",
-          24
+          5
          ]
         ]
        }
       ],
       "notes": [
-       "days_out is how many days the book was out."
+       "days_out is how many days the book was out.",
+       "loan_id numbers the loans in the order they happened.",
+       "change is the days_out minus that member's previous loan's."
       ],
       "query": [
-       "SELECT m.member_name",
-       "FROM members AS m",
-       "WHERE EXISTS (",
-       "  SELECT 1",
-       "  FROM loans AS l",
-       "  WHERE l.member_id = l.member_id",
-       "    AND l.days_out > 24",
-       ")"
+       "WITH changes AS (",
+       "  SELECT member_name, loan_id,",
+       "         days_out - LAG(days_out) OVER (",
+       "           PARTITION BY member_name",
+       "           ORDER BY loan_id",
+       "         ) AS change",
+       "  FROM loans",
+       ")",
+       "SELECT member_name, loan_id, change",
+       "FROM changes",
+       "WHERE change <= 0"
       ]
      },
      "prompt": "How many rows does this query return?",
      "choices": [
       {
-       "label": "1",
-       "mutation": "correlated",
+       "label": "0",
+       "mutation": "> 0",
        "source": [
-        "SELECT m.member_name",
-        "FROM members AS m",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM loans AS l",
-        "  WHERE l.member_id = m.member_id",
-        "    AND l.days_out > 24",
-        ")"
+        "WITH changes AS (",
+        "  SELECT member_name, loan_id,",
+        "         days_out - LAG(days_out) OVER (",
+        "           PARTITION BY member_name",
+        "           ORDER BY loan_id",
+        "         ) AS change",
+        "  FROM loans",
+        ")",
+        "SELECT member_name, loan_id, change",
+        "FROM changes",
+        "WHERE change > 0"
        ]
       },
       {
-       "label": "2",
-       "mutation": "<=",
+       "label": "3"
+      },
+      {
+       "label": "4",
+       "mutation": "no PARTITION",
        "source": [
-        "SELECT m.member_name",
-        "FROM members AS m",
-        "WHERE EXISTS (",
-        "  SELECT 1",
-        "  FROM loans AS l",
-        "  WHERE l.member_id = m.member_id",
-        "    AND l.days_out <= 24",
-        ")"
+        "WITH changes AS (",
+        "  SELECT member_name, loan_id,",
+        "         days_out - LAG(days_out) OVER (",
+        "           ORDER BY loan_id",
+        "         ) AS change",
+        "  FROM loans",
+        ")",
+        "SELECT member_name, loan_id, change",
+        "FROM changes",
+        "WHERE change <= 0"
        ]
       },
       {
-       "label": "3",
-       "mutation": "NOT EXISTS",
+       "label": "6",
+       "mutation": "COALESCE",
        "source": [
-        "SELECT m.member_name",
-        "FROM members AS m",
-        "WHERE NOT EXISTS (",
-        "  SELECT 1",
-        "  FROM loans AS l",
-        "  WHERE l.member_id = m.member_id",
-        "    AND l.days_out > 24",
-        ")"
+        "WITH changes AS (",
+        "  SELECT member_name, loan_id,",
+        "         days_out - LAG(days_out) OVER (",
+        "           PARTITION BY member_name",
+        "           ORDER BY loan_id",
+        "         ) AS change",
+        "  FROM loans",
+        ")",
+        "SELECT member_name, loan_id, change",
+        "FROM changes",
+        "WHERE COALESCE(change, 0) <= 0"
        ]
-      },
-      {
-       "label": "4"
       }
      ],
-     "answer": 3,
-     "explanation": "Run: this query returns 4 rows. 1 is what you'd get with the subquery tied to each member, as asked. 2 is what you'd get with the comparison turned around. 3 is what you'd get with NOT EXISTS.",
+     "answer": 1,
+     "explanation": "Run: this query returns 3 rows. 0 is what you'd get with > 0: the rises. 4 is what you'd get without PARTITION BY, so each loan is compared with the one before it, whoever's it was. 6 is what you'd get with COALESCE(change, 0), which counts each member's first loan as no change.",
      "concept": "subqueries"
     },
     {
      "id": "sq-d-0093b",
      "maxAttempts": 2,
-     "kind": "judge",
-     "label": "Does it answer?",
+     "kind": "rows",
+     "label": "Which rows",
      "context": {
       "tables": [
-       {
-        "name": "members",
-        "columns": [
-         "member_id",
-         "member_name",
-         "branch"
-        ],
-        "rows": [
-         [
-          1,
-          "Ben",
-          "Eastside"
-         ],
-         [
-          2,
-          "Seth",
-          "Main"
-         ],
-         [
-          3,
-          "Rhea",
-          "Harbor"
-         ],
-         [
-          4,
-          "Farah",
-          "Eastside"
-         ]
-        ]
-       },
        {
         "name": "loans",
         "columns": [
          "loan_id",
-         "member_id",
+         "member_name",
          "book_title",
          "days_out"
         ],
         "rows": [
          [
           101,
-          2,
-          "North Wind",
-          28
+          "Vic",
+          "The Salt Road",
+          27
          ],
          [
           102,
-          4,
-          "The Salt Road",
-          19
+          "Ugo",
+          "Small Engines",
+          25
          ],
          [
           103,
-          1,
+          "Dev",
+          "Lamplight",
+          15
+         ],
+         [
+          104,
+          "Vic",
+          "Paper Moons",
+          17
+         ],
+         [
+          105,
+          "Ugo",
+          "Small Engines",
+          14
+         ],
+         [
+          106,
+          "Ugo",
           "North Wind",
-          24
+          5
          ]
         ]
        }
       ],
       "notes": [
-       "days_out is how many days the book was out."
+       "days_out is how many days the book was out.",
+       "loan_id numbers the loans in the order they happened.",
+       "change is the days_out minus that member's previous loan's."
       ],
       "query": [
-       "SELECT m.member_name",
-       "FROM members AS m",
-       "WHERE EXISTS (",
-       "  SELECT 1",
-       "  FROM loans AS l",
-       "  WHERE l.member_id = l.member_id",
-       "    AND l.days_out > 24",
-       ")"
-      ],
-      "intent": "Asked: the members who have at least one loan of more than 24 days."
+       "WITH changes AS (",
+       "  SELECT member_name, loan_id,",
+       "         days_out - LAG(days_out) OVER (",
+       "           PARTITION BY member_name",
+       "           ORDER BY loan_id",
+       "         ) AS change",
+       "  FROM loans",
+       ")",
+       "SELECT member_name, loan_id, change",
+       "FROM changes",
+       "WHERE change <= 0"
+      ]
      },
-     "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
+     "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
       {
-       "label": "It answers the request"
+       "columns": [
+        "member_name",
+        "loan_id",
+        "change"
+       ],
+       "rows": [
+        [
+         "Dev",
+         103,
+         -10
+        ],
+        [
+         "Ugo",
+         102,
+         -2
+        ],
+        [
+         "Ugo",
+         105,
+         -3
+        ],
+        [
+         "Ugo",
+         106,
+         -9
+        ]
+       ],
+       "mutation": "no PARTITION",
+       "source": [
+        "WITH changes AS (",
+        "  SELECT member_name, loan_id,",
+        "         days_out - LAG(days_out) OVER (",
+        "           ORDER BY loan_id",
+        "         ) AS change",
+        "  FROM loans",
+        ")",
+        "SELECT member_name, loan_id, change",
+        "FROM changes",
+        "WHERE change <= 0"
+       ]
+      },
+      {
+       "columns": [
+        "member_name",
+        "loan_id",
+        "change"
+       ],
+       "rows": [
+        [
+         "Ugo",
+         105,
+         -11
+        ],
+        [
+         "Ugo",
+         106,
+         -9
+        ],
+        [
+         "Vic",
+         104,
+         -10
+        ]
+       ]
+      },
+      {
+       "columns": [
+        "member_name",
+        "loan_id",
+        "change"
+       ],
+       "rows": [
+        [
+         "Dev",
+         103,
+         null
+        ],
+        [
+         "Ugo",
+         102,
+         null
+        ],
+        [
+         "Ugo",
+         105,
+         -11
+        ],
+        [
+         "Ugo",
+         106,
+         -9
+        ],
+        [
+         "Vic",
+         101,
+         null
+        ],
+        [
+         "Vic",
+         104,
+         -10
+        ]
+       ],
+       "mutation": "COALESCE",
+       "source": [
+        "WITH changes AS (",
+        "  SELECT member_name, loan_id,",
+        "         days_out - LAG(days_out) OVER (",
+        "           PARTITION BY member_name",
+        "           ORDER BY loan_id",
+        "         ) AS change",
+        "  FROM loans",
+        ")",
+        "SELECT member_name, loan_id, change",
+        "FROM changes",
+        "WHERE COALESCE(change, 0) <= 0"
+       ]
+      },
+      {
+       "columns": [
+        "member_name",
+        "loan_id",
+        "change"
+       ],
+       "rows": [],
+       "mutation": "> 0",
+       "source": [
+        "WITH changes AS (",
+        "  SELECT member_name, loan_id,",
+        "         days_out - LAG(days_out) OVER (",
+        "           PARTITION BY member_name",
+        "           ORDER BY loan_id",
+        "         ) AS change",
+        "  FROM loans",
+        ")",
+        "SELECT member_name, loan_id, change",
+        "FROM changes",
+        "WHERE change > 0"
+       ]
       }
      ],
-     "answer": 5,
-     "fix": {
-      "line": 5,
-      "text": "  WHERE l.member_id = m.member_id"
-     },
-     "explanation": "Line 6: The subquery compares l.member_id with itself, so it doesn't look at this member at all: if any loan anywhere is over 24, every member comes back. Run: as written it returns 4 rows; with the fix, one row: member_name Seth.",
+     "answer": 1,
+     "explanation": "Run: it returns 3 rows. The others are what you'd get without PARTITION BY, so each loan is compared with the one before it, whoever's it was; with COALESCE(change, 0), which counts each member's first loan as no change; or with > 0: the rises.",
      "concept": "subqueries",
-     "moral": "EXISTS is only as good as the condition that ties it to the outer row."
+     "moral": "A group's first row has nothing before it: LAG gives NULL there, and NULL fails every comparison."
     }
    ],
    "concepts": [
     "subqueries"
    ],
-   "scenario": "exists",
+   "scenario": "lag-null",
    "dataset": "library",
    "capstone": false,
    "difficulty": 6.2,
@@ -55387,6 +55183,2732 @@ window.SEQUELFABLES_BANK = {
    "explanation": "Run: query D returns 2 rows, the result shown. Query A is what you'd get with >=, as asked (3 rows). Query B is what you'd get filtering single rentals in the first step instead of the totals (one row: rider_name Emi, total_minutes 90). Query C is what you'd get with the comparison turned around (2 rows).",
    "moral": "\"At least\" means >=: check the boundary in the last step too.",
    "serial": 140,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0141",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-order",
+   "dataset": "classes",
+   "kind": "count",
+   "label": "How many",
+   "context": {
+    "tables": [
+     {
+      "name": "enrollments",
+      "columns": [
+       "enrollment_id",
+       "student_name",
+       "course",
+       "hours"
+      ],
+      "rows": [
+       [
+        101,
+        "Dina",
+        "biology",
+        2
+       ],
+       [
+        102,
+        "Theo",
+        "robotics",
+        4
+       ],
+       [
+        103,
+        "Maya",
+        "chorus",
+        3
+       ],
+       [
+        104,
+        "Theo",
+        "botany",
+        1
+       ],
+       [
+        105,
+        "Dina",
+        "drawing",
+        8
+       ],
+       [
+        106,
+        "Maya",
+        "chorus",
+        9
+       ],
+       [
+        107,
+        "Dina",
+        "robotics",
+        10
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "hours is class time each week.",
+     "enrollment_id numbers the enrollments in the order they happened."
+    ],
+    "query": [
+     "WITH steps AS (",
+     "  SELECT student_name, enrollment_id, hours,",
+     "         LAG(hours) OVER (",
+     "           PARTITION BY student_name",
+     "           ORDER BY hours",
+     "         ) AS previous_hours",
+     "  FROM enrollments",
+     ")",
+     "SELECT student_name, enrollment_id, hours, previous_hours",
+     "FROM steps",
+     "WHERE hours > previous_hours"
+    ]
+   },
+   "prompt": "How many rows does this query return?",
+   "choices": [
+    {
+     "label": "2",
+     "mutation": "PARTITION BY item",
+     "source": [
+      "WITH steps AS (",
+      "  SELECT student_name, enrollment_id, hours,",
+      "         LAG(hours) OVER (",
+      "           PARTITION BY course",
+      "           ORDER BY hours",
+      "         ) AS previous_hours",
+      "  FROM enrollments",
+      ")",
+      "SELECT student_name, enrollment_id, hours, previous_hours",
+      "FROM steps",
+      "WHERE hours > previous_hours"
+     ]
+    },
+    {
+     "label": "3",
+     "mutation": "ORDER BY id",
+     "source": [
+      "WITH steps AS (",
+      "  SELECT student_name, enrollment_id, hours,",
+      "         LAG(hours) OVER (",
+      "           PARTITION BY student_name",
+      "           ORDER BY enrollment_id",
+      "         ) AS previous_hours",
+      "  FROM enrollments",
+      ")",
+      "SELECT student_name, enrollment_id, hours, previous_hours",
+      "FROM steps",
+      "WHERE hours > previous_hours"
+     ]
+    },
+    {
+     "label": "4"
+    },
+    {
+     "label": "6",
+     "mutation": "no PARTITION",
+     "source": [
+      "WITH steps AS (",
+      "  SELECT student_name, enrollment_id, hours,",
+      "         LAG(hours) OVER (",
+      "           ORDER BY hours",
+      "         ) AS previous_hours",
+      "  FROM enrollments",
+      ")",
+      "SELECT student_name, enrollment_id, hours, previous_hours",
+      "FROM steps",
+      "WHERE hours > previous_hours"
+     ]
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: this query returns 4 rows. 2 is what you'd get with PARTITION BY course: each course's enrollments, not each student's. 3 is what you'd get with ORDER BY enrollment_id, as meant. 6 is what you'd get without PARTITION BY: every enrollment but the smallest overall.",
+   "moral": "LAG looks back in the window's order: order by when things happened, not by the value you compare.",
+   "serial": 141,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0142",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-order",
+   "dataset": "bikes",
+   "kind": "line",
+   "label": "Tap the line",
+   "context": {
+    "tables": [
+     {
+      "name": "rentals",
+      "columns": [
+       "rental_id",
+       "rider_name",
+       "station",
+       "minutes"
+      ],
+      "rows": [
+       [
+        101,
+        "Ben",
+        "Hilltop",
+        20
+       ],
+       [
+        102,
+        "Eli",
+        "Park Row",
+        29
+       ],
+       [
+        103,
+        "Dina",
+        "Depot",
+        24
+       ],
+       [
+        104,
+        "Ben",
+        "Park Row",
+        52
+       ],
+       [
+        105,
+        "Eli",
+        "Hilltop",
+        83
+       ],
+       [
+        106,
+        "Ben",
+        "Hilltop",
+        32
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "station is where the rental started.",
+     "minutes is how long the bike was out.",
+     "rental_id numbers the rentals in the order they happened."
+    ],
+    "query": [
+     "WITH steps AS (",
+     "  SELECT rider_name, rental_id, minutes,",
+     "         LAG(minutes) OVER (",
+     "           PARTITION BY rider_name",
+     "           ORDER BY minutes",
+     "         ) AS previous_minutes",
+     "  FROM rentals",
+     ")",
+     "SELECT rider_name, rental_id, minutes, previous_minutes",
+     "FROM steps",
+     "WHERE minutes > previous_minutes"
+    ],
+    "intent": "Meant: the rentals where the minutes went up from that rider's previous rental."
+   },
+   "prompt": "Tap the line that keeps this query from doing what was meant.",
+   "answer": 4,
+   "fix": {
+    "line": 4,
+    "text": "           ORDER BY rental_id"
+   },
+   "explanation": "Line 5: The window's ORDER BY decides what \"previous\" means. ORDER BY minutes lines each rider's rentals up from smallest to largest, so every one but the smallest looks like a rise. ORDER BY rental_id follows the order they happened. Run: as written it returns 3 rows; with the fix, 2 rows.",
+   "moral": "LAG looks back in the window's order: order by when things happened, not by the value you compare.",
+   "serial": 142,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0143",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-order",
+   "dataset": "library",
+   "kind": "count",
+   "label": "How many",
+   "context": {
+    "tables": [
+     {
+      "name": "loans",
+      "columns": [
+       "loan_id",
+       "member_name",
+       "book_title",
+       "days_out"
+      ],
+      "rows": [
+       [
+        101,
+        "Milo",
+        "Paper Moons",
+        24
+       ],
+       [
+        102,
+        "Ines",
+        "North Wind",
+        3
+       ],
+       [
+        103,
+        "Uma",
+        "Paper Kites",
+        4
+       ],
+       [
+        104,
+        "Ines",
+        "Lamplight",
+        14
+       ],
+       [
+        105,
+        "Milo",
+        "The Salt Road",
+        27
+       ],
+       [
+        106,
+        "Ines",
+        "Paper Moons",
+        12
+       ],
+       [
+        107,
+        "Milo",
+        "Small Engines",
+        19
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days_out is how many days the book was out.",
+     "loan_id numbers the loans in the order they happened."
+    ],
+    "query": [
+     "WITH steps AS (",
+     "  SELECT member_name, loan_id, days_out,",
+     "         LAG(days_out) OVER (",
+     "           PARTITION BY member_name",
+     "           ORDER BY days_out",
+     "         ) AS previous_days_out",
+     "  FROM loans",
+     ")",
+     "SELECT member_name, loan_id, days_out, previous_days_out",
+     "FROM steps",
+     "WHERE days_out > previous_days_out"
+    ]
+   },
+   "prompt": "How many rows does this query return?",
+   "choices": [
+    {
+     "label": "1",
+     "mutation": "PARTITION BY item",
+     "source": [
+      "WITH steps AS (",
+      "  SELECT member_name, loan_id, days_out,",
+      "         LAG(days_out) OVER (",
+      "           PARTITION BY book_title",
+      "           ORDER BY days_out",
+      "         ) AS previous_days_out",
+      "  FROM loans",
+      ")",
+      "SELECT member_name, loan_id, days_out, previous_days_out",
+      "FROM steps",
+      "WHERE days_out > previous_days_out"
+     ]
+    },
+    {
+     "label": "2",
+     "mutation": "ORDER BY id",
+     "source": [
+      "WITH steps AS (",
+      "  SELECT member_name, loan_id, days_out,",
+      "         LAG(days_out) OVER (",
+      "           PARTITION BY member_name",
+      "           ORDER BY loan_id",
+      "         ) AS previous_days_out",
+      "  FROM loans",
+      ")",
+      "SELECT member_name, loan_id, days_out, previous_days_out",
+      "FROM steps",
+      "WHERE days_out > previous_days_out"
+     ]
+    },
+    {
+     "label": "4"
+    },
+    {
+     "label": "6",
+     "mutation": "no PARTITION",
+     "source": [
+      "WITH steps AS (",
+      "  SELECT member_name, loan_id, days_out,",
+      "         LAG(days_out) OVER (",
+      "           ORDER BY days_out",
+      "         ) AS previous_days_out",
+      "  FROM loans",
+      ")",
+      "SELECT member_name, loan_id, days_out, previous_days_out",
+      "FROM steps",
+      "WHERE days_out > previous_days_out"
+     ]
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: this query returns 4 rows. 1 is what you'd get with PARTITION BY book_title: each book_title's loans, not each member's. 2 is what you'd get with ORDER BY loan_id, as meant. 6 is what you'd get without PARTITION BY: every loan but the smallest overall.",
+   "moral": "LAG looks back in the window's order: order by when things happened, not by the value you compare.",
+   "serial": 143,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0144",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-order",
+   "dataset": "bakery",
+   "kind": "line",
+   "label": "Tap the line",
+   "context": {
+    "tables": [
+     {
+      "name": "orders",
+      "columns": [
+       "order_id",
+       "customer_name",
+       "item",
+       "quantity"
+      ],
+      "rows": [
+       [
+        101,
+        "Jade",
+        "muffin",
+        6
+       ],
+       [
+        102,
+        "Ike",
+        "muffin",
+        9
+       ],
+       [
+        103,
+        "Luis",
+        "muffin",
+        2
+       ],
+       [
+        104,
+        "Ike",
+        "bagel",
+        3
+       ],
+       [
+        105,
+        "Luis",
+        "crumb cake",
+        11
+       ],
+       [
+        106,
+        "Luis",
+        "scone",
+        10
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "quantity is how many items are in the order.",
+     "order_id numbers the orders in the order they happened."
+    ],
+    "query": [
+     "WITH steps AS (",
+     "  SELECT customer_name, order_id, quantity,",
+     "         LAG(quantity) OVER (",
+     "           PARTITION BY customer_name",
+     "           ORDER BY quantity",
+     "         ) AS previous_quantity",
+     "  FROM orders",
+     ")",
+     "SELECT customer_name, order_id, quantity, previous_quantity",
+     "FROM steps",
+     "WHERE quantity > previous_quantity"
+    ],
+    "intent": "Meant: the orders where the quantity went up from that customer's previous order."
+   },
+   "prompt": "Tap the line that keeps this query from doing what was meant.",
+   "answer": 4,
+   "fix": {
+    "line": 4,
+    "text": "           ORDER BY order_id"
+   },
+   "explanation": "Line 5: The window's ORDER BY decides what \"previous\" means. ORDER BY quantity lines each customer's orders up from smallest to largest, so every one but the smallest looks like a rise. ORDER BY order_id follows the order they happened. Run: as written it returns 3 rows; with the fix, 1 row.",
+   "moral": "LAG looks back in the window's order: order by when things happened, not by the value you compare.",
+   "serial": 144,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0145",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-order",
+   "dataset": "garden",
+   "kind": "count",
+   "label": "How many",
+   "context": {
+    "tables": [
+     {
+      "name": "harvests",
+      "columns": [
+       "harvest_id",
+       "gardener_name",
+       "crop",
+       "kilograms"
+      ],
+      "rows": [
+       [
+        101,
+        "Maya",
+        "tomatoes",
+        14
+       ],
+       [
+        102,
+        "Bo",
+        "leeks",
+        16
+       ],
+       [
+        103,
+        "Ike",
+        "beans",
+        12
+       ],
+       [
+        104,
+        "Ike",
+        "squash",
+        19
+       ],
+       [
+        105,
+        "Bo",
+        "kale",
+        3
+       ],
+       [
+        106,
+        "Ike",
+        "squash",
+        1
+       ],
+       [
+        107,
+        "Ike",
+        "tomatoes",
+        10
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "kilograms is the weight of the harvest.",
+     "harvest_id numbers the harvests in the order they happened."
+    ],
+    "query": [
+     "WITH steps AS (",
+     "  SELECT gardener_name, harvest_id, kilograms,",
+     "         LAG(kilograms) OVER (",
+     "           PARTITION BY gardener_name",
+     "           ORDER BY kilograms",
+     "         ) AS previous_kilograms",
+     "  FROM harvests",
+     ")",
+     "SELECT gardener_name, harvest_id, kilograms, previous_kilograms",
+     "FROM steps",
+     "WHERE kilograms > previous_kilograms"
+    ]
+   },
+   "prompt": "How many rows does this query return?",
+   "choices": [
+    {
+     "label": "0",
+     "mutation": "<",
+     "source": [
+      "WITH steps AS (",
+      "  SELECT gardener_name, harvest_id, kilograms,",
+      "         LAG(kilograms) OVER (",
+      "           PARTITION BY gardener_name",
+      "           ORDER BY kilograms",
+      "         ) AS previous_kilograms",
+      "  FROM harvests",
+      ")",
+      "SELECT gardener_name, harvest_id, kilograms, previous_kilograms",
+      "FROM steps",
+      "WHERE kilograms < previous_kilograms"
+     ]
+    },
+    {
+     "label": "2",
+     "mutation": "ORDER BY id",
+     "source": [
+      "WITH steps AS (",
+      "  SELECT gardener_name, harvest_id, kilograms,",
+      "         LAG(kilograms) OVER (",
+      "           PARTITION BY gardener_name",
+      "           ORDER BY harvest_id",
+      "         ) AS previous_kilograms",
+      "  FROM harvests",
+      ")",
+      "SELECT gardener_name, harvest_id, kilograms, previous_kilograms",
+      "FROM steps",
+      "WHERE kilograms > previous_kilograms"
+     ]
+    },
+    {
+     "label": "4"
+    },
+    {
+     "label": "6",
+     "mutation": "no PARTITION",
+     "source": [
+      "WITH steps AS (",
+      "  SELECT gardener_name, harvest_id, kilograms,",
+      "         LAG(kilograms) OVER (",
+      "           ORDER BY kilograms",
+      "         ) AS previous_kilograms",
+      "  FROM harvests",
+      ")",
+      "SELECT gardener_name, harvest_id, kilograms, previous_kilograms",
+      "FROM steps",
+      "WHERE kilograms > previous_kilograms"
+     ]
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: this query returns 4 rows. 0 is what you'd get with the comparison turned around, which is never true once ORDER BY kilograms puts each one after a smaller one. 2 is what you'd get with ORDER BY harvest_id, as meant. 6 is what you'd get without PARTITION BY: every harvest but the smallest overall.",
+   "moral": "LAG looks back in the window's order: order by when things happened, not by the value you compare.",
+   "serial": 145,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0146",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-order",
+   "dataset": "tools",
+   "kind": "line",
+   "label": "Tap the line",
+   "context": {
+    "tables": [
+     {
+      "name": "borrows",
+      "columns": [
+       "borrow_id",
+       "neighbor_name",
+       "tool",
+       "days"
+      ],
+      "rows": [
+       [
+        101,
+        "Farah",
+        "wheelbarrow",
+        14
+       ],
+       [
+        102,
+        "Pax",
+        "drill",
+        8
+       ],
+       [
+        103,
+        "Zoe",
+        "tile saw",
+        9
+       ],
+       [
+        104,
+        "Farah",
+        "stapler",
+        12
+       ],
+       [
+        105,
+        "Pax",
+        "rake",
+        10
+       ],
+       [
+        106,
+        "Zoe",
+        "ladder",
+        1
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days is how long the tool was out.",
+     "borrow_id numbers the borrows in the order they happened."
+    ],
+    "query": [
+     "WITH steps AS (",
+     "  SELECT neighbor_name, borrow_id, days,",
+     "         LAG(days) OVER (",
+     "           PARTITION BY neighbor_name",
+     "           ORDER BY days",
+     "         ) AS previous_days",
+     "  FROM borrows",
+     ")",
+     "SELECT neighbor_name, borrow_id, days, previous_days",
+     "FROM steps",
+     "WHERE days > previous_days"
+    ],
+    "intent": "Meant: the borrows where the days went up from that neighbor's previous borrow."
+   },
+   "prompt": "Tap the line that keeps this query from doing what was meant.",
+   "answer": 4,
+   "fix": {
+    "line": 4,
+    "text": "           ORDER BY borrow_id"
+   },
+   "explanation": "Line 5: The window's ORDER BY decides what \"previous\" means. ORDER BY days lines each neighbor's borrows up from smallest to largest, so every one but the smallest looks like a rise. ORDER BY borrow_id follows the order they happened. Run: as written it returns 3 rows; with the fix, 1 row.",
+   "moral": "LAG looks back in the window's order: order by when things happened, not by the value you compare.",
+   "serial": 146,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0147",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-null",
+   "dataset": "bikes",
+   "kind": "count",
+   "label": "How many",
+   "context": {
+    "tables": [
+     {
+      "name": "rentals",
+      "columns": [
+       "rental_id",
+       "rider_name",
+       "station",
+       "minutes"
+      ],
+      "rows": [
+       [
+        101,
+        "Zane",
+        "Riverside",
+        70
+       ],
+       [
+        102,
+        "Yara",
+        "Park Row",
+        29
+       ],
+       [
+        103,
+        "Kira",
+        "Depot",
+        82
+       ],
+       [
+        104,
+        "Yara",
+        "Hilltop",
+        7
+       ],
+       [
+        105,
+        "Yara",
+        "Park Gate",
+        14
+       ],
+       [
+        106,
+        "Zane",
+        "Park Gate",
+        59
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "station is where the rental started.",
+     "minutes is how long the bike was out.",
+     "rental_id numbers the rentals in the order they happened.",
+     "change is the minutes minus that rider's previous rental's."
+    ],
+    "query": [
+     "WITH changes AS (",
+     "  SELECT rider_name, rental_id,",
+     "         minutes - LAG(minutes) OVER (",
+     "           PARTITION BY rider_name",
+     "           ORDER BY rental_id",
+     "         ) AS change",
+     "  FROM rentals",
+     ")",
+     "SELECT rider_name, rental_id, change",
+     "FROM changes",
+     "WHERE change <= 0"
+    ]
+   },
+   "prompt": "How many rows does this query return?",
+   "choices": [
+    {
+     "label": "1",
+     "mutation": "> 0",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT rider_name, rental_id,",
+      "         minutes - LAG(minutes) OVER (",
+      "           PARTITION BY rider_name",
+      "           ORDER BY rental_id",
+      "         ) AS change",
+      "  FROM rentals",
+      ")",
+      "SELECT rider_name, rental_id, change",
+      "FROM changes",
+      "WHERE change > 0"
+     ]
+    },
+    {
+     "label": "2"
+    },
+    {
+     "label": "5",
+     "mutation": "COALESCE",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT rider_name, rental_id,",
+      "         minutes - LAG(minutes) OVER (",
+      "           PARTITION BY rider_name",
+      "           ORDER BY rental_id",
+      "         ) AS change",
+      "  FROM rentals",
+      ")",
+      "SELECT rider_name, rental_id, change",
+      "FROM changes",
+      "WHERE COALESCE(change, 0) <= 0"
+     ]
+    }
+   ],
+   "answer": 1,
+   "explanation": "Run: this query returns 2 rows. 1 is what you'd get with > 0: the rises. 5 is what you'd get with COALESCE(change, 0), which counts each rider's first rental as no change.",
+   "moral": "A group's first row has nothing before it: LAG gives NULL there, and NULL fails every comparison.",
+   "serial": 147,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0148",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-null",
+   "dataset": "library",
+   "kind": "rows",
+   "label": "Which rows",
+   "context": {
+    "tables": [
+     {
+      "name": "loans",
+      "columns": [
+       "loan_id",
+       "member_name",
+       "book_title",
+       "days_out"
+      ],
+      "rows": [
+       [
+        101,
+        "Ivy",
+        "A Map of Winter",
+        30
+       ],
+       [
+        102,
+        "Joel",
+        "North Wind",
+        29
+       ],
+       [
+        103,
+        "Cy",
+        "Paper Moons",
+        28
+       ],
+       [
+        104,
+        "Cy",
+        "Lamplight",
+        17
+       ],
+       [
+        105,
+        "Joel",
+        "Lamplight",
+        5
+       ],
+       [
+        106,
+        "Cy",
+        "Paper Moons",
+        10
+       ],
+       [
+        107,
+        "Cy",
+        "Small Engines",
+        26
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days_out is how many days the book was out.",
+     "loan_id numbers the loans in the order they happened.",
+     "change is the days_out minus that member's previous loan's."
+    ],
+    "query": [
+     "WITH changes AS (",
+     "  SELECT member_name, loan_id,",
+     "         days_out - LAG(days_out) OVER (",
+     "           PARTITION BY member_name",
+     "           ORDER BY loan_id",
+     "         ) AS change",
+     "  FROM loans",
+     ")",
+     "SELECT member_name, loan_id, change",
+     "FROM changes",
+     "WHERE change <= 0"
+    ]
+   },
+   "prompt": "Which result does this query return? Order doesn't matter.",
+   "choices": [
+    {
+     "columns": [
+      "member_name",
+      "loan_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Cy",
+       104,
+       -11
+      ],
+      [
+       "Cy",
+       106,
+       -7
+      ],
+      [
+       "Joel",
+       105,
+       -24
+      ]
+     ]
+    },
+    {
+     "columns": [
+      "member_name",
+      "loan_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Cy",
+       103,
+       null
+      ],
+      [
+       "Cy",
+       104,
+       -11
+      ],
+      [
+       "Cy",
+       106,
+       -7
+      ],
+      [
+       "Ivy",
+       101,
+       null
+      ],
+      [
+       "Joel",
+       102,
+       null
+      ],
+      [
+       "Joel",
+       105,
+       -24
+      ]
+     ],
+     "mutation": "COALESCE",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT member_name, loan_id,",
+      "         days_out - LAG(days_out) OVER (",
+      "           PARTITION BY member_name",
+      "           ORDER BY loan_id",
+      "         ) AS change",
+      "  FROM loans",
+      ")",
+      "SELECT member_name, loan_id, change",
+      "FROM changes",
+      "WHERE COALESCE(change, 0) <= 0"
+     ]
+    },
+    {
+     "columns": [
+      "member_name",
+      "loan_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Cy",
+       103,
+       -1
+      ],
+      [
+       "Cy",
+       104,
+       -11
+      ],
+      [
+       "Joel",
+       102,
+       -1
+      ],
+      [
+       "Joel",
+       105,
+       -12
+      ]
+     ],
+     "mutation": "no PARTITION",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT member_name, loan_id,",
+      "         days_out - LAG(days_out) OVER (",
+      "           ORDER BY loan_id",
+      "         ) AS change",
+      "  FROM loans",
+      ")",
+      "SELECT member_name, loan_id, change",
+      "FROM changes",
+      "WHERE change <= 0"
+     ]
+    },
+    {
+     "columns": [
+      "member_name",
+      "loan_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Cy",
+       107,
+       16
+      ]
+     ],
+     "mutation": "> 0",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT member_name, loan_id,",
+      "         days_out - LAG(days_out) OVER (",
+      "           PARTITION BY member_name",
+      "           ORDER BY loan_id",
+      "         ) AS change",
+      "  FROM loans",
+      ")",
+      "SELECT member_name, loan_id, change",
+      "FROM changes",
+      "WHERE change > 0"
+     ]
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: it returns 3 rows. The others are what you'd get with COALESCE(change, 0), which counts each member's first loan as no change; without PARTITION BY, so each loan is compared with the one before it, whoever's it was; or with > 0: the rises.",
+   "moral": "A group's first row has nothing before it: LAG gives NULL there, and NULL fails every comparison.",
+   "serial": 148,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0149",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-null",
+   "dataset": "bakery",
+   "kind": "count",
+   "label": "How many",
+   "context": {
+    "tables": [
+     {
+      "name": "orders",
+      "columns": [
+       "order_id",
+       "customer_name",
+       "item",
+       "quantity"
+      ],
+      "rows": [
+       [
+        101,
+        "Seth",
+        "muffin",
+        11
+       ],
+       [
+        102,
+        "Fern",
+        "crumb cake",
+        2
+       ],
+       [
+        103,
+        "Nia",
+        "pie",
+        9
+       ],
+       [
+        104,
+        "Fern",
+        "crumb cake",
+        5
+       ],
+       [
+        105,
+        "Nia",
+        "crumb cake",
+        4
+       ],
+       [
+        106,
+        "Seth",
+        "muffin",
+        8
+       ],
+       [
+        107,
+        "Seth",
+        "rye loaf",
+        6
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "quantity is how many items are in the order.",
+     "order_id numbers the orders in the order they happened.",
+     "change is the quantity minus that customer's previous order's."
+    ],
+    "query": [
+     "WITH changes AS (",
+     "  SELECT customer_name, order_id,",
+     "         quantity - LAG(quantity) OVER (",
+     "           PARTITION BY customer_name",
+     "           ORDER BY order_id",
+     "         ) AS change",
+     "  FROM orders",
+     ")",
+     "SELECT customer_name, order_id, change",
+     "FROM changes",
+     "WHERE change <= 0"
+    ]
+   },
+   "prompt": "How many rows does this query return?",
+   "choices": [
+    {
+     "label": "1",
+     "mutation": "> 0",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT customer_name, order_id,",
+      "         quantity - LAG(quantity) OVER (",
+      "           PARTITION BY customer_name",
+      "           ORDER BY order_id",
+      "         ) AS change",
+      "  FROM orders",
+      ")",
+      "SELECT customer_name, order_id, change",
+      "FROM changes",
+      "WHERE change > 0"
+     ]
+    },
+    {
+     "label": "3"
+    },
+    {
+     "label": "4",
+     "mutation": "no PARTITION",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT customer_name, order_id,",
+      "         quantity - LAG(quantity) OVER (",
+      "           ORDER BY order_id",
+      "         ) AS change",
+      "  FROM orders",
+      ")",
+      "SELECT customer_name, order_id, change",
+      "FROM changes",
+      "WHERE change <= 0"
+     ]
+    },
+    {
+     "label": "6",
+     "mutation": "COALESCE",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT customer_name, order_id,",
+      "         quantity - LAG(quantity) OVER (",
+      "           PARTITION BY customer_name",
+      "           ORDER BY order_id",
+      "         ) AS change",
+      "  FROM orders",
+      ")",
+      "SELECT customer_name, order_id, change",
+      "FROM changes",
+      "WHERE COALESCE(change, 0) <= 0"
+     ]
+    }
+   ],
+   "answer": 1,
+   "explanation": "Run: this query returns 3 rows. 1 is what you'd get with > 0: the rises. 4 is what you'd get without PARTITION BY, so each order is compared with the one before it, whoever's it was. 6 is what you'd get with COALESCE(change, 0), which counts each customer's first order as no change.",
+   "moral": "A group's first row has nothing before it: LAG gives NULL there, and NULL fails every comparison.",
+   "serial": 149,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0150",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-null",
+   "dataset": "garden",
+   "kind": "rows",
+   "label": "Which rows",
+   "context": {
+    "tables": [
+     {
+      "name": "harvests",
+      "columns": [
+       "harvest_id",
+       "gardener_name",
+       "crop",
+       "kilograms"
+      ],
+      "rows": [
+       [
+        101,
+        "Hal",
+        "leeks",
+        18
+       ],
+       [
+        102,
+        "Noor",
+        "carrots",
+        10
+       ],
+       [
+        103,
+        "Otto",
+        "tomatoes",
+        3
+       ],
+       [
+        104,
+        "Otto",
+        "tomatoes",
+        1
+       ],
+       [
+        105,
+        "Hal",
+        "tomatoes",
+        8
+       ],
+       [
+        106,
+        "Otto",
+        "beans",
+        2
+       ],
+       [
+        107,
+        "Noor",
+        "leeks",
+        20
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "kilograms is the weight of the harvest.",
+     "harvest_id numbers the harvests in the order they happened.",
+     "change is the kilograms minus that gardener's previous harvest's."
+    ],
+    "query": [
+     "WITH changes AS (",
+     "  SELECT gardener_name, harvest_id,",
+     "         kilograms - LAG(kilograms) OVER (",
+     "           PARTITION BY gardener_name",
+     "           ORDER BY harvest_id",
+     "         ) AS change",
+     "  FROM harvests",
+     ")",
+     "SELECT gardener_name, harvest_id, change",
+     "FROM changes",
+     "WHERE change <= 0"
+    ]
+   },
+   "prompt": "Which result does this query return? Order doesn't matter.",
+   "choices": [
+    {
+     "columns": [
+      "gardener_name",
+      "harvest_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Hal",
+       101,
+       null
+      ],
+      [
+       "Hal",
+       105,
+       -10
+      ],
+      [
+       "Noor",
+       102,
+       null
+      ],
+      [
+       "Otto",
+       103,
+       null
+      ],
+      [
+       "Otto",
+       104,
+       -2
+      ]
+     ],
+     "mutation": "COALESCE",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT gardener_name, harvest_id,",
+      "         kilograms - LAG(kilograms) OVER (",
+      "           PARTITION BY gardener_name",
+      "           ORDER BY harvest_id",
+      "         ) AS change",
+      "  FROM harvests",
+      ")",
+      "SELECT gardener_name, harvest_id, change",
+      "FROM changes",
+      "WHERE COALESCE(change, 0) <= 0"
+     ]
+    },
+    {
+     "columns": [
+      "gardener_name",
+      "harvest_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Hal",
+       105,
+       -10
+      ],
+      [
+       "Otto",
+       104,
+       -2
+      ]
+     ]
+    },
+    {
+     "columns": [
+      "gardener_name",
+      "harvest_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Noor",
+       107,
+       10
+      ],
+      [
+       "Otto",
+       106,
+       1
+      ]
+     ],
+     "mutation": "> 0",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT gardener_name, harvest_id,",
+      "         kilograms - LAG(kilograms) OVER (",
+      "           PARTITION BY gardener_name",
+      "           ORDER BY harvest_id",
+      "         ) AS change",
+      "  FROM harvests",
+      ")",
+      "SELECT gardener_name, harvest_id, change",
+      "FROM changes",
+      "WHERE change > 0"
+     ]
+    },
+    {
+     "columns": [
+      "gardener_name",
+      "harvest_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Noor",
+       102,
+       -8
+      ],
+      [
+       "Otto",
+       103,
+       -7
+      ],
+      [
+       "Otto",
+       104,
+       -2
+      ],
+      [
+       "Otto",
+       106,
+       -6
+      ]
+     ],
+     "mutation": "no PARTITION",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT gardener_name, harvest_id,",
+      "         kilograms - LAG(kilograms) OVER (",
+      "           ORDER BY harvest_id",
+      "         ) AS change",
+      "  FROM harvests",
+      ")",
+      "SELECT gardener_name, harvest_id, change",
+      "FROM changes",
+      "WHERE change <= 0"
+     ]
+    }
+   ],
+   "answer": 1,
+   "explanation": "Run: it returns 2 rows. The others are what you'd get with COALESCE(change, 0), which counts each gardener's first harvest as no change; with > 0: the rises; or without PARTITION BY, so each harvest is compared with the one before it, whoever's it was.",
+   "moral": "A group's first row has nothing before it: LAG gives NULL there, and NULL fails every comparison.",
+   "serial": 150,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0151",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-null",
+   "dataset": "tools",
+   "kind": "count",
+   "label": "How many",
+   "context": {
+    "tables": [
+     {
+      "name": "borrows",
+      "columns": [
+       "borrow_id",
+       "neighbor_name",
+       "tool",
+       "days"
+      ],
+      "rows": [
+       [
+        101,
+        "Kai",
+        "sander",
+        11
+       ],
+       [
+        102,
+        "Dev",
+        "drill",
+        6
+       ],
+       [
+        103,
+        "Maya",
+        "stapler",
+        1
+       ],
+       [
+        104,
+        "Kai",
+        "saw",
+        10
+       ],
+       [
+        105,
+        "Maya",
+        "stapler",
+        4
+       ],
+       [
+        106,
+        "Maya",
+        "stapler",
+        2
+       ],
+       [
+        107,
+        "Maya",
+        "sander",
+        12
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days is how long the tool was out.",
+     "borrow_id numbers the borrows in the order they happened.",
+     "change is the days minus that neighbor's previous borrow's."
+    ],
+    "query": [
+     "WITH changes AS (",
+     "  SELECT neighbor_name, borrow_id,",
+     "         days - LAG(days) OVER (",
+     "           PARTITION BY neighbor_name",
+     "           ORDER BY borrow_id",
+     "         ) AS change",
+     "  FROM borrows",
+     ")",
+     "SELECT neighbor_name, borrow_id, change",
+     "FROM changes",
+     "WHERE change <= 0"
+    ]
+   },
+   "prompt": "How many rows does this query return?",
+   "choices": [
+    {
+     "label": "2"
+    },
+    {
+     "label": "4",
+     "mutation": "no PARTITION",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT neighbor_name, borrow_id,",
+      "         days - LAG(days) OVER (",
+      "           ORDER BY borrow_id",
+      "         ) AS change",
+      "  FROM borrows",
+      ")",
+      "SELECT neighbor_name, borrow_id, change",
+      "FROM changes",
+      "WHERE change <= 0"
+     ]
+    },
+    {
+     "label": "5",
+     "mutation": "COALESCE",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT neighbor_name, borrow_id,",
+      "         days - LAG(days) OVER (",
+      "           PARTITION BY neighbor_name",
+      "           ORDER BY borrow_id",
+      "         ) AS change",
+      "  FROM borrows",
+      ")",
+      "SELECT neighbor_name, borrow_id, change",
+      "FROM changes",
+      "WHERE COALESCE(change, 0) <= 0"
+     ]
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: this query returns 2 rows. 4 is what you'd get without PARTITION BY, so each borrow is compared with the one before it, whoever's it was. 5 is what you'd get with COALESCE(change, 0), which counts each neighbor's first borrow as no change.",
+   "moral": "A group's first row has nothing before it: LAG gives NULL there, and NULL fails every comparison.",
+   "serial": 151,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0152",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "lag-null",
+   "dataset": "classes",
+   "kind": "rows",
+   "label": "Which rows",
+   "context": {
+    "tables": [
+     {
+      "name": "enrollments",
+      "columns": [
+       "enrollment_id",
+       "student_name",
+       "course",
+       "hours"
+      ],
+      "rows": [
+       [
+        101,
+        "Quinn",
+        "history",
+        1
+       ],
+       [
+        102,
+        "Vic",
+        "art",
+        10
+       ],
+       [
+        103,
+        "Zoe",
+        "robotics",
+        2
+       ],
+       [
+        104,
+        "Zoe",
+        "algebra",
+        8
+       ],
+       [
+        105,
+        "Zoe",
+        "algebra",
+        6
+       ],
+       [
+        106,
+        "Vic",
+        "chorus",
+        4
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "hours is class time each week.",
+     "enrollment_id numbers the enrollments in the order they happened.",
+     "change is the hours minus that student's previous enrollment's."
+    ],
+    "query": [
+     "WITH changes AS (",
+     "  SELECT student_name, enrollment_id,",
+     "         hours - LAG(hours) OVER (",
+     "           PARTITION BY student_name",
+     "           ORDER BY enrollment_id",
+     "         ) AS change",
+     "  FROM enrollments",
+     ")",
+     "SELECT student_name, enrollment_id, change",
+     "FROM changes",
+     "WHERE change <= 0"
+    ]
+   },
+   "prompt": "Which result does this query return? Order doesn't matter.",
+   "choices": [
+    {
+     "columns": [
+      "student_name",
+      "enrollment_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Vic",
+       106,
+       -6
+      ],
+      [
+       "Zoe",
+       105,
+       -2
+      ]
+     ]
+    },
+    {
+     "columns": [
+      "student_name",
+      "enrollment_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Quinn",
+       101,
+       null
+      ],
+      [
+       "Vic",
+       102,
+       null
+      ],
+      [
+       "Vic",
+       106,
+       -6
+      ],
+      [
+       "Zoe",
+       103,
+       null
+      ],
+      [
+       "Zoe",
+       105,
+       -2
+      ]
+     ],
+     "mutation": "COALESCE",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT student_name, enrollment_id,",
+      "         hours - LAG(hours) OVER (",
+      "           PARTITION BY student_name",
+      "           ORDER BY enrollment_id",
+      "         ) AS change",
+      "  FROM enrollments",
+      ")",
+      "SELECT student_name, enrollment_id, change",
+      "FROM changes",
+      "WHERE COALESCE(change, 0) <= 0"
+     ]
+    },
+    {
+     "columns": [
+      "student_name",
+      "enrollment_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Zoe",
+       104,
+       6
+      ]
+     ],
+     "mutation": "> 0",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT student_name, enrollment_id,",
+      "         hours - LAG(hours) OVER (",
+      "           PARTITION BY student_name",
+      "           ORDER BY enrollment_id",
+      "         ) AS change",
+      "  FROM enrollments",
+      ")",
+      "SELECT student_name, enrollment_id, change",
+      "FROM changes",
+      "WHERE change > 0"
+     ]
+    },
+    {
+     "columns": [
+      "student_name",
+      "enrollment_id",
+      "change"
+     ],
+     "rows": [
+      [
+       "Vic",
+       106,
+       -2
+      ],
+      [
+       "Zoe",
+       103,
+       -8
+      ],
+      [
+       "Zoe",
+       105,
+       -2
+      ]
+     ],
+     "mutation": "no PARTITION",
+     "source": [
+      "WITH changes AS (",
+      "  SELECT student_name, enrollment_id,",
+      "         hours - LAG(hours) OVER (",
+      "           ORDER BY enrollment_id",
+      "         ) AS change",
+      "  FROM enrollments",
+      ")",
+      "SELECT student_name, enrollment_id, change",
+      "FROM changes",
+      "WHERE change <= 0"
+     ]
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: it returns 2 rows. The others are what you'd get with COALESCE(change, 0), which counts each student's first enrollment as no change; with > 0: the rises; or without PARTITION BY, so each enrollment is compared with the one before it, whoever's it was.",
+   "moral": "A group's first row has nothing before it: LAG gives NULL there, and NULL fails every comparison.",
+   "serial": 152,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0153",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "filter-before-lag",
+   "dataset": "garden",
+   "kind": "rows",
+   "label": "Which rows",
+   "context": {
+    "tables": [
+     {
+      "name": "harvests",
+      "columns": [
+       "harvest_id",
+       "gardener_name",
+       "crop",
+       "kilograms"
+      ],
+      "rows": [
+       [
+        101,
+        "Ava",
+        "squash",
+        7
+       ],
+       [
+        102,
+        "Gil",
+        "beans",
+        9
+       ],
+       [
+        103,
+        "Vera",
+        "beets",
+        18
+       ],
+       [
+        104,
+        "Vera",
+        "peas",
+        5
+       ],
+       [
+        105,
+        "Vera",
+        "kale",
+        17
+       ],
+       [
+        106,
+        "Gil",
+        "peas",
+        4
+       ],
+       [
+        107,
+        "Vera",
+        "beans",
+        16
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "kilograms is the weight of the harvest.",
+     "harvest_id numbers the harvests in the order they happened."
+    ],
+    "query": [
+     "SELECT gardener_name, harvest_id,",
+     "       LAG(crop) OVER (",
+     "         PARTITION BY gardener_name",
+     "         ORDER BY harvest_id",
+     "       ) AS previous_crop",
+     "FROM harvests",
+     "WHERE crop = 'beans'"
+    ]
+   },
+   "prompt": "Which result does this query return? Order doesn't matter.",
+   "choices": [
+    {
+     "columns": [
+      "gardener_name",
+      "harvest_id",
+      "previous_crop"
+     ],
+     "rows": [
+      [
+       "Gil",
+       102,
+       null
+      ],
+      [
+       "Vera",
+       107,
+       "kale"
+      ]
+     ],
+     "mutation": "later step",
+     "source": [
+      "WITH steps AS (",
+      "  SELECT gardener_name, harvest_id, crop,",
+      "         LAG(crop) OVER (",
+      "           PARTITION BY gardener_name",
+      "           ORDER BY harvest_id",
+      "         ) AS previous_crop",
+      "  FROM harvests",
+      ")",
+      "SELECT gardener_name, harvest_id, previous_crop",
+      "FROM steps",
+      "WHERE crop = 'beans'"
+     ]
+    },
+    {
+     "columns": [
+      "gardener_name",
+      "harvest_id",
+      "previous_crop"
+     ],
+     "rows": [
+      [
+       "Gil",
+       102,
+       null
+      ],
+      [
+       "Vera",
+       107,
+       "beans"
+      ]
+     ],
+     "mutation": "no PARTITION",
+     "source": [
+      "SELECT gardener_name, harvest_id,",
+      "       LAG(crop) OVER (",
+      "         ORDER BY harvest_id",
+      "       ) AS previous_crop",
+      "FROM harvests",
+      "WHERE crop = 'beans'"
+     ]
+    },
+    {
+     "columns": [
+      "gardener_name",
+      "harvest_id",
+      "previous_crop"
+     ],
+     "rows": [
+      [
+       "Gil",
+       102,
+       null
+      ],
+      [
+       "Vera",
+       107,
+       null
+      ]
+     ]
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: it returns 2 rows. The others are what you'd get with the filter in a later step, so LAG sees every harvest; or without PARTITION BY: the harvests of beans in one line, whoever's they are.",
+   "moral": "WHERE runs before the window: filter in a later step if LAG should see every row.",
+   "serial": 153,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0154",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "filter-before-lag",
+   "dataset": "tools",
+   "kind": "pick",
+   "label": "Which query",
+   "context": {
+    "tables": [
+     {
+      "name": "borrows",
+      "columns": [
+       "borrow_id",
+       "neighbor_name",
+       "tool",
+       "days"
+      ],
+      "rows": [
+       [
+        101,
+        "Gil",
+        "rake",
+        6
+       ],
+       [
+        102,
+        "Uma",
+        "drill",
+        4
+       ],
+       [
+        103,
+        "Fern",
+        "tile saw",
+        3
+       ],
+       [
+        104,
+        "Uma",
+        "sander",
+        9
+       ],
+       [
+        105,
+        "Fern",
+        "tile saw",
+        11
+       ],
+       [
+        106,
+        "Uma",
+        "sander",
+        7
+       ],
+       [
+        107,
+        "Fern",
+        "ladder",
+        13
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days is how long the tool was out.",
+     "borrow_id numbers the borrows in the order they happened."
+    ]
+   },
+   "prompt": "Which query lists the borrows of the tile saw, each with the tool of that neighbor's previous borrow, whatever it was?",
+   "choices": [
+    {
+     "lines": [
+      "WITH steps AS (",
+      "  SELECT neighbor_name, borrow_id, tool,",
+      "         LEAD(tool) OVER (",
+      "           PARTITION BY neighbor_name",
+      "           ORDER BY borrow_id",
+      "         ) AS previous_tool",
+      "  FROM borrows",
+      ")",
+      "SELECT neighbor_name, borrow_id, previous_tool",
+      "FROM steps",
+      "WHERE tool = 'tile saw'"
+     ],
+     "mutation": "LEAD"
+    },
+    {
+     "lines": [
+      "WITH steps AS (",
+      "  SELECT neighbor_name, borrow_id, tool,",
+      "         LAG(tool) OVER (",
+      "           PARTITION BY neighbor_name",
+      "           ORDER BY borrow_id",
+      "         ) AS previous_tool",
+      "  FROM borrows",
+      ")",
+      "SELECT neighbor_name, borrow_id, previous_tool",
+      "FROM steps",
+      "WHERE tool = 'tile saw'"
+     ]
+    },
+    {
+     "lines": [
+      "WITH steps AS (",
+      "  SELECT neighbor_name, borrow_id, tool,",
+      "         LAG(tool) OVER (",
+      "           ORDER BY borrow_id",
+      "         ) AS previous_tool",
+      "  FROM borrows",
+      ")",
+      "SELECT neighbor_name, borrow_id, previous_tool",
+      "FROM steps",
+      "WHERE tool = 'tile saw'"
+     ],
+     "mutation": "no PARTITION"
+    }
+   ],
+   "answer": 1,
+   "explanation": "Run on this data, the right one returns 2 rows. LEAD gives the next borrow, not the previous one (2 rows). Without PARTITION BY, \"previous\" can be someone else's borrow (2 rows).",
+   "moral": "WHERE runs before the window: filter in a later step if LAG should see every row.",
+   "serial": 154,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0155",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "filter-before-lag",
+   "dataset": "classes",
+   "kind": "rows",
+   "label": "Which rows",
+   "context": {
+    "tables": [
+     {
+      "name": "enrollments",
+      "columns": [
+       "enrollment_id",
+       "student_name",
+       "course",
+       "hours"
+      ],
+      "rows": [
+       [
+        101,
+        "Farah",
+        "chorus",
+        4
+       ],
+       [
+        102,
+        "Kai",
+        "botany",
+        9
+       ],
+       [
+        103,
+        "Fern",
+        "art",
+        2
+       ],
+       [
+        104,
+        "Kai",
+        "chorus",
+        8
+       ],
+       [
+        105,
+        "Fern",
+        "history",
+        6
+       ],
+       [
+        106,
+        "Farah",
+        "history",
+        10
+       ],
+       [
+        107,
+        "Fern",
+        "algebra",
+        1
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "hours is class time each week.",
+     "enrollment_id numbers the enrollments in the order they happened."
+    ],
+    "query": [
+     "SELECT student_name, enrollment_id,",
+     "       LAG(course) OVER (",
+     "         PARTITION BY student_name",
+     "         ORDER BY enrollment_id",
+     "       ) AS previous_course",
+     "FROM enrollments",
+     "WHERE course = 'chorus'"
+    ]
+   },
+   "prompt": "Which result does this query return? Order doesn't matter.",
+   "choices": [
+    {
+     "columns": [
+      "student_name",
+      "enrollment_id",
+      "previous_course"
+     ],
+     "rows": [
+      [
+       "Farah",
+       101,
+       null
+      ],
+      [
+       "Kai",
+       104,
+       null
+      ]
+     ]
+    },
+    {
+     "columns": [
+      "student_name",
+      "enrollment_id",
+      "previous_course"
+     ],
+     "rows": [
+      [
+       "Farah",
+       101,
+       null
+      ],
+      [
+       "Kai",
+       104,
+       "botany"
+      ]
+     ],
+     "mutation": "later step",
+     "source": [
+      "WITH steps AS (",
+      "  SELECT student_name, enrollment_id, course,",
+      "         LAG(course) OVER (",
+      "           PARTITION BY student_name",
+      "           ORDER BY enrollment_id",
+      "         ) AS previous_course",
+      "  FROM enrollments",
+      ")",
+      "SELECT student_name, enrollment_id, previous_course",
+      "FROM steps",
+      "WHERE course = 'chorus'"
+     ]
+    },
+    {
+     "columns": [
+      "student_name",
+      "enrollment_id",
+      "previous_course"
+     ],
+     "rows": [
+      [
+       "Farah",
+       101,
+       null
+      ],
+      [
+       "Kai",
+       104,
+       "chorus"
+      ]
+     ],
+     "mutation": "no PARTITION",
+     "source": [
+      "SELECT student_name, enrollment_id,",
+      "       LAG(course) OVER (",
+      "         ORDER BY enrollment_id",
+      "       ) AS previous_course",
+      "FROM enrollments",
+      "WHERE course = 'chorus'"
+     ]
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: it returns 2 rows. The others are what you'd get with the filter in a later step, so LAG sees every enrollment; or without PARTITION BY: the enrollments in chorus in one line, whoever's they are.",
+   "moral": "WHERE runs before the window: filter in a later step if LAG should see every row.",
+   "serial": 155,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0156",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "filter-before-lag",
+   "dataset": "bikes",
+   "kind": "pick",
+   "label": "Which query",
+   "context": {
+    "tables": [
+     {
+      "name": "rentals",
+      "columns": [
+       "rental_id",
+       "rider_name",
+       "station",
+       "minutes"
+      ],
+      "rows": [
+       [
+        101,
+        "Hal",
+        "Market",
+        9
+       ],
+       [
+        102,
+        "Ivy",
+        "Riverside",
+        22
+       ],
+       [
+        103,
+        "Kira",
+        "Depot",
+        65
+       ],
+       [
+        104,
+        "Kira",
+        "Mill St",
+        89
+       ],
+       [
+        105,
+        "Hal",
+        "Depot",
+        33
+       ],
+       [
+        106,
+        "Kira",
+        "Park Gate",
+        81
+       ],
+       [
+        107,
+        "Hal",
+        "Riverside",
+        30
+       ],
+       [
+        108,
+        "Kira",
+        "Park Row",
+        59
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "station is where the rental started.",
+     "minutes is how long the bike was out.",
+     "rental_id numbers the rentals in the order they happened."
+    ]
+   },
+   "prompt": "Which query lists the rentals from Riverside, each with the station of that rider's previous rental, whatever it was?",
+   "choices": [
+    {
+     "lines": [
+      "SELECT rider_name, rental_id,",
+      "       LAG(station) OVER (",
+      "         PARTITION BY rider_name",
+      "         ORDER BY rental_id",
+      "       ) AS previous_station",
+      "FROM rentals",
+      "WHERE station = 'Riverside'"
+     ],
+     "mutation": "filter first"
+    },
+    {
+     "lines": [
+      "WITH steps AS (",
+      "  SELECT rider_name, rental_id, station,",
+      "         LAG(station) OVER (",
+      "           ORDER BY rental_id",
+      "         ) AS previous_station",
+      "  FROM rentals",
+      ")",
+      "SELECT rider_name, rental_id, previous_station",
+      "FROM steps",
+      "WHERE station = 'Riverside'"
+     ],
+     "mutation": "no PARTITION"
+    },
+    {
+     "lines": [
+      "WITH steps AS (",
+      "  SELECT rider_name, rental_id, station,",
+      "         LAG(station) OVER (",
+      "           PARTITION BY rider_name",
+      "           ORDER BY rental_id",
+      "         ) AS previous_station",
+      "  FROM rentals",
+      ")",
+      "SELECT rider_name, rental_id, previous_station",
+      "FROM steps",
+      "WHERE station = 'Riverside'"
+     ]
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run on this data, the right one returns 2 rows. Filtering first means LAG sees only the rentals from Riverside (2 rows). Without PARTITION BY, \"previous\" can be someone else's rental (2 rows).",
+   "moral": "WHERE runs before the window: filter in a later step if LAG should see every row.",
+   "serial": 156,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0157",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "filter-before-lag",
+   "dataset": "library",
+   "kind": "rows",
+   "label": "Which rows",
+   "context": {
+    "tables": [
+     {
+      "name": "loans",
+      "columns": [
+       "loan_id",
+       "member_name",
+       "book_title",
+       "days_out"
+      ],
+      "rows": [
+       [
+        101,
+        "Ben",
+        "River of Lamps",
+        10
+       ],
+       [
+        102,
+        "Noor",
+        "North Wind",
+        3
+       ],
+       [
+        103,
+        "Ines",
+        "North Wind",
+        2
+       ],
+       [
+        104,
+        "Ines",
+        "North Wind",
+        9
+       ],
+       [
+        105,
+        "Noor",
+        "Paper Kites",
+        6
+       ],
+       [
+        106,
+        "Ines",
+        "Lamplight",
+        5
+       ],
+       [
+        107,
+        "Ben",
+        "Lamplight",
+        12
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days_out is how many days the book was out.",
+     "loan_id numbers the loans in the order they happened."
+    ],
+    "query": [
+     "SELECT member_name, loan_id,",
+     "       LAG(book_title) OVER (",
+     "         PARTITION BY member_name",
+     "         ORDER BY loan_id",
+     "       ) AS previous_book_title",
+     "FROM loans",
+     "WHERE book_title = 'North Wind'"
+    ]
+   },
+   "prompt": "Which result does this query return? Order doesn't matter.",
+   "choices": [
+    {
+     "columns": [
+      "member_name",
+      "loan_id",
+      "previous_book_title"
+     ],
+     "rows": [
+      [
+       "Ines",
+       103,
+       null
+      ],
+      [
+       "Ines",
+       104,
+       "North Wind"
+      ],
+      [
+       "Noor",
+       102,
+       null
+      ]
+     ]
+    },
+    {
+     "columns": [
+      "member_name",
+      "loan_id",
+      "previous_book_title"
+     ],
+     "rows": [
+      [
+       "Ines",
+       103,
+       "North Wind"
+      ],
+      [
+       "Ines",
+       104,
+       null
+      ],
+      [
+       "Noor",
+       102,
+       null
+      ]
+     ],
+     "mutation": "LEAD",
+     "source": [
+      "SELECT member_name, loan_id,",
+      "       LEAD(book_title) OVER (",
+      "         PARTITION BY member_name",
+      "         ORDER BY loan_id",
+      "       ) AS previous_book_title",
+      "FROM loans",
+      "WHERE book_title = 'North Wind'"
+     ]
+    },
+    {
+     "columns": [
+      "member_name",
+      "loan_id",
+      "previous_book_title"
+     ],
+     "rows": [
+      [
+       "Ines",
+       103,
+       "North Wind"
+      ],
+      [
+       "Ines",
+       104,
+       "North Wind"
+      ],
+      [
+       "Noor",
+       102,
+       null
+      ]
+     ],
+     "mutation": "no PARTITION",
+     "source": [
+      "SELECT member_name, loan_id,",
+      "       LAG(book_title) OVER (",
+      "         ORDER BY loan_id",
+      "       ) AS previous_book_title",
+      "FROM loans",
+      "WHERE book_title = 'North Wind'"
+     ]
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: it returns 3 rows. The others are what you'd get with LEAD, which looks ahead instead; or without PARTITION BY: the loans of North Wind in one line, whoever's they are.",
+   "moral": "WHERE runs before the window: filter in a later step if LAG should see every row.",
+   "serial": 157,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0158",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "filter-before-lag",
+   "dataset": "bakery",
+   "kind": "pick",
+   "label": "Which query",
+   "context": {
+    "tables": [
+     {
+      "name": "orders",
+      "columns": [
+       "order_id",
+       "customer_name",
+       "item",
+       "quantity"
+      ],
+      "rows": [
+       [
+        101,
+        "Emi",
+        "muffin",
+        5
+       ],
+       [
+        102,
+        "Zane",
+        "crumb cake",
+        9
+       ],
+       [
+        103,
+        "Ben",
+        "bread",
+        4
+       ],
+       [
+        104,
+        "Ben",
+        "bread",
+        1
+       ],
+       [
+        105,
+        "Emi",
+        "muffin",
+        6
+       ],
+       [
+        106,
+        "Emi",
+        "bagel",
+        7
+       ],
+       [
+        107,
+        "Emi",
+        "rye loaf",
+        8
+       ],
+       [
+        108,
+        "Emi",
+        "muffin",
+        2
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "quantity is how many items are in the order.",
+     "order_id numbers the orders in the order they happened."
+    ]
+   },
+   "prompt": "Which query lists the orders for muffin, each with the item of that customer's previous order, whatever it was?",
+   "choices": [
+    {
+     "lines": [
+      "WITH steps AS (",
+      "  SELECT customer_name, order_id, item,",
+      "         LAG(item) OVER (",
+      "           PARTITION BY customer_name",
+      "           ORDER BY order_id",
+      "         ) AS previous_item",
+      "  FROM orders",
+      ")",
+      "SELECT customer_name, order_id, previous_item",
+      "FROM steps",
+      "WHERE item = 'muffin'"
+     ]
+    },
+    {
+     "lines": [
+      "WITH steps AS (",
+      "  SELECT customer_name, order_id, item,",
+      "         LAG(item) OVER (",
+      "           ORDER BY order_id",
+      "         ) AS previous_item",
+      "  FROM orders",
+      ")",
+      "SELECT customer_name, order_id, previous_item",
+      "FROM steps",
+      "WHERE item = 'muffin'"
+     ],
+     "mutation": "no PARTITION"
+    },
+    {
+     "lines": [
+      "WITH steps AS (",
+      "  SELECT customer_name, order_id, item,",
+      "         LEAD(item) OVER (",
+      "           PARTITION BY customer_name",
+      "           ORDER BY order_id",
+      "         ) AS previous_item",
+      "  FROM orders",
+      ")",
+      "SELECT customer_name, order_id, previous_item",
+      "FROM steps",
+      "WHERE item = 'muffin'"
+     ],
+     "mutation": "LEAD"
+    },
+    {
+     "lines": [
+      "SELECT customer_name, order_id,",
+      "       LAG(item) OVER (",
+      "         PARTITION BY customer_name",
+      "         ORDER BY order_id",
+      "       ) AS previous_item",
+      "FROM orders",
+      "WHERE item = 'muffin'"
+     ],
+     "mutation": "filter first"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run on this data, the right one returns 3 rows. Without PARTITION BY, \"previous\" can be someone else's order (3 rows). LEAD gives the next order, not the previous one (3 rows). Filtering first means LAG sees only the orders for muffin (3 rows).",
+   "moral": "WHERE runs before the window: filter in a later step if LAG should see every row.",
+   "serial": 158,
    "puzzleVersion": 1
   }
  ]
