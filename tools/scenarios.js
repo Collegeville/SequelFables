@@ -842,7 +842,8 @@ add(8, 'union-all', ['slow-line'], (r, D) => {
 
 add(8, 'count-exists', ['faster'], (r, D) => {
   const P = parents(r, D, r.int(4, 5));
-  const C = children(r, D, P, P.rows.map((_, i) => (i === 0 ? 0 : r.int(1, 3))), { distinctAmounts: true });
+  // At most two each, so at most 8 rows, with room in every dataset's range for distinct amounts.
+  const C = children(r, D, P, P.rows.map((_, i) => (i === 0 ? 0 : r.int(1, 2))), { distinctAmounts: true });
   const [p, c] = [D.P, D.C];
   const sorted = valuesOf(C, c.amount).sort((a, b) => a - b);
   const k = sorted[Math.floor(sorted.length / 3)];

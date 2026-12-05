@@ -6097,23 +6097,28 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           1,
-          "Emi",
-          "monthly"
+          "Eli",
+          "pay as you go"
          ],
          [
           2,
-          "Wes",
+          "Wren",
           "monthly"
          ],
          [
           3,
-          "Lena",
+          "Rosa",
           "yearly"
          ],
          [
           4,
-          "Kira",
-          "yearly"
+          "Luis",
+          "pay as you go"
+         ],
+         [
+          5,
+          "Vera",
+          "monthly"
          ]
         ]
        },
@@ -6130,43 +6135,43 @@ window.SEQUELFABLES_BANK = {
           101,
           2,
           "Mill Pond",
-          51
+          67
          ],
          [
           102,
-          3,
-          "Mill Pond",
-          36
-         ],
-         [
-          103,
-          2,
+          4,
           "Park Gate",
           89
          ],
          [
-          104,
+          103,
           4,
-          "Riverside",
-          73
+          "Mill Pond",
+          28
          ],
          [
-          105,
+          104,
           3,
-          "Market",
+          "Depot",
           58
          ],
          [
-          106,
-          3,
+          105,
+          5,
           "Depot",
-          81
+          83
+         ],
+         [
+          106,
+          2,
+          "Depot",
+          33
          ],
          [
           107,
-          2,
-          "Park Gate",
-          17
+          3,
+          "Riverside",
+          30
          ]
         ]
        }
@@ -6179,7 +6184,7 @@ window.SEQUELFABLES_BANK = {
        "rentals (rider_id)"
       ]
      },
-     "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
+     "prompt": "These queries all return the same 4 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
       {
        "lines": [
@@ -6189,7 +6194,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT 1",
         "  FROM rentals AS b",
         "  WHERE b.rider_id = r.rider_id",
-        "    AND b.minutes > 51",
+        "    AND b.minutes > 33",
         ")"
        ]
       },
@@ -6201,8 +6206,8 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM rentals AS b",
         "  WHERE b.rider_id = r.rider_id",
-        "    AND b.minutes > 51",
-        ") > 0"
+        "    AND b.minutes > 33",
+        ") >= 1"
        ]
       },
       {
@@ -6213,13 +6218,13 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM rentals AS b",
         "  WHERE b.rider_id = r.rider_id",
-        "    AND b.minutes > 51",
-        ") >= 1"
+        "    AND b.minutes > 33",
+        ") > 0"
        ]
       }
      ],
      "answer": 0,
-     "explanation": "Run: all return the same 3 rows. Query A stops at the first matching rental. Query B counts every matching rental, only to ask whether the count is above 0. Query C counts every matching rental, only to ask whether the count is at least 1.",
+     "explanation": "Run: all return the same 4 rows. Query A stops at the first matching rental. Query B counts every matching rental, only to ask whether the count is at least 1. Query C counts every matching rental, only to ask whether the count is above 0.",
      "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
      "concept": "performance"
     }
@@ -6240,7 +6245,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-19",
    "level": 6,
    "serial": 16,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0017",
@@ -8816,39 +8821,33 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           101,
-          5,
-          "history",
-          10
+          4,
+          "art",
+          1
          ],
          [
           102,
-          4,
-          "robotics",
-          1
+          5,
+          "history",
+          5
          ],
          [
           103,
           2,
-          "drawing",
+          "history",
           6
          ],
          [
           104,
-          2,
-          "chorus",
-          5
-         ],
-         [
-          105,
           3,
-          "algebra",
+          "robotics",
           3
          ],
          [
-          106,
+          105,
           2,
-          "algebra",
-          4
+          "drawing",
+          10
          ]
         ]
        }
@@ -8870,7 +8869,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM enrollments AS e",
         "  WHERE e.student_id = s.student_id",
-        "    AND e.hours > 4",
+        "    AND e.hours > 3",
         ") >= 1"
        ]
       },
@@ -8882,7 +8881,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM enrollments AS e",
         "  WHERE e.student_id = s.student_id",
-        "    AND e.hours > 4",
+        "    AND e.hours > 3",
         ") > 0"
        ]
       },
@@ -8894,7 +8893,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT 1",
         "  FROM enrollments AS e",
         "  WHERE e.student_id = s.student_id",
-        "    AND e.hours > 4",
+        "    AND e.hours > 3",
         ")"
        ]
       }
@@ -8921,7 +8920,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-26",
    "level": 6,
    "serial": 23,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0024",
@@ -11466,39 +11465,33 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           101,
-          3,
+          4,
           "leeks",
-          10
+          9
          ],
          [
           102,
           3,
-          "beets",
-          5
+          "squash",
+          16
          ],
          [
           103,
           4,
-          "tomatoes",
-          9
+          "leeks",
+          5
          ],
          [
           104,
-          4,
-          "tomatoes",
-          6
+          3,
+          "beets",
+          8
          ],
          [
           105,
-          3,
-          "carrots",
-          14
-         ],
-         [
-          106,
           2,
-          "squash",
-          17
+          "tomatoes",
+          13
          ]
         ]
        }
@@ -11511,7 +11504,7 @@ window.SEQUELFABLES_BANK = {
        "harvests (gardener_id)"
       ]
      },
-     "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
+     "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
       {
        "lines": [
@@ -11521,7 +11514,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM harvests AS h",
         "  WHERE h.gardener_id = g.gardener_id",
-        "    AND h.kilograms > 9",
+        "    AND h.kilograms > 8",
         ") > 0"
        ]
       },
@@ -11533,7 +11526,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT 1",
         "  FROM harvests AS h",
         "  WHERE h.gardener_id = g.gardener_id",
-        "    AND h.kilograms > 9",
+        "    AND h.kilograms > 8",
         ")"
        ]
       },
@@ -11545,13 +11538,13 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM harvests AS h",
         "  WHERE h.gardener_id = g.gardener_id",
-        "    AND h.kilograms > 9",
+        "    AND h.kilograms > 8",
         ") >= 1"
        ]
       }
      ],
      "answer": 1,
-     "explanation": "Run: all return the same 2 rows. Query B stops at the first matching harvest. Query A counts every matching harvest, only to ask whether the count is above 0. Query C counts every matching harvest, only to ask whether the count is at least 1.",
+     "explanation": "Run: all return the same 3 rows. Query B stops at the first matching harvest. Query A counts every matching harvest, only to ask whether the count is above 0. Query C counts every matching harvest, only to ask whether the count is at least 1.",
      "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
      "concept": "performance"
     }
@@ -11572,7 +11565,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-02",
    "level": 6,
    "serial": 30,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0031",
@@ -14219,51 +14212,39 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           101,
-          5,
-          "biology",
-          2
-         ],
-         [
-          102,
-          4,
-          "chorus",
-          5
-         ],
-         [
-          103,
           3,
-          "biology",
+          "chorus",
           1
          ],
          [
-          104,
+          102,
           5,
-          "chorus",
-          8
+          "algebra",
+          9
+         ],
+         [
+          103,
+          4,
+          "biology",
+          4
+         ],
+         [
+          104,
+          2,
+          "robotics",
+          2
          ],
          [
           105,
-          2,
-          "algebra",
-          6
-         ],
-         [
-          106,
-          2,
+          5,
           "biology",
           3
          ],
          [
-          107,
-          5,
-          "chorus",
-          4
-         ],
-         [
-          108,
+          106,
           2,
-          "biology",
-          7
+          "chorus",
+          5
          ]
         ]
        }
@@ -14336,7 +14317,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-09",
    "level": 6,
    "serial": 37,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0038",
@@ -16985,27 +16966,22 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           1,
-          "Ike",
+          "Emi",
           "Cedar Falls"
          ],
          [
           2,
-          "Farah",
+          "Ava",
           "Cedar Falls"
          ],
          [
           3,
-          "Uma",
-          "Brookline"
-         ],
-         [
-          4,
-          "Dina",
+          "Nia",
           "Ashford"
          ],
          [
-          5,
-          "Vera",
+          4,
+          "Otto",
           "Ashford"
          ]
         ]
@@ -17022,32 +16998,38 @@ window.SEQUELFABLES_BANK = {
          [
           101,
           2,
-          "cookie",
-          2
+          "bagel",
+          7
          ],
          [
           102,
           4,
-          "pie",
-          1
+          "bagel",
+          8
          ],
          [
           103,
-          5,
-          "pie",
-          11
+          3,
+          "bagel",
+          4
          ],
          [
           104,
-          5,
-          "scone",
-          9
+          4,
+          "cookie",
+          5
          ],
          [
           105,
           3,
-          "cookie",
-          5
+          "pie",
+          3
+         ],
+         [
+          106,
+          2,
+          "brioche",
+          2
          ]
         ]
        }
@@ -17069,7 +17051,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM orders AS o",
         "  WHERE o.customer_id = c.customer_id",
-        "    AND o.quantity > 2",
+        "    AND o.quantity > 4",
         ") >= 1"
        ]
       },
@@ -17081,7 +17063,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM orders AS o",
         "  WHERE o.customer_id = c.customer_id",
-        "    AND o.quantity > 2",
+        "    AND o.quantity > 4",
         ") > 0"
        ]
       },
@@ -17093,7 +17075,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT 1",
         "  FROM orders AS o",
         "  WHERE o.customer_id = c.customer_id",
-        "    AND o.quantity > 2",
+        "    AND o.quantity > 4",
         ")"
        ]
       }
@@ -17120,7 +17102,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-16",
    "level": 6,
    "serial": 44,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0045",
@@ -25113,33 +25095,27 @@ window.SEQUELFABLES_BANK = {
         "rows": [
          [
           101,
-          3,
-          "pie",
-          4
+          2,
+          "bread",
+          11
          ],
          [
           102,
-          2,
+          3,
           "bread",
-          12
+          1
          ],
          [
           103,
           2,
-          "cookie",
-          1
+          "pie",
+          9
          ],
          [
           104,
-          2,
-          "rye loaf",
-          10
-         ],
-         [
-          105,
           4,
           "bread",
-          7
+          10
          ]
         ]
        }
@@ -25161,7 +25137,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM orders AS o",
         "  WHERE o.customer_id = c.customer_id",
-        "    AND o.quantity > 4",
+        "    AND o.quantity > 9",
         ") > 0"
        ]
       },
@@ -25173,7 +25149,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT 1",
         "  FROM orders AS o",
         "  WHERE o.customer_id = c.customer_id",
-        "    AND o.quantity > 4",
+        "    AND o.quantity > 9",
         ")"
        ]
       },
@@ -25185,7 +25161,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM orders AS o",
         "  WHERE o.customer_id = c.customer_id",
-        "    AND o.quantity > 4",
+        "    AND o.quantity > 9",
         ") >= 1"
        ]
       }
@@ -25212,7 +25188,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-06",
    "level": 6,
    "serial": 65,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0066",
@@ -27821,38 +27797,32 @@ window.SEQUELFABLES_BANK = {
          [
           101,
           3,
-          "peas",
-          5
+          "leeks",
+          17
          ],
          [
           102,
-          4,
-          "kale",
-          12
+          2,
+          "leeks",
+          14
          ],
          [
           103,
-          2,
-          "kale",
-          9
+          4,
+          "peas",
+          15
          ],
          [
           104,
-          3,
-          "beets",
-          10
+          4,
+          "kale",
+          6
          ],
          [
           105,
-          4,
-          "beets",
-          16
-         ],
-         [
-          106,
-          4,
-          "leeks",
-          6
+          3,
+          "kale",
+          5
          ]
         ]
        }
@@ -27865,7 +27835,7 @@ window.SEQUELFABLES_BANK = {
        "harvests (gardener_id)"
       ]
      },
-     "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
+     "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
       {
        "lines": [
@@ -27875,7 +27845,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM harvests AS h",
         "  WHERE h.gardener_id = g.gardener_id",
-        "    AND h.kilograms > 9",
+        "    AND h.kilograms > 6",
         ") >= 1"
        ]
       },
@@ -27887,7 +27857,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT 1",
         "  FROM harvests AS h",
         "  WHERE h.gardener_id = g.gardener_id",
-        "    AND h.kilograms > 9",
+        "    AND h.kilograms > 6",
         ")"
        ]
       },
@@ -27899,13 +27869,13 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM harvests AS h",
         "  WHERE h.gardener_id = g.gardener_id",
-        "    AND h.kilograms > 9",
+        "    AND h.kilograms > 6",
         ") > 0"
        ]
       }
      ],
      "answer": 1,
-     "explanation": "Run: all return the same 2 rows. Query B stops at the first matching harvest. Query A counts every matching harvest, only to ask whether the count is at least 1. Query C counts every matching harvest, only to ask whether the count is above 0.",
+     "explanation": "Run: all return the same 3 rows. Query B stops at the first matching harvest. Query A counts every matching harvest, only to ask whether the count is at least 1. Query C counts every matching harvest, only to ask whether the count is above 0.",
      "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
      "concept": "performance"
     }
@@ -27926,7 +27896,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-13",
    "level": 6,
    "serial": 72,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0073",
@@ -32895,32 +32865,26 @@ window.SEQUELFABLES_BANK = {
          [
           101,
           4,
+          "art",
+          8
+         ],
+         [
+          102,
+          4,
+          "art",
+          1
+         ],
+         [
+          103,
+          2,
           "algebra",
           3
          ],
          [
-          102,
-          3,
-          "chorus",
-          9
-         ],
-         [
-          103,
-          4,
-          "chorus",
-          1
-         ],
-         [
           104,
-          2,
-          "drawing",
-          4
-         ],
-         [
-          105,
           3,
-          "botany",
-          10
+          "chorus",
+          5
          ]
         ]
        }
@@ -32993,7 +32957,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-27",
    "level": 6,
    "serial": 86,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0087",
@@ -35785,32 +35749,26 @@ window.SEQUELFABLES_BANK = {
          [
           101,
           4,
-          "Paper Kites",
-          28
+          "A Map of Winter",
+          27
          ],
          [
           102,
-          2,
-          "North Wind",
-          29
+          4,
+          "The Salt Road",
+          11
          ],
          [
           103,
-          4,
-          "Small Engines",
-          19
+          2,
+          "Paper Kites",
+          8
          ],
          [
           104,
-          2,
-          "A Map of Winter",
-          9
-         ],
-         [
-          105,
           3,
-          "Lamplight",
-          17
+          "North Wind",
+          6
          ]
         ]
        }
@@ -35822,7 +35780,7 @@ window.SEQUELFABLES_BANK = {
        "loans (member_id)"
       ]
      },
-     "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
+     "prompt": "These queries all return the same 1 row here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
       {
        "lines": [
@@ -35832,7 +35790,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM loans AS l",
         "  WHERE l.member_id = m.member_id",
-        "    AND l.days_out > 17",
+        "    AND l.days_out > 8",
         ") >= 1"
        ]
       },
@@ -35844,7 +35802,7 @@ window.SEQUELFABLES_BANK = {
         "  SELECT 1",
         "  FROM loans AS l",
         "  WHERE l.member_id = m.member_id",
-        "    AND l.days_out > 17",
+        "    AND l.days_out > 8",
         ")"
        ]
       },
@@ -35856,13 +35814,13 @@ window.SEQUELFABLES_BANK = {
         "  SELECT COUNT(*)",
         "  FROM loans AS l",
         "  WHERE l.member_id = m.member_id",
-        "    AND l.days_out > 17",
+        "    AND l.days_out > 8",
         ") > 0"
        ]
       }
      ],
      "answer": 1,
-     "explanation": "Run: all return the same 2 rows. Query B stops at the first matching loan. Query A counts every matching loan, only to ask whether the count is at least 1. Query C counts every matching loan, only to ask whether the count is above 0.",
+     "explanation": "Run: all return the same 1 row. Query B stops at the first matching loan. Query A counts every matching loan, only to ask whether the count is at least 1. Query C counts every matching loan, only to ask whether the count is above 0.",
      "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
      "concept": "performance"
     }
@@ -35883,7 +35841,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-03-06",
    "level": 6,
    "serial": 93,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0094",
@@ -62157,45 +62115,33 @@ window.SEQUELFABLES_BANK = {
       "rows": [
        [
         101,
-        2,
+        3,
         "muffin",
-        11
+        10
        ],
        [
         102,
-        3,
-        "rye loaf",
-        12
+        2,
+        "bagel",
+        7
        ],
        [
         103,
         4,
-        "cookie",
-        3
-       ],
-       [
-        104,
-        3,
-        "bread",
-        9
-       ],
-       [
-        105,
-        4,
-        "pie",
-        5
-       ],
-       [
-        106,
-        4,
-        "cookie",
+        "crumb cake",
         4
        ],
        [
-        107,
+        104,
+        4,
+        "bagel",
+        3
+       ],
+       [
+        105,
         3,
-        "pie",
-        7
+        "muffin",
+        9
        ]
       ]
      }
@@ -62217,7 +62163,7 @@ window.SEQUELFABLES_BANK = {
       "  SELECT COUNT(*)",
       "  FROM orders AS o",
       "  WHERE o.customer_id = c.customer_id",
-      "    AND o.quantity > 5",
+      "    AND o.quantity > 4",
       ") >= 1"
      ]
     },
@@ -62229,7 +62175,7 @@ window.SEQUELFABLES_BANK = {
       "  SELECT COUNT(*)",
       "  FROM orders AS o",
       "  WHERE o.customer_id = c.customer_id",
-      "    AND o.quantity > 5",
+      "    AND o.quantity > 4",
       ") > 0"
      ]
     },
@@ -62241,7 +62187,7 @@ window.SEQUELFABLES_BANK = {
       "  SELECT 1",
       "  FROM orders AS o",
       "  WHERE o.customer_id = c.customer_id",
-      "    AND o.quantity > 5",
+      "    AND o.quantity > 4",
       ")"
      ]
     }
@@ -62250,7 +62196,7 @@ window.SEQUELFABLES_BANK = {
    "explanation": "Run: all return the same 2 rows. Query C stops at the first matching order. Query A counts every matching order, only to ask whether the count is at least 1. Query B counts every matching order, only to ask whether the count is above 0.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
    "serial": 174,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-u-0175",
@@ -62310,39 +62256,33 @@ window.SEQUELFABLES_BANK = {
       "rows": [
        [
         101,
-        2,
-        "Depot",
-        42
+        4,
+        "Park Gate",
+        49
        ],
        [
         102,
-        4,
-        "Riverside",
-        9
+        3,
+        "Depot",
+        46
        ],
        [
         103,
-        3,
-        "Mill St",
-        86
+        5,
+        "Depot",
+        16
        ],
        [
         104,
-        5,
-        "Market",
-        76
+        2,
+        "Riverside",
+        50
        ],
        [
         105,
         2,
         "Mill St",
-        53
-       ],
-       [
-        106,
-        2,
-        "Park Row",
-        51
+        9
        ]
       ]
      }
@@ -62365,7 +62305,7 @@ window.SEQUELFABLES_BANK = {
       "  SELECT 1",
       "  FROM rentals AS b",
       "  WHERE b.rider_id = r.rider_id",
-      "    AND b.minutes > 51",
+      "    AND b.minutes > 16",
       ")"
      ]
     },
@@ -62377,7 +62317,7 @@ window.SEQUELFABLES_BANK = {
       "  SELECT COUNT(*)",
       "  FROM rentals AS b",
       "  WHERE b.rider_id = r.rider_id",
-      "    AND b.minutes > 51",
+      "    AND b.minutes > 16",
       ") > 0"
      ]
     },
@@ -62389,7 +62329,7 @@ window.SEQUELFABLES_BANK = {
       "  SELECT COUNT(*)",
       "  FROM rentals AS b",
       "  WHERE b.rider_id = r.rider_id",
-      "    AND b.minutes > 51",
+      "    AND b.minutes > 16",
       ") >= 1"
      ]
     }
@@ -62398,7 +62338,7 @@ window.SEQUELFABLES_BANK = {
    "explanation": "Run: all return the same 3 rows. Query A stops at the first matching rental. Query B counts every matching rental, only to ask whether the count is above 0. Query C counts every matching rental, only to ask whether the count is at least 1.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
    "serial": 175,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-u-0176",
@@ -62422,28 +62362,28 @@ window.SEQUELFABLES_BANK = {
       "rows": [
        [
         1,
-        "Luis",
+        "Ugo",
         "Oak"
        ],
        [
         2,
-        "Ugo",
-        "Elm"
+        "Pia",
+        "Oak"
        ],
        [
         3,
-        "Quinn",
+        "Fern",
         "Elm"
        ],
        [
         4,
-        "Ines",
+        "Otto",
         "Elm"
        ],
        [
         5,
-        "Ben",
-        "Oak"
+        "Uma",
+        "Birch"
        ]
       ]
      },
@@ -62458,33 +62398,39 @@ window.SEQUELFABLES_BANK = {
       "rows": [
        [
         101,
-        5,
-        "ladder",
-        3
+        2,
+        "wheelbarrow",
+        14
        ],
        [
         102,
         2,
-        "stapler",
-        7
+        "wheelbarrow",
+        6
        ],
        [
         103,
         3,
-        "sander",
-        8
+        "ladder",
+        4
        ],
        [
         104,
-        3,
-        "stapler",
-        1
+        4,
+        "saw",
+        2
        ],
        [
         105,
-        4,
+        3,
+        "sander",
+        11
+       ],
+       [
+        106,
+        5,
         "rake",
-        9
+        8
        ]
       ]
      }
@@ -62506,19 +62452,7 @@ window.SEQUELFABLES_BANK = {
       "  SELECT COUNT(*)",
       "  FROM borrows AS b",
       "  WHERE b.neighbor_id = n.neighbor_id",
-      "    AND b.days > 3",
-      ") > 0"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT n.neighbor_name",
-      "FROM neighbors AS n",
-      "WHERE (",
-      "  SELECT COUNT(*)",
-      "  FROM borrows AS b",
-      "  WHERE b.neighbor_id = n.neighbor_id",
-      "    AND b.days > 3",
+      "    AND b.days > 6",
       ") >= 1"
      ]
     },
@@ -62530,16 +62464,28 @@ window.SEQUELFABLES_BANK = {
       "  SELECT 1",
       "  FROM borrows AS b",
       "  WHERE b.neighbor_id = n.neighbor_id",
-      "    AND b.days > 3",
+      "    AND b.days > 6",
       ")"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT n.neighbor_name",
+      "FROM neighbors AS n",
+      "WHERE (",
+      "  SELECT COUNT(*)",
+      "  FROM borrows AS b",
+      "  WHERE b.neighbor_id = n.neighbor_id",
+      "    AND b.days > 6",
+      ") > 0"
      ]
     }
    ],
-   "answer": 2,
-   "explanation": "Run: all return the same 3 rows. Query C stops at the first matching borrow. Query A counts every matching borrow, only to ask whether the count is above 0. Query B counts every matching borrow, only to ask whether the count is at least 1.",
+   "answer": 1,
+   "explanation": "Run: all return the same 3 rows. Query B stops at the first matching borrow. Query A counts every matching borrow, only to ask whether the count is at least 1. Query C counts every matching borrow, only to ask whether the count is above 0.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
    "serial": 176,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-u-0177",
@@ -62563,27 +62509,27 @@ window.SEQUELFABLES_BANK = {
       "rows": [
        [
         1,
-        "Jade",
+        "Maya",
         "Cedar Falls"
        ],
        [
         2,
         "Cy",
-        "Cedar Falls"
+        "Ashford"
        ],
        [
         3,
-        "Wes",
+        "Theo",
         "Cedar Falls"
        ],
        [
         4,
-        "Gus",
+        "Ugo",
         "Cedar Falls"
        ],
        [
         5,
-        "Ike",
+        "Pax",
         "Ashford"
        ]
       ]
@@ -62599,51 +62545,45 @@ window.SEQUELFABLES_BANK = {
       "rows": [
        [
         101,
-        3,
-        "rye loaf",
-        7
+        5,
+        "cookie",
+        9
        ],
        [
         102,
-        5,
-        "bread",
-        4
-       ],
-       [
-        103,
-        5,
+        4,
         "scone",
         5
        ],
        [
-        104,
-        2,
-        "rye loaf",
-        12
-       ],
-       [
-        105,
-        5,
-        "cookie",
+        103,
+        3,
+        "crumb cake",
         3
        ],
        [
-        106,
+        104,
+        3,
+        "pie",
+        10
+       ],
+       [
+        105,
         4,
         "rye loaf",
-        6
+        8
+       ],
+       [
+        106,
+        2,
+        "crumb cake",
+        7
        ],
        [
         107,
-        3,
-        "crumb cake",
-        1
-       ],
-       [
-        108,
-        4,
-        "crumb cake",
-        10
+        5,
+        "muffin",
+        11
        ]
       ]
      }
@@ -62655,7 +62595,7 @@ window.SEQUELFABLES_BANK = {
      "orders (customer_id)"
     ]
    },
-   "prompt": "These queries all return the same 4 rows here, with the index listed. Which one does the least work in SQLite?",
+   "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
    "choices": [
     {
      "lines": [
@@ -62665,19 +62605,7 @@ window.SEQUELFABLES_BANK = {
       "  SELECT COUNT(*)",
       "  FROM orders AS o",
       "  WHERE o.customer_id = c.customer_id",
-      "    AND o.quantity > 4",
-      ") > 0"
-     ]
-    },
-    {
-     "lines": [
-      "SELECT c.customer_name",
-      "FROM customers AS c",
-      "WHERE (",
-      "  SELECT COUNT(*)",
-      "  FROM orders AS o",
-      "  WHERE o.customer_id = c.customer_id",
-      "    AND o.quantity > 4",
+      "    AND o.quantity > 7",
       ") >= 1"
      ]
     },
@@ -62689,16 +62617,28 @@ window.SEQUELFABLES_BANK = {
       "  SELECT 1",
       "  FROM orders AS o",
       "  WHERE o.customer_id = c.customer_id",
-      "    AND o.quantity > 4",
+      "    AND o.quantity > 7",
       ")"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT c.customer_name",
+      "FROM customers AS c",
+      "WHERE (",
+      "  SELECT COUNT(*)",
+      "  FROM orders AS o",
+      "  WHERE o.customer_id = c.customer_id",
+      "    AND o.quantity > 7",
+      ") > 0"
      ]
     }
    ],
-   "answer": 2,
-   "explanation": "Run: all return the same 4 rows. Query C stops at the first matching order. Query A counts every matching order, only to ask whether the count is above 0. Query B counts every matching order, only to ask whether the count is at least 1.",
+   "answer": 1,
+   "explanation": "Run: all return the same 3 rows. Query B stops at the first matching order. Query A counts every matching order, only to ask whether the count is at least 1. Query C counts every matching order, only to ask whether the count is above 0.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
    "serial": 177,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-u-0178",
@@ -62753,33 +62693,21 @@ window.SEQUELFABLES_BANK = {
       "rows": [
        [
         101,
-        4,
-        "Riverside",
-        46
+        2,
+        "Park Gate",
+        38
        ],
        [
         102,
-        2,
-        "Mill St",
-        52
+        4,
+        "Depot",
+        21
        ],
        [
         103,
         3,
-        "Hilltop",
-        32
-       ],
-       [
-        104,
-        4,
         "Park Gate",
-        67
-       ],
-       [
-        105,
-        3,
-        "Depot",
-        15
+        18
        ]
       ]
      }
@@ -62792,7 +62720,7 @@ window.SEQUELFABLES_BANK = {
      "rentals (rider_id)"
     ]
    },
-   "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
+   "prompt": "These queries all return the same 1 row here, with the index listed. Which one does the least work in SQLite?",
    "choices": [
     {
      "lines": [
@@ -62802,7 +62730,7 @@ window.SEQUELFABLES_BANK = {
       "  SELECT COUNT(*)",
       "  FROM rentals AS b",
       "  WHERE b.rider_id = r.rider_id",
-      "    AND b.minutes > 32",
+      "    AND b.minutes > 21",
       ") > 0"
      ]
     },
@@ -62814,7 +62742,7 @@ window.SEQUELFABLES_BANK = {
       "  SELECT COUNT(*)",
       "  FROM rentals AS b",
       "  WHERE b.rider_id = r.rider_id",
-      "    AND b.minutes > 32",
+      "    AND b.minutes > 21",
       ") >= 1"
      ]
     },
@@ -62826,16 +62754,16 @@ window.SEQUELFABLES_BANK = {
       "  SELECT 1",
       "  FROM rentals AS b",
       "  WHERE b.rider_id = r.rider_id",
-      "    AND b.minutes > 32",
+      "    AND b.minutes > 21",
       ")"
      ]
     }
    ],
    "answer": 2,
-   "explanation": "Run: all return the same 2 rows. Query C stops at the first matching rental. Query A counts every matching rental, only to ask whether the count is above 0. Query B counts every matching rental, only to ask whether the count is at least 1.",
+   "explanation": "Run: all return the same 1 row. Query C stops at the first matching rental. Query A counts every matching rental, only to ask whether the count is above 0. Query B counts every matching rental, only to ask whether the count is at least 1.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
    "serial": 178,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   }
  ]
 };

@@ -1,0 +1,28 @@
+name: Test
+
+# Every push to a branch other than main: the same checks as Publish, in the same setup (its
+# Python's SQLite is the one claims must hold on), and never a deploy. Before the tests, it prints
+# how much more work each performance comparison does in this SQLite (tools/perf-margins.js), so
+# the bar for "less work" can be set from what CI's SQLite actually does.
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install duckdb==1.4.5
+      - run: node tools/perf-margins.js
+      - run: npm test

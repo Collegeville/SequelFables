@@ -550,7 +550,7 @@ function committedBank() {
   }
 }
 
-module.exports = { build, runAll, alternatives, differingLine, isOrdered, sameResult, shown, CONCEPT_LABELS, LEVEL_LABELS, committedBank };
+module.exports = { build, rng, runAll, alternatives, differingLine, isOrdered, sameResult, shown, CONCEPT_LABELS, LEVEL_LABELS, committedBank };
 
 if (require.main === module) {
   const started = Date.now();

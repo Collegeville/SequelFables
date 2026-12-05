@@ -50,8 +50,8 @@ test('the committed bank is what the builder makes', () => {
 });
 
 // Everything published stays exactly as it was: the daily puzzles played so far (re-pinned on
-// 2026-12-05, when "Which query made this?" was added to days not yet published) and the first
-// edition's Unlimited puzzles, which are all published. A deliberate correction re-pins it.
+// 2026-12-05, when "Which query made this?" was added to days not yet published) and every Unlimited
+// puzzle published so far (all 158 deployed on 2026-12-05). A deliberate correction re-pins it.
 test('the published puzzles are pinned', () => {
   const v1 = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'bank-v1.json'), 'utf8'));
   assert.deepEqual(unversioned(days.slice(0, v1.daily.length)), v1.daily);
