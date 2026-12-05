@@ -41,9 +41,11 @@ const UNLIMITED_PER_NEW_TEMPLATE = 6;
 const PERF_FROM_WEEK = 1;
 const PERF_DAYS = [[1, 6], [2, 6]];
 const UNLIMITED_PER_PERF_KIND = 5;
-// A query does less work when SQLite runs at most this share of the other's steps: a clear margin,
-// so the claim holds on other SQLite versions too (CI's is older than the one the bank was built with).
-const LESS_WORK = 0.6;
+// A query does less work when SQLite runs at most this share of the other's steps. Set from
+// tools/perf-margins.js on both SQLite versions the bank is checked with (3.45 in CI, 3.54 where it
+// was built): every comparison asked does at least 1.22 times the work on 3.45 and 1.81 on 3.54, so
+// at 0.85 (1.18 times) the builder decides the same on either, and the bank rebuilds the same in CI.
+const LESS_WORK = 0.85;
 const planText = (res) => (res.plan ?? []).join(' / ');
 // The day templates with enough mistaken queries left once the meant one is kept out. (The others'
 // mistakes are mostly the fix itself, and adding more would change published Unlimited puzzles.)

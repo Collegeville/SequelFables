@@ -6245,7 +6245,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-19",
    "level": 6,
    "serial": 16,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-d-0017",
@@ -8920,7 +8920,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-26",
    "level": 6,
    "serial": 23,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-d-0024",
@@ -11565,7 +11565,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-02",
    "level": 6,
    "serial": 30,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-d-0031",
@@ -14317,7 +14317,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-09",
    "level": 6,
    "serial": 37,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-d-0038",
@@ -17102,7 +17102,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-16",
    "level": 6,
    "serial": 44,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-d-0045",
@@ -25188,7 +25188,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-06",
    "level": 6,
    "serial": 65,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-d-0066",
@@ -27896,7 +27896,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-13",
    "level": 6,
    "serial": 72,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-d-0073",
@@ -32957,7 +32957,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-27",
    "level": 6,
    "serial": 86,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-d-0087",
@@ -35841,7 +35841,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-03-06",
    "level": 6,
    "serial": 93,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-d-0094",
@@ -62196,7 +62196,7 @@ window.SEQUELFABLES_BANK = {
    "explanation": "Run: all return the same 2 rows. Query C stops at the first matching order. Query A counts every matching order, only to ask whether the count is at least 1. Query B counts every matching order, only to ask whether the count is above 0.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
    "serial": 174,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-u-0175",
@@ -62338,7 +62338,7 @@ window.SEQUELFABLES_BANK = {
    "explanation": "Run: all return the same 3 rows. Query A stops at the first matching rental. Query B counts every matching rental, only to ask whether the count is above 0. Query C counts every matching rental, only to ask whether the count is at least 1.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
    "serial": 175,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-u-0176",
@@ -62485,7 +62485,7 @@ window.SEQUELFABLES_BANK = {
    "explanation": "Run: all return the same 3 rows. Query B stops at the first matching borrow. Query A counts every matching borrow, only to ask whether the count is at least 1. Query C counts every matching borrow, only to ask whether the count is above 0.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
    "serial": 176,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-u-0177",
@@ -62638,7 +62638,7 @@ window.SEQUELFABLES_BANK = {
    "explanation": "Run: all return the same 3 rows. Query B stops at the first matching order. Query A counts every matching order, only to ask whether the count is at least 1. Query C counts every matching order, only to ask whether the count is above 0.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
    "serial": 177,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   },
   {
    "id": "sq-u-0178",
@@ -62763,7 +62763,7 @@ window.SEQUELFABLES_BANK = {
    "explanation": "Run: all return the same 1 row. Query C stops at the first matching rental. Query A counts every matching rental, only to ask whether the count is above 0. Query B counts every matching rental, only to ask whether the count is at least 1.",
    "moral": "\"Is there at least one?\" is EXISTS: it stops at the first match, where COUNT(*) counts them all.",
    "serial": 178,
-   "puzzleVersion": 2
+   "puzzleVersion": 1
   }
  ]
 };

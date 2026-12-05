@@ -257,7 +257,7 @@ test('LAG and LEAD join the Saturday rotation after the published puzzles, and U
 
 // ---------- performance (checked in SQLite; the rows in both engines)
 
-const LESS_WORK = 0.6;
+const LESS_WORK = 0.85;
 test('performance claims hold: the same rows in both engines, and clearly less work in SQLite', () => {
   const perf = all.filter((q) => q.kind === 'slow-line' || q.kind === 'faster');
   assert.ok(perf.length >= 40);
