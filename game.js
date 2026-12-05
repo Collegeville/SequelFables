@@ -15,7 +15,7 @@
       else if (k === 'disabled') node.disabled = true;
       else node.setAttribute(k, v);
     }
-    for (const c of children.flat()) if (c != null && c !== false) node.append(c);
+    for (const c of children.flat(Infinity)) if (c != null && c !== false) node.append(c);
     return node;
   }
 
@@ -76,6 +76,8 @@
     const parts = [el('div', { class: 'sq-data' }, c.tables.map((t) => dataTable(t)))];
     if (c.notes?.length) parts.push(el('ul', { class: 'sq-notes' }, c.notes.map((n) => el('li', {}, n))));
     if (c.intent) parts.push(el('p', { class: 'sq-intent' }, c.intent));
+    // Which query made this? The result is shown, and the queries are the choices.
+    if (c.result) parts.push(el('div', { class: 'sq-data sq-result' }, dataTable({ name: 'Result', ...c.result })));
     if (c.query) {
       const tappable = puzzle.kind === 'line' || puzzle.kind === 'judge';
       parts.push(queryBlock(c.query, tappable ? { play, puzzle } : { highlight: c.highlight ?? null }));
@@ -125,7 +127,7 @@
           [el('span', { class: 'cf-letter' }, LETTERS[i]), dataTable(ch, { caption: null, small: true })],
           `Result ${LETTERS[i]}, ${resultWords(ch)}`)))];
     }
-    if (k === 'pick') {
+    if (k === 'pick' || k === 'source') {
       return [el('ul', { class: 'cf-options sq-picks', 'aria-label': 'Choices' },
         puzzle.choices.map((ch, i) => option(i, puzzle, play,
           [el('span', { class: 'cf-letter' }, LETTERS[i]), el('pre', { class: 'sq-choice-query' }, ch.lines.map((l, j) => [j ? '\n' : '', ...sqlLine(l)]))],
@@ -170,6 +172,7 @@
           <li><strong>Which rows?</strong> Pick the result it returns. The question says whether order matters.</li>
           <li><strong>Tap the line:</strong> you're told what the query was meant to do. Tap the line that keeps it from doing that.</li>
           <li><strong>Which query?</strong> Pick the query that answers a question in plain words.</li>
+          <li><strong>Which query made this?</strong> You see a result: pick the query that returned it.</li>
           <li><strong>Does it answer?</strong> An AI assistant wrote a query for a request. Tap the line that is off, or tap <em>It answers the request</em>.</li>
         </ul>
         <p>Every answer is a tap, and you get two tries. <span class="sq-null">NULL</span> marks a missing value.</p>

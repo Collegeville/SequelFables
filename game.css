@@ -95,6 +95,8 @@
 
 /* The data: small tables, side by side when there is room. */
 .sq-data { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.sq-result { margin-top: 12px; }
+.sq-result caption { color: var(--accent); }
 .sq-table-wrap { max-width: 100%; overflow-x: auto; }
 .sq-table { border-collapse: collapse; font-size: 0.88rem; background: var(--surface); }
 .sq-table caption { caption-side: top; text-align: left; font: 600 0.85rem var(--mono); padding: 0 0 4px; color: var(--ink); }

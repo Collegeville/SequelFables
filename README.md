@@ -20,6 +20,7 @@ Each day shows one to three small tables (every row, with missing values as a gr
 | Which rows? | Pick its result from three or four small tables. The question says whether order matters. |
 | Tap the line | Given what the query was *meant* to do, in plain words, tap the line that keeps it from doing that. |
 | Which query? | Given a question in plain words, pick the query that answers it from three or four that look alike. |
+| Which query made this? | Given a result, pick the query that returned it from three or four that look alike: reading data someone else's SQL produced and working back to the query. |
 | Does it answer? | An AI assistant wrote a query for a request: tap the line that is off, or "It answers the request" (Saturday and the capstone; about one in five is right as written). |
 
 ## The weekly ramp
@@ -41,6 +42,7 @@ Each day shows one to three small tables (every row, with missing values as a gr
 - **Two engines:** every query runs in **SQLite** (Python's `sqlite3`) and in **DuckDB**, and a result is used only when both agree. This keeps the puzzles to standard SQL that behaves the same in common databases. It catches real differences: `7 / 2` is 3 in SQLite and 3.5 in DuckDB, and SQLite's LIKE ignores case while DuckDB's doesn't.
 - **Wrong answers come from real wrong queries:** each wrong count or result table is the actual output of a mistaken query (INNER for LEFT, `=` for `IS`, a dropped parenthesis, a join condition comparing a column with itself, WHERE for HAVING). The bank keeps the name of each mistake and the query itself, so explanations can say "this is what you'd get if…" and the tests can run it again.
 - **Every choice is different:** no two results, counts or queries in a question are the same, and none equals the right one.
+- **Which query made this?** The answer is the only choice that returns the result shown, in both engines. It opens a day only in place of a "how many" or "which rows" question (its result would answer those), on days that go on to tap a line. Its choices then leave out the meant query and anything differing only on the culprit line, and a mistake built on the meant query has the culprit line put back as shown, so nothing gives the fix away. From Monday 2026-12-07 it opens Friday's `count-star-left` and Saturday's `top-per-group` days; the other templates' mistakes are mostly the fix itself.
 - **Tap-the-line answers are checked:** fixing the tapped line gives what was meant, and no other line's fix does. For every other line the builder tries the usual small changes (each comparison flipped, AND for OR, LEFT JOIN for JOIN, IS NULL, DISTINCT, a column pointed at another table, the line deleted), and runs each one.
 - **Order:** results are compared as unordered sets of rows unless the query ends with ORDER BY. A sorted query is used only when its sort key has no ties (checked on the result before LIMIT), so its order is fully determined.
 
@@ -58,9 +60,9 @@ Enforced by the builder and the tests (from ScaleFables issues #5 and #24):
 
 ## The bank
 
-`node tools/build-bank.js` (about 10 seconds) writes `puzzles/bank.js`: daily puzzles from launch day through 13 full weeks, and 105 Unlimited questions, 15 for each day of the week. The spec asked for four weeks and about 60; the extra matches the family's standards (13 weeks of runway and at least 100 Unlimited puzzles), and costs nothing since every puzzle is generated and checked. The game launched on Friday 2026-12-04, so its first week is that Friday, Saturday and the Sunday capstone; full weeks follow from Monday 2026-12-07.
+`node tools/build-bank.js` (about 10 seconds) writes `puzzles/bank.js`: daily puzzles from launch day through 13 full weeks, and 140 Unlimited questions: 15 for each day of the week, then 5 "Which query made this?" for each day, added after the first edition so its numbers stay as they were. The spec asked for four weeks and about 60; the extra matches the family's standards (13 weeks of runway and at least 100 Unlimited puzzles), and costs nothing since every puzzle is generated and checked. The game launched on Friday 2026-12-04, so its first week is that Friday, Saturday and the Sunday capstone; full weeks follow from Monday 2026-12-07.
 
-Puzzle versions go up only when a puzzle's content changes, and `test/fixtures/bank-v1.json` pins the first edition, so later additions can never change a published puzzle. Unlimited has a level picker from Monday to the Sunday capstone, and Skills in Stats tracks each theme.
+Puzzle versions go up only when a puzzle's content changes, and `test/fixtures/bank-v1.json` pins every published puzzle: the daily puzzles played so far (re-pinned to 2026-12-04 and 05 when "Which query made this?" changed days not yet published) and the first edition's 105 Unlimited puzzles, so later additions can never change a published puzzle. Unlimited has a level picker from Monday to the Sunday capstone, and Skills in Stats tracks each theme.
 
 The builder needs DuckDB for Python once: `python3 -m pip install duckdb`.
 
@@ -74,7 +76,7 @@ As for ScaleFables: `.github/workflows/publish.yml` installs DuckDB, tests, buil
 
 ## Tests
 
-`npm test` (Node 20 or later, python3 and DuckDB): the runner keeps only results both engines agree on and refuses a sort with ties; the committed bank is what the builder makes; the first edition is unchanged; the bank passes the core checks with the weekly ramp; every answer and every wrong choice is run again in both engines and matches; every tap-the-line answer is the only line whose fix works; the clarity rules above; and the published site holds only puzzles through today.
+`npm test` (Node 20 or later, python3 and DuckDB): the runner keeps only results both engines agree on and refuses a sort with ties; the committed bank is what the builder makes; the published puzzles are unchanged; the bank passes the core checks with the weekly ramp; every answer and every wrong choice is run again in both engines and matches; every tap-the-line answer is the only line whose fix works; the clarity rules above; and the published site holds only puzzles through today.
 
 ## Icon
 

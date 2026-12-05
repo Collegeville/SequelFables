@@ -7786,8 +7786,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0022a",
      "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
+     "kind": "source",
+     "label": "Which query made this?",
      "context": {
       "tables": [
        {
@@ -7865,18 +7865,7 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "quantity is how many items are in the order."
       ],
-      "query": [
-       "SELECT c.customer_name,",
-       "       COUNT(*) AS orders",
-       "FROM customers AS c",
-       "LEFT JOIN orders AS o",
-       "  ON o.customer_id = c.customer_id",
-       "GROUP BY c.customer_name"
-      ]
-     },
-     "prompt": "Which result does this query return? Order doesn't matter.",
-     "choices": [
-      {
+      "result": {
        "columns": [
         "customer_name",
         "orders"
@@ -7884,120 +7873,60 @@ window.SEQUELFABLES_BANK = {
        "rows": [
         [
          "Eli",
-         5
+         2
         ],
         [
          "Hal",
-         5
+         2
         ],
         [
          "Kai",
-         5
+         1
         ],
         [
          "Wes",
-         5
+         1
         ]
-       ],
-       "mutation": "self-match",
-       "source": [
+       ]
+      }
+     },
+     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+     "choices": [
+      {
+       "lines": [
         "SELECT c.customer_name,",
         "       COUNT(*) AS orders",
         "FROM customers AS c",
         "LEFT JOIN orders AS o",
         "  ON o.customer_id = o.customer_id",
         "GROUP BY c.customer_name"
+       ],
+       "mutation": "self-match"
+      },
+      {
+       "lines": [
+        "SELECT c.customer_name,",
+        "       COUNT(*) AS orders",
+        "FROM customers AS c",
+        "LEFT JOIN orders AS o",
+        "  ON o.customer_id = c.customer_id",
+        "GROUP BY c.customer_name"
        ]
       },
       {
-       "columns": [
-        "customer_name",
-        "orders"
-       ],
-       "rows": [
-        [
-         "Eli",
-         2
-        ],
-        [
-         "Hal",
-         2
-        ],
-        [
-         "Kai",
-         1
-        ]
-       ],
-       "mutation": "INNER",
-       "source": [
+       "lines": [
         "SELECT c.customer_name,",
         "       COUNT(*) AS orders",
         "FROM customers AS c",
         "JOIN orders AS o",
         "  ON o.customer_id = c.customer_id",
         "GROUP BY c.customer_name"
-       ]
-      },
-      {
-       "columns": [
-        "customer_name",
-        "orders"
        ],
-       "rows": [
-        [
-         "Eli",
-         2
-        ],
-        [
-         "Hal",
-         2
-        ],
-        [
-         "Kai",
-         1
-        ],
-        [
-         "Wes",
-         1
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "customer_name",
-        "orders"
-       ],
-       "rows": [
-        [
-         "Eli",
-         2
-        ],
-        [
-         "Hal",
-         2
-        ],
-        [
-         "Kai",
-         1
-        ],
-        [
-         "Wes",
-         0
-        ]
-       ],
-       "mutation": "COUNT(col)",
-       "source": [
-        "SELECT c.customer_name,",
-        "       COUNT(o.order_id) AS orders",
-        "FROM customers AS c",
-        "LEFT JOIN orders AS o",
-        "  ON o.customer_id = c.customer_id",
-        "GROUP BY c.customer_name"
-       ]
+       "mutation": "INNER"
       }
      ],
-     "answer": 2,
-     "explanation": "Run: it returns 4 rows. The others are what you'd get with the join condition comparing a column to itself; with an inner JOIN, which drops the customers with none; or with COUNT(o.order_id), as meant.",
+     "answer": 1,
+     "explanation": "Run: query B returns 4 rows, the result shown. Query A is what you'd get with the join condition comparing a column to itself (4 rows). Query C is what you'd get with an inner JOIN, which drops the customers with none (3 rows).",
      "concept": "grouping"
     },
     {
@@ -8125,8 +8054,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0023a",
      "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
+     "kind": "source",
+     "label": "Which query made this?",
      "context": {
       "tables": [
        {
@@ -8217,23 +8146,7 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "hours is class time each week."
       ],
-      "query": [
-       "WITH ranked AS (",
-       "  SELECT student_id, course, hours,",
-       "         ROW_NUMBER() OVER (",
-       "           PARTITION BY student_id",
-       "           ORDER BY hours ASC",
-       "         ) AS place",
-       "  FROM enrollments",
-       ")",
-       "SELECT student_id, course, hours",
-       "FROM ranked",
-       "WHERE place = 1"
-      ]
-     },
-     "prompt": "Which result does this query return? Order doesn't matter.",
-     "choices": [
-      {
+      "result": {
        "columns": [
         "student_id",
         "course",
@@ -8256,47 +8169,12 @@ window.SEQUELFABLES_BANK = {
          3
         ]
        ]
-      },
+      }
+     },
+     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+     "choices": [
       {
-       "columns": [
-        "student_id",
-        "course",
-        "hours"
-       ],
-       "rows": [
-        [
-         1,
-         "chorus",
-         1
-        ],
-        [
-         1,
-         "chorus",
-         2
-        ],
-        [
-         2,
-         "biology",
-         6
-        ],
-        [
-         2,
-         "botany",
-         4
-        ],
-        [
-         3,
-         "art",
-         3
-        ],
-        [
-         3,
-         "biology",
-         8
-        ]
-       ],
-       "mutation": "place <= 2",
-       "source": [
+       "lines": [
         "WITH ranked AS (",
         "  SELECT student_id, course, hours,",
         "         ROW_NUMBER() OVER (",
@@ -8308,38 +8186,16 @@ window.SEQUELFABLES_BANK = {
         "SELECT student_id, course, hours",
         "FROM ranked",
         "WHERE place <= 2"
-       ]
+       ],
+       "mutation": "place <= 2"
       },
       {
-       "columns": [
-        "student_id",
-        "course",
-        "hours"
-       ],
-       "rows": [
-        [
-         1,
-         "drawing",
-         7
-        ],
-        [
-         2,
-         "biology",
-         6
-        ],
-        [
-         3,
-         "art",
-         9
-        ]
-       ],
-       "mutation": "DESC",
-       "source": [
+       "lines": [
         "WITH ranked AS (",
         "  SELECT student_id, course, hours,",
         "         ROW_NUMBER() OVER (",
         "           PARTITION BY student_id",
-        "           ORDER BY hours DESC",
+        "           ORDER BY hours ASC",
         "         ) AS place",
         "  FROM enrollments",
         ")",
@@ -8349,20 +8205,7 @@ window.SEQUELFABLES_BANK = {
        ]
       },
       {
-       "columns": [
-        "student_id",
-        "course",
-        "hours"
-       ],
-       "rows": [
-        [
-         1,
-         "chorus",
-         1
-        ]
-       ],
-       "mutation": "no PARTITION",
-       "source": [
+       "lines": [
         "WITH ranked AS (",
         "  SELECT student_id, course, hours,",
         "         ROW_NUMBER() OVER (",
@@ -8373,11 +8216,12 @@ window.SEQUELFABLES_BANK = {
         "SELECT student_id, course, hours",
         "FROM ranked",
         "WHERE place = 1"
-       ]
+       ],
+       "mutation": "no PARTITION"
       }
      ],
-     "answer": 0,
-     "explanation": "Run: it returns 3 rows. The others are what you'd get with place <= 2: each student's two smallest; with DESC, as meant; or without PARTITION BY: one row in all, the smallest overall.",
+     "answer": 1,
+     "explanation": "Run: query B returns 3 rows, the result shown. Query A is what you'd get with place <= 2: each student's two smallest (6 rows). Query C is what you'd get without PARTITION BY: one row in all, the smallest overall (one row: student_id 1, course chorus, hours 1).",
      "concept": "subqueries"
     },
     {
@@ -17978,8 +17822,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0050a",
      "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
+     "kind": "source",
+     "label": "Which query made this?",
      "context": {
       "tables": [
        {
@@ -18039,18 +17883,7 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "days is how long the tool was out."
       ],
-      "query": [
-       "SELECT n.neighbor_name,",
-       "       COUNT(*) AS borrows",
-       "FROM neighbors AS n",
-       "LEFT JOIN borrows AS b",
-       "  ON b.neighbor_id = n.neighbor_id",
-       "GROUP BY n.neighbor_name"
-      ]
-     },
-     "prompt": "Which result does this query return? Order doesn't matter.",
-     "choices": [
-      {
+      "result": {
        "columns": [
         "neighbor_name",
         "borrows"
@@ -18073,34 +17906,14 @@ window.SEQUELFABLES_BANK = {
          1
         ]
        ]
-      },
+      }
+     },
+     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+     "choices": [
       {
-       "columns": [
-        "neighbor_name",
-        "borrows"
-       ],
-       "rows": [
-        [
-         "Hana",
-         1
-        ],
-        [
-         "Joel",
-         0
-        ],
-        [
-         "Luis",
-         0
-        ],
-        [
-         "Vera",
-         1
-        ]
-       ],
-       "mutation": "COUNT(col)",
-       "source": [
+       "lines": [
         "SELECT n.neighbor_name,",
-        "       COUNT(b.borrow_id) AS borrows",
+        "       COUNT(*) AS borrows",
         "FROM neighbors AS n",
         "LEFT JOIN borrows AS b",
         "  ON b.neighbor_id = n.neighbor_id",
@@ -18108,66 +17921,30 @@ window.SEQUELFABLES_BANK = {
        ]
       },
       {
-       "columns": [
-        "neighbor_name",
-        "borrows"
-       ],
-       "rows": [
-        [
-         "Hana",
-         1
-        ],
-        [
-         "Vera",
-         1
-        ]
-       ],
-       "mutation": "INNER",
-       "source": [
+       "lines": [
         "SELECT n.neighbor_name,",
         "       COUNT(*) AS borrows",
         "FROM neighbors AS n",
         "JOIN borrows AS b",
         "  ON b.neighbor_id = n.neighbor_id",
         "GROUP BY n.neighbor_name"
-       ]
+       ],
+       "mutation": "INNER"
       },
       {
-       "columns": [
-        "neighbor_name",
-        "borrows"
-       ],
-       "rows": [
-        [
-         "Hana",
-         2
-        ],
-        [
-         "Joel",
-         2
-        ],
-        [
-         "Luis",
-         2
-        ],
-        [
-         "Vera",
-         2
-        ]
-       ],
-       "mutation": "self-match",
-       "source": [
+       "lines": [
         "SELECT n.neighbor_name,",
         "       COUNT(*) AS borrows",
         "FROM neighbors AS n",
         "LEFT JOIN borrows AS b",
         "  ON b.neighbor_id = b.neighbor_id",
         "GROUP BY n.neighbor_name"
-       ]
+       ],
+       "mutation": "self-match"
       }
      ],
      "answer": 0,
-     "explanation": "Run: it returns 4 rows. The others are what you'd get with COUNT(b.borrow_id), as meant; with an inner JOIN, which drops the neighbors with none; or with the join condition comparing a column to itself.",
+     "explanation": "Run: query A returns 4 rows, the result shown. Query B is what you'd get with an inner JOIN, which drops the neighbors with none (2 rows). Query C is what you'd get with the join condition comparing a column to itself (4 rows).",
      "concept": "grouping"
     },
     {
@@ -18277,8 +18054,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0051a",
      "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
+     "kind": "source",
+     "label": "Which query made this?",
      "context": {
       "tables": [
        {
@@ -18369,34 +18146,13 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "quantity is how many items are in the order."
       ],
-      "query": [
-       "WITH ranked AS (",
-       "  SELECT customer_id, item, quantity,",
-       "         ROW_NUMBER() OVER (",
-       "           PARTITION BY customer_id",
-       "           ORDER BY quantity ASC",
-       "         ) AS place",
-       "  FROM orders",
-       ")",
-       "SELECT customer_id, item, quantity",
-       "FROM ranked",
-       "WHERE place = 1"
-      ]
-     },
-     "prompt": "Which result does this query return? Order doesn't matter.",
-     "choices": [
-      {
+      "result": {
        "columns": [
         "customer_id",
         "item",
         "quantity"
        ],
        "rows": [
-        [
-         1,
-         "pie",
-         8
-        ],
         [
          1,
          "scone",
@@ -18408,23 +18164,17 @@ window.SEQUELFABLES_BANK = {
          4
         ],
         [
-         2,
-         "bagel",
-         6
-        ],
-        [
-         3,
-         "cookie",
-         5
-        ],
-        [
          3,
          "muffin",
          1
         ]
-       ],
-       "mutation": "place <= 2",
-       "source": [
+       ]
+      }
+     },
+     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+     "choices": [
+      {
+       "lines": [
         "WITH ranked AS (",
         "  SELECT customer_id, item, quantity,",
         "         ROW_NUMBER() OVER (",
@@ -18436,38 +18186,16 @@ window.SEQUELFABLES_BANK = {
         "SELECT customer_id, item, quantity",
         "FROM ranked",
         "WHERE place <= 2"
-       ]
+       ],
+       "mutation": "place <= 2"
       },
       {
-       "columns": [
-        "customer_id",
-        "item",
-        "quantity"
-       ],
-       "rows": [
-        [
-         1,
-         "pie",
-         8
-        ],
-        [
-         2,
-         "brioche",
-         12
-        ],
-        [
-         3,
-         "cookie",
-         7
-        ]
-       ],
-       "mutation": "DESC",
-       "source": [
+       "lines": [
         "WITH ranked AS (",
         "  SELECT customer_id, item, quantity,",
         "         ROW_NUMBER() OVER (",
         "           PARTITION BY customer_id",
-        "           ORDER BY quantity DESC",
+        "           ORDER BY quantity ASC",
         "         ) AS place",
         "  FROM orders",
         ")",
@@ -18477,44 +18205,7 @@ window.SEQUELFABLES_BANK = {
        ]
       },
       {
-       "columns": [
-        "customer_id",
-        "item",
-        "quantity"
-       ],
-       "rows": [
-        [
-         1,
-         "scone",
-         3
-        ],
-        [
-         2,
-         "bagel",
-         4
-        ],
-        [
-         3,
-         "muffin",
-         1
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "customer_id",
-        "item",
-        "quantity"
-       ],
-       "rows": [
-        [
-         3,
-         "muffin",
-         1
-        ]
-       ],
-       "mutation": "no PARTITION",
-       "source": [
+       "lines": [
         "WITH ranked AS (",
         "  SELECT customer_id, item, quantity,",
         "         ROW_NUMBER() OVER (",
@@ -18525,11 +18216,12 @@ window.SEQUELFABLES_BANK = {
         "SELECT customer_id, item, quantity",
         "FROM ranked",
         "WHERE place = 1"
-       ]
+       ],
+       "mutation": "no PARTITION"
       }
      ],
-     "answer": 2,
-     "explanation": "Run: it returns 3 rows. The others are what you'd get with place <= 2: each customer's two smallest; with DESC, as meant; or without PARTITION BY: one row in all, the smallest overall.",
+     "answer": 1,
+     "explanation": "Run: query B returns 3 rows, the result shown. Query A is what you'd get with place <= 2: each customer's two smallest (6 rows). Query C is what you'd get without PARTITION BY: one row in all, the smallest overall (one row: customer_id 3, item muffin, quantity 1).",
      "concept": "subqueries"
     },
     {
@@ -28219,8 +27911,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0078a",
      "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
+     "kind": "source",
+     "label": "Which query made this?",
      "context": {
       "tables": [
        {
@@ -28297,18 +27989,7 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "quantity is how many items are in the order."
       ],
-      "query": [
-       "SELECT c.customer_name,",
-       "       COUNT(*) AS orders",
-       "FROM customers AS c",
-       "LEFT JOIN orders AS o",
-       "  ON o.customer_id = c.customer_id",
-       "GROUP BY c.customer_name"
-      ]
-     },
-     "prompt": "Which result does this query return? Order doesn't matter.",
-     "choices": [
-      {
+      "result": {
        "columns": [
         "customer_name",
         "orders"
@@ -28325,127 +28006,55 @@ window.SEQUELFABLES_BANK = {
         [
          "Otto",
          1
-        ],
-        [
-         "Rhea",
-         1
-        ]
-       ],
-       "mutation": "INNER",
-       "source": [
-        "SELECT c.customer_name,",
-        "       COUNT(*) AS orders",
-        "FROM customers AS c",
-        "JOIN orders AS o",
-        "  ON o.customer_id = c.customer_id",
-        "GROUP BY c.customer_name"
-       ]
-      },
-      {
-       "columns": [
-        "customer_name",
-        "orders"
-       ],
-       "rows": [
-        [
-         "Kira",
-         4
-        ],
-        [
-         "Maya",
-         4
-        ],
-        [
-         "Otto",
-         4
         ],
         [
          "Pax",
-         4
+         1
         ],
         [
          "Rhea",
-         4
+         1
         ]
-       ],
-       "mutation": "self-match",
-       "source": [
+       ]
+      }
+     },
+     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+     "choices": [
+      {
+       "lines": [
         "SELECT c.customer_name,",
         "       COUNT(*) AS orders",
         "FROM customers AS c",
         "LEFT JOIN orders AS o",
         "  ON o.customer_id = o.customer_id",
         "GROUP BY c.customer_name"
-       ]
+       ],
+       "mutation": "self-match"
       },
       {
-       "columns": [
-        "customer_name",
-        "orders"
-       ],
-       "rows": [
-        [
-         "Kira",
-         1
-        ],
-        [
-         "Maya",
-         1
-        ],
-        [
-         "Otto",
-         1
-        ],
-        [
-         "Pax",
-         1
-        ],
-        [
-         "Rhea",
-         1
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "customer_name",
-        "orders"
-       ],
-       "rows": [
-        [
-         "Kira",
-         1
-        ],
-        [
-         "Maya",
-         1
-        ],
-        [
-         "Otto",
-         1
-        ],
-        [
-         "Pax",
-         0
-        ],
-        [
-         "Rhea",
-         1
-        ]
-       ],
-       "mutation": "COUNT(col)",
-       "source": [
+       "lines": [
         "SELECT c.customer_name,",
-        "       COUNT(o.order_id) AS orders",
+        "       COUNT(*) AS orders",
         "FROM customers AS c",
         "LEFT JOIN orders AS o",
         "  ON o.customer_id = c.customer_id",
         "GROUP BY c.customer_name"
        ]
+      },
+      {
+       "lines": [
+        "SELECT c.customer_name,",
+        "       COUNT(*) AS orders",
+        "FROM customers AS c",
+        "JOIN orders AS o",
+        "  ON o.customer_id = c.customer_id",
+        "GROUP BY c.customer_name"
+       ],
+       "mutation": "INNER"
       }
      ],
-     "answer": 2,
-     "explanation": "Run: it returns 5 rows. The others are what you'd get with an inner JOIN, which drops the customers with none; with the join condition comparing a column to itself; or with COUNT(o.order_id), as meant.",
+     "answer": 1,
+     "explanation": "Run: query B returns 5 rows, the result shown. Query A is what you'd get with the join condition comparing a column to itself (5 rows). Query C is what you'd get with an inner JOIN, which drops the customers with none (4 rows).",
      "concept": "grouping"
     },
     {
@@ -28572,8 +28181,8 @@ window.SEQUELFABLES_BANK = {
     {
      "id": "sq-d-0079a",
      "maxAttempts": 2,
-     "kind": "rows",
-     "label": "Which rows",
+     "kind": "source",
+     "label": "Which query made this?",
      "context": {
       "tables": [
        {
@@ -28665,23 +28274,7 @@ window.SEQUELFABLES_BANK = {
        "station is where the rental started.",
        "minutes is how long the bike was out."
       ],
-      "query": [
-       "WITH ranked AS (",
-       "  SELECT rider_id, station, minutes,",
-       "         ROW_NUMBER() OVER (",
-       "           PARTITION BY rider_id",
-       "           ORDER BY minutes ASC",
-       "         ) AS place",
-       "  FROM rentals",
-       ")",
-       "SELECT rider_id, station, minutes",
-       "FROM ranked",
-       "WHERE place = 1"
-      ]
-     },
-     "prompt": "Which result does this query return? Order doesn't matter.",
-     "choices": [
-      {
+      "result": {
        "columns": [
         "rider_id",
         "station",
@@ -28692,43 +28285,6 @@ window.SEQUELFABLES_BANK = {
          1,
          "Hilltop",
          12
-        ]
-       ],
-       "mutation": "no PARTITION",
-       "source": [
-        "WITH ranked AS (",
-        "  SELECT rider_id, station, minutes,",
-        "         ROW_NUMBER() OVER (",
-        "           ORDER BY minutes ASC",
-        "         ) AS place",
-        "  FROM rentals",
-        ")",
-        "SELECT rider_id, station, minutes",
-        "FROM ranked",
-        "WHERE place = 1"
-       ]
-      },
-      {
-       "columns": [
-        "rider_id",
-        "station",
-        "minutes"
-       ],
-       "rows": [
-        [
-         1,
-         "Hilltop",
-         12
-        ],
-        [
-         1,
-         "Park Row",
-         53
-        ],
-        [
-         2,
-         "Mill St",
-         47
         ],
         [
          2,
@@ -28739,15 +28295,14 @@ window.SEQUELFABLES_BANK = {
          3,
          "Hilltop",
          16
-        ],
-        [
-         3,
-         "Park Row",
-         60
         ]
-       ],
-       "mutation": "place <= 2",
-       "source": [
+       ]
+      }
+     },
+     "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+     "choices": [
+      {
+       "lines": [
         "WITH ranked AS (",
         "  SELECT rider_id, station, minutes,",
         "         ROW_NUMBER() OVER (",
@@ -28759,62 +28314,16 @@ window.SEQUELFABLES_BANK = {
         "SELECT rider_id, station, minutes",
         "FROM ranked",
         "WHERE place <= 2"
-       ]
+       ],
+       "mutation": "place <= 2"
       },
       {
-       "columns": [
-        "rider_id",
-        "station",
-        "minutes"
-       ],
-       "rows": [
-        [
-         1,
-         "Hilltop",
-         12
-        ],
-        [
-         2,
-         "Riverside",
-         36
-        ],
-        [
-         3,
-         "Hilltop",
-         16
-        ]
-       ]
-      },
-      {
-       "columns": [
-        "rider_id",
-        "station",
-        "minutes"
-       ],
-       "rows": [
-        [
-         1,
-         "Park Row",
-         58
-        ],
-        [
-         2,
-         "Mill St",
-         47
-        ],
-        [
-         3,
-         "Riverside",
-         74
-        ]
-       ],
-       "mutation": "DESC",
-       "source": [
+       "lines": [
         "WITH ranked AS (",
         "  SELECT rider_id, station, minutes,",
         "         ROW_NUMBER() OVER (",
         "           PARTITION BY rider_id",
-        "           ORDER BY minutes DESC",
+        "           ORDER BY minutes ASC",
         "         ) AS place",
         "  FROM rentals",
         ")",
@@ -28822,10 +28331,25 @@ window.SEQUELFABLES_BANK = {
         "FROM ranked",
         "WHERE place = 1"
        ]
+      },
+      {
+       "lines": [
+        "WITH ranked AS (",
+        "  SELECT rider_id, station, minutes,",
+        "         ROW_NUMBER() OVER (",
+        "           ORDER BY minutes ASC",
+        "         ) AS place",
+        "  FROM rentals",
+        ")",
+        "SELECT rider_id, station, minutes",
+        "FROM ranked",
+        "WHERE place = 1"
+       ],
+       "mutation": "no PARTITION"
       }
      ],
-     "answer": 2,
-     "explanation": "Run: it returns 3 rows. The others are what you'd get without PARTITION BY: one row in all, the smallest overall; with place <= 2: each rider's two smallest; or with DESC, as meant.",
+     "answer": 1,
+     "explanation": "Run: query B returns 3 rows, the result shown. Query A is what you'd get with place <= 2: each rider's two smallest (6 rows). Query C is what you'd get without PARTITION BY: one row in all, the smallest overall (one row: rider_id 1, station Hilltop, minutes 12).",
      "concept": "subqueries"
     },
     {
@@ -50484,6 +50008,5385 @@ window.SEQUELFABLES_BANK = {
    "explanation": "It answers the request. Run: it returns 3 rows, the ones asked for.",
    "moral": "When a step joins two lists to one row, count with DISTINCT or you count the pairs.",
    "serial": 105,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0106",
+   "maxAttempts": 2,
+   "concept": "basics",
+   "level": 1,
+   "difficulty": 1,
+   "scenario": "top-three",
+   "dataset": "tools",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "borrows",
+      "columns": [
+       "borrow_id",
+       "neighbor_name",
+       "tool",
+       "days"
+      ],
+      "rows": [
+       [
+        101,
+        "Yara",
+        "stapler",
+        5
+       ],
+       [
+        102,
+        "Cy",
+        "ladder",
+        7
+       ],
+       [
+        103,
+        "Hal",
+        "saw",
+        4
+       ],
+       [
+        104,
+        "Ines",
+        "ladder",
+        3
+       ],
+       [
+        105,
+        "Ugo",
+        "drill",
+        12
+       ],
+       [
+        106,
+        "Nia",
+        "ladder",
+        14
+       ],
+       [
+        107,
+        "Uma",
+        "sander",
+        9
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days is how long the tool was out."
+    ],
+    "result": {
+     "columns": [
+      "neighbor_name",
+      "days"
+     ],
+     "rows": [
+      [
+       "Nia",
+       14
+      ],
+      [
+       "Ugo",
+       12
+      ],
+      [
+       "Uma",
+       9
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order matters: the rows are shown in the order it returned them.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT neighbor_name, days",
+      "FROM borrows",
+      "ORDER BY days DESC",
+      "LIMIT 3"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT neighbor_name, days",
+      "FROM borrows",
+      "ORDER BY neighbor_name",
+      "LIMIT 3"
+     ],
+     "mutation": "sorted by name"
+    },
+    {
+     "lines": [
+      "SELECT neighbor_name, days",
+      "FROM borrows",
+      "ORDER BY days ASC",
+      "LIMIT 3"
+     ],
+     "mutation": "ASC for DESC"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns 3 rows, the result shown. Query B is what you'd get sorting by name: the first three alphabetically (3 rows). Query C is what you'd get with ASC: the three smallest (3 rows).",
+   "moral": "LIMIT keeps the first rows after sorting, so the sort decides which rows survive.",
+   "serial": 106,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0107",
+   "maxAttempts": 2,
+   "concept": "basics",
+   "level": 1,
+   "difficulty": 1,
+   "scenario": "filter-sort",
+   "dataset": "garden",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "harvests",
+      "columns": [
+       "harvest_id",
+       "gardener_name",
+       "crop",
+       "kilograms"
+      ],
+      "rows": [
+       [
+        101,
+        "Ines",
+        "tomatoes",
+        13
+       ],
+       [
+        102,
+        "Ivy",
+        "kale",
+        12
+       ],
+       [
+        103,
+        "Zane",
+        "carrots",
+        5
+       ],
+       [
+        104,
+        "Vic",
+        "peas",
+        2
+       ],
+       [
+        105,
+        "Eli",
+        "carrots",
+        14
+       ],
+       [
+        106,
+        "Ava",
+        "leeks",
+        7
+       ],
+       [
+        107,
+        "Pax",
+        "tomatoes",
+        19
+       ],
+       [
+        108,
+        "Nia",
+        "beets",
+        10
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "kilograms is the weight of the harvest."
+    ],
+    "result": {
+     "columns": [
+      "gardener_name",
+      "crop"
+     ],
+     "rows": [
+      [
+       "Ines",
+       "tomatoes"
+      ],
+      [
+       "Pax",
+       "tomatoes"
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order matters: the rows are shown in the order it returned them.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT gardener_name, crop",
+      "FROM harvests",
+      "ORDER BY gardener_name"
+     ],
+     "mutation": "no WHERE"
+    },
+    {
+     "lines": [
+      "SELECT gardener_name, crop",
+      "FROM harvests",
+      "WHERE crop = 'tomatoes'",
+      "ORDER BY gardener_name DESC"
+     ],
+     "mutation": "DESC"
+    },
+    {
+     "lines": [
+      "SELECT gardener_name, crop",
+      "FROM harvests",
+      "WHERE crop = 'tomatoes'",
+      "ORDER BY gardener_name"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT gardener_name, crop",
+      "FROM harvests",
+      "WHERE crop <> 'tomatoes'",
+      "ORDER BY gardener_name"
+     ],
+     "mutation": "<> for ="
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: query C returns 2 rows, the result shown. Query A is what you'd get without the WHERE line: every row (8 rows). Query B is what you'd get with DESC: the same rows, Z to A (2 rows). Query D is what you'd get with <> instead of =: every other row (6 rows).",
+   "moral": "WHERE decides which rows; ORDER BY only decides their order.",
+   "serial": 107,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0108",
+   "maxAttempts": 2,
+   "concept": "basics",
+   "level": 1,
+   "difficulty": 1,
+   "scenario": "cap-then-sort",
+   "dataset": "bakery",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "orders",
+      "columns": [
+       "order_id",
+       "customer_name",
+       "item",
+       "quantity"
+      ],
+      "rows": [
+       [
+        101,
+        "Gil",
+        "bagel",
+        4
+       ],
+       [
+        102,
+        "Farah",
+        "pie",
+        11
+       ],
+       [
+        103,
+        "Kira",
+        "bagel",
+        2
+       ],
+       [
+        104,
+        "Maya",
+        "muffin",
+        8
+       ],
+       [
+        105,
+        "Zoe",
+        "bagel",
+        5
+       ],
+       [
+        106,
+        "Zane",
+        "muffin",
+        6
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "quantity is how many items are in the order."
+    ],
+    "result": {
+     "columns": [
+      "customer_name",
+      "quantity"
+     ],
+     "rows": [
+      [
+       "Zane",
+       6
+      ],
+      [
+       "Zoe",
+       5
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order matters: the rows are shown in the order it returned them.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT customer_name, quantity",
+      "FROM orders",
+      "WHERE quantity <= 6",
+      "ORDER BY quantity ASC",
+      "LIMIT 2"
+     ],
+     "mutation": "ASC for DESC"
+    },
+    {
+     "lines": [
+      "SELECT customer_name, quantity",
+      "FROM orders",
+      "WHERE quantity < 6",
+      "ORDER BY quantity DESC",
+      "LIMIT 2"
+     ],
+     "mutation": "< for <="
+    },
+    {
+     "lines": [
+      "SELECT customer_name, quantity",
+      "FROM orders",
+      "WHERE quantity <= 6",
+      "ORDER BY quantity DESC",
+      "LIMIT 2"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT customer_name, quantity",
+      "FROM orders",
+      "WHERE quantity <= 6",
+      "ORDER BY quantity DESC"
+     ],
+     "mutation": "no LIMIT"
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: query C returns 2 rows, the result shown. Query A is what you'd get with ASC: the two smallest (2 rows). Query B is what you'd get with < instead of <=, which leaves out the order of exactly 6 (2 rows). Query D is what you'd get without LIMIT: every row that passes the WHERE (4 rows).",
+   "moral": "WHERE filters first, ORDER BY sorts what is left, and LIMIT keeps the top of that.",
+   "serial": 108,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0109",
+   "maxAttempts": 2,
+   "concept": "basics",
+   "level": 1,
+   "difficulty": 1,
+   "scenario": "boundary",
+   "dataset": "library",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "loans",
+      "columns": [
+       "loan_id",
+       "member_name",
+       "book_title",
+       "days_out"
+      ],
+      "rows": [
+       [
+        101,
+        "Ike",
+        "The Salt Road",
+        21
+       ],
+       [
+        102,
+        "Ava",
+        "Small Engines",
+        26
+       ],
+       [
+        103,
+        "Joel",
+        "The Salt Road",
+        17
+       ],
+       [
+        104,
+        "Zoe",
+        "The Salt Road",
+        16
+       ],
+       [
+        105,
+        "Dev",
+        "Lamplight",
+        5
+       ],
+       [
+        106,
+        "Pia",
+        "A Map of Winter",
+        11
+       ],
+       [
+        107,
+        "Uma",
+        "River of Lamps",
+        2
+       ],
+       [
+        108,
+        "Ugo",
+        "A Map of Winter",
+        15
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days_out is how many days the book was out."
+    ],
+    "result": {
+     "columns": [
+      "member_name",
+      "days_out"
+     ],
+     "rows": [
+      [
+       "Ava",
+       26
+      ],
+      [
+       "Ike",
+       21
+      ],
+      [
+       "Joel",
+       17
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order matters: the rows are shown in the order it returned them.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT member_name, days_out",
+      "FROM loans",
+      "WHERE days_out >= 17",
+      "ORDER BY days_out DESC"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT member_name, days_out",
+      "FROM loans",
+      "WHERE days_out > 17",
+      "ORDER BY days_out DESC"
+     ],
+     "mutation": "> for >="
+    },
+    {
+     "lines": [
+      "SELECT member_name, days_out",
+      "FROM loans",
+      "WHERE days_out >= 17",
+      "ORDER BY days_out ASC"
+     ],
+     "mutation": "ASC for DESC"
+    },
+    {
+     "lines": [
+      "SELECT member_name, days_out",
+      "FROM loans",
+      "WHERE days_out < 17",
+      "ORDER BY days_out DESC"
+     ],
+     "mutation": "< for >="
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns 3 rows, the result shown. Query B is what you'd get with > instead of >=, which leaves out the loan of exactly 17 (2 rows). Query C is what you'd get with ASC instead of DESC, smallest first (3 rows). Query D is what you'd get with the comparison turned around (<) (5 rows).",
+   "moral": "Check the boundary: > and >= differ by exactly the rows on the line.",
+   "serial": 109,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0110",
+   "maxAttempts": 2,
+   "concept": "basics",
+   "level": 1,
+   "difficulty": 1,
+   "scenario": "top-three",
+   "dataset": "bikes",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "rentals",
+      "columns": [
+       "rental_id",
+       "rider_name",
+       "station",
+       "minutes"
+      ],
+      "rows": [
+       [
+        101,
+        "Rosa",
+        "Riverside",
+        39
+       ],
+       [
+        102,
+        "Kai",
+        "Depot",
+        89
+       ],
+       [
+        103,
+        "Vic",
+        "Market",
+        82
+       ],
+       [
+        104,
+        "Hal",
+        "Mill St",
+        80
+       ],
+       [
+        105,
+        "Ben",
+        "Park Gate",
+        60
+       ],
+       [
+        106,
+        "Ava",
+        "Park Row",
+        54
+       ],
+       [
+        107,
+        "Farah",
+        "Riverside",
+        47
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "station is where the rental started.",
+     "minutes is how long the bike was out."
+    ],
+    "result": {
+     "columns": [
+      "rider_name",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "Kai",
+       89
+      ],
+      [
+       "Vic",
+       82
+      ],
+      [
+       "Hal",
+       80
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order matters: the rows are shown in the order it returned them.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT rider_name, minutes",
+      "FROM rentals",
+      "ORDER BY minutes ASC",
+      "LIMIT 3"
+     ],
+     "mutation": "ASC for DESC"
+    },
+    {
+     "lines": [
+      "SELECT rider_name, minutes",
+      "FROM rentals",
+      "ORDER BY minutes DESC",
+      "LIMIT 3"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT rider_name, minutes",
+      "FROM rentals",
+      "ORDER BY rider_name",
+      "LIMIT 3"
+     ],
+     "mutation": "sorted by name"
+    }
+   ],
+   "answer": 1,
+   "explanation": "Run: query B returns 3 rows, the result shown. Query A is what you'd get with ASC: the three smallest (3 rows). Query C is what you'd get sorting by name: the first three alphabetically (3 rows).",
+   "moral": "LIMIT keeps the first rows after sorting, so the sort decides which rows survive.",
+   "serial": 110,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0111",
+   "maxAttempts": 2,
+   "concept": "conditions",
+   "level": 2,
+   "difficulty": 2,
+   "scenario": "like",
+   "dataset": "garden",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "harvests",
+      "columns": [
+       "harvest_id",
+       "gardener_name",
+       "crop",
+       "kilograms"
+      ],
+      "rows": [
+       [
+        101,
+        "Hana",
+        "squash",
+        18
+       ],
+       [
+        102,
+        "Zoe",
+        "squash",
+        15
+       ],
+       [
+        103,
+        "Rhea",
+        "tomatoes",
+        8
+       ],
+       [
+        104,
+        "Omar",
+        "carrots",
+        4
+       ],
+       [
+        105,
+        "Ava",
+        "carrots",
+        14
+       ],
+       [
+        106,
+        "Gil",
+        "peas",
+        17
+       ],
+       [
+        107,
+        "Joel",
+        "carrots",
+        5
+       ],
+       [
+        108,
+        "Vic",
+        "peas",
+        19
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "kilograms is the weight of the harvest."
+    ],
+    "result": {
+     "columns": [
+      "gardener_name",
+      "crop"
+     ],
+     "rows": [
+      [
+       "Rhea",
+       "tomatoes"
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT gardener_name, crop",
+      "FROM harvests",
+      "WHERE crop = 't'"
+     ],
+     "mutation": "= p"
+    },
+    {
+     "lines": [
+      "SELECT gardener_name, crop",
+      "FROM harvests",
+      "WHERE crop LIKE '%t'"
+     ],
+     "mutation": "%p"
+    },
+    {
+     "lines": [
+      "SELECT gardener_name, crop",
+      "FROM harvests",
+      "WHERE crop LIKE 't%'"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT gardener_name, crop",
+      "FROM harvests",
+      "WHERE crop LIKE '%t%'"
+     ],
+     "mutation": "%p%"
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: query C returns one row: gardener_name Rhea, crop tomatoes, the result shown. Query A is what you'd get with = 't', which needs the whole value to be \"t\" (no rows). Query B is what you'd get with '%t', which finds values ending in \"t\" (no rows). Query D is what you'd get with '%t%', which finds \"t\" anywhere (4 rows).",
+   "moral": "In LIKE, % stands for any run of characters: 'b%' starts with b, '%b%' has a b anywhere.",
+   "serial": 111,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0112",
+   "maxAttempts": 2,
+   "concept": "conditions",
+   "level": 2,
+   "difficulty": 2,
+   "scenario": "distinct-in",
+   "dataset": "bakery",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "orders",
+      "columns": [
+       "order_id",
+       "customer_name",
+       "item",
+       "quantity"
+      ],
+      "rows": [
+       [
+        101,
+        "Ike",
+        "bread",
+        3
+       ],
+       [
+        102,
+        "Dev",
+        "bagel",
+        5
+       ],
+       [
+        103,
+        "Ivy",
+        "brioche",
+        3
+       ],
+       [
+        104,
+        "Cy",
+        "brioche",
+        3
+       ],
+       [
+        105,
+        "Dev",
+        "bagel",
+        7
+       ],
+       [
+        106,
+        "Ike",
+        "bread",
+        2
+       ],
+       [
+        107,
+        "Dev",
+        "rye loaf",
+        1
+       ],
+       [
+        108,
+        "Cy",
+        "bagel",
+        7
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "quantity is how many items are in the order."
+    ],
+    "result": {
+     "columns": [
+      "customer_name"
+     ],
+     "rows": [
+      [
+       "Dev"
+      ],
+      [
+       "Ike"
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT DISTINCT customer_name",
+      "FROM orders",
+      "WHERE item IN ('rye loaf', 'bread')"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT DISTINCT customer_name",
+      "FROM orders",
+      "WHERE item IN ('rye loaf')"
+     ],
+     "mutation": "one value"
+    },
+    {
+     "lines": [
+      "SELECT DISTINCT customer_name",
+      "FROM orders",
+      "WHERE item NOT IN ('rye loaf', 'bread')"
+     ],
+     "mutation": "NOT IN"
+    },
+    {
+     "lines": [
+      "SELECT customer_name",
+      "FROM orders",
+      "WHERE item IN ('rye loaf', 'bread')"
+     ],
+     "mutation": "no DISTINCT"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns 2 rows, the result shown. Query B is what you'd get with only 'rye loaf' in the list (one row: customer_name Dev). Query C is what you'd get with NOT IN: the names on the other rows (3 rows). Query D is what you'd get without DISTINCT: one row per matching row, so names repeat (3 rows).",
+   "moral": "DISTINCT removes repeated rows, so it counts people, not their rows.",
+   "serial": 112,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0113",
+   "maxAttempts": 2,
+   "concept": "conditions",
+   "level": 2,
+   "difficulty": 2,
+   "scenario": "and-or",
+   "dataset": "library",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "loans",
+      "columns": [
+       "loan_id",
+       "member_name",
+       "book_title",
+       "days_out"
+      ],
+      "rows": [
+       [
+        101,
+        "Wren",
+        "Paper Kites",
+        17
+       ],
+       [
+        102,
+        "Vic",
+        "Small Engines",
+        5
+       ],
+       [
+        103,
+        "Cleo",
+        "Paper Moons",
+        28
+       ],
+       [
+        104,
+        "Ava",
+        "North Wind",
+        15
+       ],
+       [
+        105,
+        "Fern",
+        "The Salt Road",
+        23
+       ],
+       [
+        106,
+        "Uma",
+        "Paper Kites",
+        30
+       ],
+       [
+        107,
+        "Ava",
+        "Lamplight",
+        25
+       ],
+       [
+        108,
+        "Cleo",
+        "North Wind",
+        16
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days_out is how many days the book was out."
+    ],
+    "result": {
+     "columns": [
+      "member_name",
+      "book_title",
+      "days_out"
+     ],
+     "rows": [
+      [
+       "Ava",
+       "North Wind",
+       15
+      ],
+      [
+       "Cleo",
+       "North Wind",
+       16
+      ],
+      [
+       "Vic",
+       "Small Engines",
+       5
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT member_name, book_title, days_out",
+      "FROM loans",
+      "WHERE book_title = 'Small Engines' AND book_title = 'North Wind' AND days_out > 8"
+     ],
+     "mutation": "all AND"
+    },
+    {
+     "lines": [
+      "SELECT member_name, book_title, days_out",
+      "FROM loans",
+      "WHERE (book_title = 'Small Engines' OR book_title = 'North Wind') AND days_out > 8"
+     ],
+     "mutation": "parenthesized"
+    },
+    {
+     "lines": [
+      "SELECT member_name, book_title, days_out",
+      "FROM loans",
+      "WHERE book_title = 'Small Engines' OR book_title = 'North Wind' OR days_out > 8"
+     ],
+     "mutation": "all OR"
+    },
+    {
+     "lines": [
+      "SELECT member_name, book_title, days_out",
+      "FROM loans",
+      "WHERE book_title = 'Small Engines' OR book_title = 'North Wind' AND days_out > 8"
+     ]
+    }
+   ],
+   "answer": 3,
+   "explanation": "Run: query D returns 3 rows, the result shown. Query A is what you'd get with AND in place of OR (no row is both Small Engines and North Wind) (no rows). Query B is what you'd get with parentheses around the OR, as meant (2 rows). Query C is what you'd get with OR in place of AND (8 rows).",
+   "moral": "AND binds tighter than OR; parentheses say what you mean.",
+   "serial": 113,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0114",
+   "maxAttempts": 2,
+   "concept": "conditions",
+   "level": 2,
+   "difficulty": 2,
+   "scenario": "between",
+   "dataset": "bikes",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "rentals",
+      "columns": [
+       "rental_id",
+       "rider_name",
+       "station",
+       "minutes"
+      ],
+      "rows": [
+       [
+        101,
+        "Uma",
+        "Riverside",
+        84
+       ],
+       [
+        102,
+        "Maya",
+        "Park Gate",
+        81
+       ],
+       [
+        103,
+        "Cleo",
+        "Riverside",
+        77
+       ],
+       [
+        104,
+        "Zane",
+        "Mill Pond",
+        54
+       ],
+       [
+        105,
+        "Pax",
+        "Park Row",
+        30
+       ],
+       [
+        106,
+        "Joel",
+        "Mill St",
+        65
+       ],
+       [
+        107,
+        "Noor",
+        "Riverside",
+        18
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "station is where the rental started.",
+     "minutes is how long the bike was out."
+    ],
+    "result": {
+     "columns": [
+      "rider_name",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "Cleo",
+       77
+      ],
+      [
+       "Joel",
+       65
+      ],
+      [
+       "Maya",
+       81
+      ],
+      [
+       "Zane",
+       54
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT rider_name, minutes",
+      "FROM rentals",
+      "WHERE minutes > 54 AND minutes <= 81"
+     ],
+     "mutation": "low-open"
+    },
+    {
+     "lines": [
+      "SELECT rider_name, minutes",
+      "FROM rentals",
+      "WHERE minutes > 54 AND minutes < 81"
+     ],
+     "mutation": "strict"
+    },
+    {
+     "lines": [
+      "SELECT rider_name, minutes",
+      "FROM rentals",
+      "WHERE minutes BETWEEN 54 AND 81"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT rider_name, minutes",
+      "FROM rentals",
+      "WHERE minutes >= 54 AND minutes < 81"
+     ],
+     "mutation": "half-open"
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: query C returns 4 rows, the result shown. Query A is what you'd get if BETWEEN left out its bottom end (54) (3 rows). Query B is what you'd get if BETWEEN left out both ends (54 and 81) (2 rows). Query D is what you'd get if BETWEEN left out its top end (81) (3 rows).",
+   "moral": "BETWEEN includes both of its ends.",
+   "serial": 114,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0115",
+   "maxAttempts": 2,
+   "concept": "conditions",
+   "level": 2,
+   "difficulty": 2,
+   "scenario": "like",
+   "dataset": "classes",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "enrollments",
+      "columns": [
+       "enrollment_id",
+       "student_name",
+       "course",
+       "hours"
+      ],
+      "rows": [
+       [
+        101,
+        "Luis",
+        "robotics",
+        4
+       ],
+       [
+        102,
+        "Eli",
+        "art",
+        2
+       ],
+       [
+        103,
+        "Zane",
+        "algebra",
+        10
+       ],
+       [
+        104,
+        "Vera",
+        "history",
+        5
+       ],
+       [
+        105,
+        "Dina",
+        "chorus",
+        4
+       ],
+       [
+        106,
+        "Emi",
+        "biology",
+        9
+       ],
+       [
+        107,
+        "Otto",
+        "biology",
+        2
+       ],
+       [
+        108,
+        "Fern",
+        "chorus",
+        4
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "hours is class time each week."
+    ],
+    "result": {
+     "columns": [
+      "student_name",
+      "course"
+     ],
+     "rows": [
+      [
+       "Emi",
+       "biology"
+      ],
+      [
+       "Otto",
+       "biology"
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT student_name, course",
+      "FROM enrollments",
+      "WHERE course LIKE '%b%'"
+     ],
+     "mutation": "%p%"
+    },
+    {
+     "lines": [
+      "SELECT student_name, course",
+      "FROM enrollments",
+      "WHERE course = 'b'"
+     ],
+     "mutation": "= p"
+    },
+    {
+     "lines": [
+      "SELECT student_name, course",
+      "FROM enrollments",
+      "WHERE course LIKE '%b'"
+     ],
+     "mutation": "%p"
+    },
+    {
+     "lines": [
+      "SELECT student_name, course",
+      "FROM enrollments",
+      "WHERE course LIKE 'b%'"
+     ]
+    }
+   ],
+   "answer": 3,
+   "explanation": "Run: query D returns 2 rows, the result shown. Query A is what you'd get with '%b%', which finds \"b\" anywhere (4 rows). Query B is what you'd get with = 'b', which needs the whole value to be \"b\" (no rows). Query C is what you'd get with '%b', which finds values ending in \"b\" (no rows).",
+   "moral": "In LIKE, % stands for any run of characters: 'b%' starts with b, '%b%' has a b anywhere.",
+   "serial": 115,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0116",
+   "maxAttempts": 2,
+   "concept": "nulls",
+   "level": 3,
+   "difficulty": 3,
+   "scenario": "average-null",
+   "dataset": "bakery",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "orders",
+      "columns": [
+       "order_id",
+       "customer_name",
+       "item",
+       "quantity",
+       "discount"
+      ],
+      "rows": [
+       [
+        101,
+        "Seth",
+        "bread",
+        7,
+        null
+       ],
+       [
+        102,
+        "Jade",
+        "muffin",
+        5,
+        25
+       ],
+       [
+        103,
+        "Pax",
+        "pie",
+        8,
+        15
+       ],
+       [
+        104,
+        "Nia",
+        "crumb cake",
+        11,
+        null
+       ],
+       [
+        105,
+        "Yara",
+        "cookie",
+        4,
+        10
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "quantity is how many items are in the order.",
+     "discount is the percent taken off the order, or NULL when there was none."
+    ],
+    "result": {
+     "columns": [
+      "counted",
+      "average_discount"
+     ],
+     "rows": [
+      [
+       3,
+       16.7
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT COUNT(*) AS counted,",
+      "       ROUND(AVG(COALESCE(discount, 0)), 1) AS average_discount",
+      "FROM orders"
+     ],
+     "mutation": "both"
+    },
+    {
+     "lines": [
+      "SELECT COUNT(discount) AS counted,",
+      "       ROUND(AVG(discount), 1) AS average_discount",
+      "FROM orders"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT COUNT(discount) AS counted,",
+      "       ROUND(AVG(COALESCE(discount, 0)), 1) AS average_discount",
+      "FROM orders"
+     ],
+     "mutation": "NULL as 0"
+    },
+    {
+     "lines": [
+      "SELECT COUNT(*) AS counted,",
+      "       ROUND(AVG(discount), 1) AS average_discount",
+      "FROM orders"
+     ],
+     "mutation": "COUNT(*)"
+    }
+   ],
+   "answer": 1,
+   "explanation": "Run: query B returns one row: counted 3, average_discount 16.7, the result shown. Query A is what you'd get if the NULL rows were counted, as 0 (one row: counted 5, average_discount 10). Query C is what you'd get if the NULLs were averaged in as 0 (one row: counted 3, average_discount 10). Query D is what you'd get if the NULL rows were counted too (one row: counted 5, average_discount 16.7).",
+   "moral": "AVG skips NULLs: it averages the values that are there, not the rows.",
+   "serial": 116,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0117",
+   "maxAttempts": 2,
+   "concept": "nulls",
+   "level": 3,
+   "difficulty": 3,
+   "scenario": "not-in-null",
+   "dataset": "library",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "members",
+      "columns": [
+       "member_id",
+       "member_name",
+       "branch"
+      ],
+      "rows": [
+       [
+        1,
+        "Jade",
+        "Main"
+       ],
+       [
+        2,
+        "Wren",
+        "Eastside"
+       ],
+       [
+        3,
+        "Zoe",
+        "Harbor"
+       ],
+       [
+        4,
+        "Ugo",
+        "Harbor"
+       ],
+       [
+        5,
+        "Theo",
+        "Main"
+       ],
+       [
+        6,
+        "Dev",
+        "Harbor"
+       ]
+      ]
+     },
+     {
+      "name": "loans",
+      "columns": [
+       "loan_id",
+       "member_id",
+       "book_title",
+       "days_out"
+      ],
+      "rows": [
+       [
+        101,
+        4,
+        "Lamplight",
+        12
+       ],
+       [
+        102,
+        4,
+        "Small Engines",
+        21
+       ],
+       [
+        103,
+        5,
+        "River of Lamps",
+        20
+       ],
+       [
+        104,
+        1,
+        "Paper Kites",
+        27
+       ],
+       [
+        105,
+        null,
+        "Small Engines",
+        13
+       ],
+       [
+        106,
+        1,
+        "Lamplight",
+        24
+       ],
+       [
+        107,
+        2,
+        "Lamplight",
+        4
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days_out is how many days the book was out.",
+     "loans.member_id is NULL for a loan with no member on record."
+    ],
+    "result": {
+     "columns": [
+      "member_name"
+     ],
+     "rows": []
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT member_name",
+      "FROM members",
+      "WHERE member_id NOT IN (",
+      "  SELECT member_id",
+      "  FROM loans",
+      ")"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT member_name",
+      "FROM members",
+      "WHERE member_id IN (",
+      "  SELECT member_id",
+      "  FROM loans",
+      ")"
+     ],
+     "mutation": "IN"
+    },
+    {
+     "lines": [
+      "SELECT member_name",
+      "FROM members AS m",
+      "WHERE NOT EXISTS (",
+      "  SELECT 1",
+      "  FROM loans AS l",
+      "  WHERE l.member_id = m.member_id",
+      ")"
+     ],
+     "mutation": "NOT EXISTS"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns no rows, the result shown. Query B is what you'd get with IN: the members who have loans (4 rows). Query C is what you'd get with NOT EXISTS, which ignores the NULL: the members with no loans (2 rows).",
+   "moral": "NOT IN against a list with a NULL in it returns nothing; NOT EXISTS is the safe way.",
+   "serial": 117,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0118",
+   "maxAttempts": 2,
+   "concept": "nulls",
+   "level": 3,
+   "difficulty": 3,
+   "scenario": "equals-null",
+   "dataset": "bikes",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "rentals",
+      "columns": [
+       "rental_id",
+       "rider_name",
+       "station",
+       "minutes",
+       "rating"
+      ],
+      "rows": [
+       [
+        101,
+        "Ike",
+        "Market",
+        76,
+        1
+       ],
+       [
+        102,
+        "Hana",
+        "Park Gate",
+        32,
+        3
+       ],
+       [
+        103,
+        "Dev",
+        "Depot",
+        9,
+        5
+       ],
+       [
+        104,
+        "Otto",
+        "Mill Pond",
+        64,
+        null
+       ],
+       [
+        105,
+        "Pia",
+        "Park Row",
+        87,
+        null
+       ],
+       [
+        106,
+        "Gus",
+        "Market",
+        51,
+        5
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "station is where the rental started.",
+     "minutes is how long the bike was out.",
+     "rating is the stars (1 to 5) the rider gave, or NULL if they gave none."
+    ],
+    "result": {
+     "columns": [
+      "rider_name",
+      "station"
+     ],
+     "rows": []
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT rider_name, station",
+      "FROM rentals",
+      "WHERE rating IS NULL"
+     ],
+     "mutation": "IS NULL"
+    },
+    {
+     "lines": [
+      "SELECT rider_name, station",
+      "FROM rentals"
+     ],
+     "mutation": "no WHERE"
+    },
+    {
+     "lines": [
+      "SELECT rider_name, station",
+      "FROM rentals",
+      "WHERE rating = NULL"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT rider_name, station",
+      "FROM rentals",
+      "WHERE rating IS NOT NULL"
+     ],
+     "mutation": "IS NOT NULL"
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: query C returns no rows, the result shown. Query A is what you'd get with IS NULL, as meant (2 rows). Query B is what you'd get without the WHERE line: every row (6 rows). Query D is what you'd get with IS NOT NULL: the rows that have a value (4 rows).",
+   "moral": "Nothing equals NULL, not even NULL: test for it with IS NULL.",
+   "serial": 118,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0119",
+   "maxAttempts": 2,
+   "concept": "nulls",
+   "level": 3,
+   "difficulty": 3,
+   "scenario": "not-equal-null",
+   "dataset": "classes",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "enrollments",
+      "columns": [
+       "enrollment_id",
+       "student_name",
+       "course",
+       "hours",
+       "score"
+      ],
+      "rows": [
+       [
+        101,
+        "Joel",
+        "chorus",
+        6,
+        90
+       ],
+       [
+        102,
+        "Zane",
+        "biology",
+        10,
+        null
+       ],
+       [
+        103,
+        "Theo",
+        "history",
+        3,
+        null
+       ],
+       [
+        104,
+        "Rosa",
+        "robotics",
+        5,
+        60
+       ],
+       [
+        105,
+        "Nia",
+        "biology",
+        1,
+        80
+       ],
+       [
+        106,
+        "Gil",
+        "botany",
+        7,
+        75
+       ],
+       [
+        107,
+        "Uma",
+        "chorus",
+        9,
+        70
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "hours is class time each week.",
+     "score is the final score, or NULL when it has not been graded yet."
+    ],
+    "result": {
+     "columns": [
+      "student_name",
+      "score"
+     ],
+     "rows": [
+      [
+       "Gil",
+       75
+      ],
+      [
+       "Joel",
+       90
+      ],
+      [
+       "Nia",
+       80
+      ],
+      [
+       "Uma",
+       70
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT student_name, score",
+      "FROM enrollments",
+      "WHERE score <> 60 OR score IS NULL"
+     ],
+     "mutation": "with IS NULL"
+    },
+    {
+     "lines": [
+      "SELECT student_name, score",
+      "FROM enrollments",
+      "WHERE score = 60"
+     ],
+     "mutation": "= for <>"
+    },
+    {
+     "lines": [
+      "SELECT student_name, score",
+      "FROM enrollments",
+      "WHERE score <> 60"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT student_name, score",
+      "FROM enrollments"
+     ],
+     "mutation": "no WHERE"
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: query C returns 4 rows, the result shown. Query A is what you'd get if the NULL rows counted as \"not 60\" (6 rows). Query B is what you'd get with = instead of <>: only the 60s (one row: student_name Rosa, score 60). Query D is what you'd get without the WHERE line: every row (7 rows).",
+   "moral": "A NULL is neither equal nor unequal to anything: <> quietly drops it.",
+   "serial": 119,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0120",
+   "maxAttempts": 2,
+   "concept": "nulls",
+   "level": 3,
+   "difficulty": 3,
+   "scenario": "count-star",
+   "dataset": "tools",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "borrows",
+      "columns": [
+       "borrow_id",
+       "neighbor_name",
+       "tool",
+       "days",
+       "deposit"
+      ],
+      "rows": [
+       [
+        101,
+        "Ivy",
+        "sander",
+        1,
+        5
+       ],
+       [
+        102,
+        "Dev",
+        "stapler",
+        10,
+        null
+       ],
+       [
+        103,
+        "Ugo",
+        "stapler",
+        7,
+        5
+       ],
+       [
+        104,
+        "Bo",
+        "wheelbarrow",
+        7,
+        null
+       ],
+       [
+        105,
+        "Wren",
+        "stapler",
+        6,
+        null
+       ],
+       [
+        106,
+        "Dina",
+        "ladder",
+        6,
+        10
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days is how long the tool was out.",
+     "deposit is the deposit in dollars, or NULL when it was waived."
+    ],
+    "result": {
+     "columns": [
+      "all_rows",
+      "with_deposit"
+     ],
+     "rows": [
+      [
+       6,
+       3
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT COUNT(*) AS all_rows,",
+      "       COUNT(deposit) AS with_deposit",
+      "FROM borrows"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT COUNT(*) AS all_rows,",
+      "       COUNT(*) AS with_deposit",
+      "FROM borrows"
+     ],
+     "mutation": "both COUNT(*)"
+    },
+    {
+     "lines": [
+      "SELECT COUNT(deposit) AS all_rows,",
+      "       COUNT(deposit) AS with_deposit",
+      "FROM borrows"
+     ],
+     "mutation": "both COUNT(col)"
+    },
+    {
+     "lines": [
+      "SELECT COUNT(*) AS all_rows,",
+      "       COUNT(DISTINCT deposit) AS with_deposit",
+      "FROM borrows"
+     ],
+     "mutation": "DISTINCT"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns one row: all_rows 6, with_deposit 3, the result shown. Query B is what you'd get if COUNT(deposit) counted the NULLs too (one row: all_rows 6, with_deposit 6). Query C is what you'd get if COUNT(*) also skipped the NULLs (one row: all_rows 3, with_deposit 3). Query D is what you'd get with COUNT(DISTINCT deposit), which counts different values (one row: all_rows 6, with_deposit 2).",
+   "moral": "COUNT(*) counts rows; COUNT(column) counts the values that are not NULL.",
+   "serial": 120,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0121",
+   "maxAttempts": 2,
+   "concept": "joins",
+   "level": 4,
+   "difficulty": 4,
+   "scenario": "where-undoes-left",
+   "dataset": "library",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "members",
+      "columns": [
+       "member_id",
+       "member_name",
+       "branch"
+      ],
+      "rows": [
+       [
+        1,
+        "Ines",
+        "Main"
+       ],
+       [
+        2,
+        "Maya",
+        "Harbor"
+       ],
+       [
+        3,
+        "Vera",
+        "Main"
+       ],
+       [
+        4,
+        "Hal",
+        "Harbor"
+       ]
+      ]
+     },
+     {
+      "name": "loans",
+      "columns": [
+       "loan_id",
+       "member_id",
+       "book_title",
+       "days_out"
+      ],
+      "rows": [
+       [
+        101,
+        3,
+        "Lamplight",
+        5
+       ],
+       [
+        102,
+        4,
+        "The Salt Road",
+        19
+       ],
+       [
+        103,
+        3,
+        "A Map of Winter",
+        27
+       ],
+       [
+        104,
+        4,
+        "The Salt Road",
+        10
+       ],
+       [
+        105,
+        2,
+        "North Wind",
+        11
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days_out is how many days the book was out."
+    ],
+    "result": {
+     "columns": [
+      "member_name",
+      "book_title",
+      "days_out"
+     ],
+     "rows": [
+      [
+       "Hal",
+       "The Salt Road",
+       19
+      ],
+      [
+       "Vera",
+       "A Map of Winter",
+       27
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT m.member_name, l.book_title, l.days_out",
+      "FROM members AS m",
+      "LEFT JOIN loans AS l",
+      "  ON l.member_id = m.member_id"
+     ],
+     "mutation": "no filter"
+    },
+    {
+     "lines": [
+      "SELECT m.member_name, l.book_title, l.days_out",
+      "FROM members AS m",
+      "LEFT JOIN loans AS l",
+      "  ON l.member_id = m.member_id",
+      "  AND l.days_out > 11"
+     ],
+     "mutation": "in ON"
+    },
+    {
+     "lines": [
+      "SELECT m.member_name, l.book_title, l.days_out",
+      "FROM members AS m",
+      "LEFT JOIN loans AS l",
+      "  ON l.member_id = m.member_id",
+      "WHERE l.days_out > 11"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT m.member_name, l.book_title, l.days_out",
+      "FROM members AS m",
+      "LEFT JOIN loans AS l",
+      "  ON l.member_id = m.member_id",
+      "WHERE l.days_out <= 11"
+     ],
+     "mutation": "<="
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: query C returns 2 rows, the result shown. Query A is what you'd get without the condition: every loan (6 rows). Query B is what you'd get with the condition in the ON, as meant (4 rows). Query D is what you'd get with the comparison turned around (3 rows).",
+   "moral": "A WHERE on the right table can quietly undo a LEFT JOIN; put the condition in the ON.",
+   "serial": 121,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0122",
+   "maxAttempts": 2,
+   "concept": "joins",
+   "level": 4,
+   "difficulty": 4,
+   "scenario": "inner-drops",
+   "dataset": "bikes",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "riders",
+      "columns": [
+       "rider_id",
+       "rider_name",
+       "plan"
+      ],
+      "rows": [
+       [
+        1,
+        "Cy",
+        "pay as you go"
+       ],
+       [
+        2,
+        "Vic",
+        "pay as you go"
+       ],
+       [
+        3,
+        "Otto",
+        "monthly"
+       ],
+       [
+        4,
+        "Farah",
+        "pay as you go"
+       ],
+       [
+        5,
+        "Quinn",
+        "monthly"
+       ]
+      ]
+     },
+     {
+      "name": "rentals",
+      "columns": [
+       "rental_id",
+       "rider_id",
+       "station",
+       "minutes"
+      ],
+      "rows": [
+       [
+        101,
+        4,
+        "Depot",
+        63
+       ],
+       [
+        102,
+        4,
+        "Depot",
+        59
+       ],
+       [
+        103,
+        5,
+        "Park Gate",
+        11
+       ],
+       [
+        104,
+        2,
+        "Park Gate",
+        13
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "station is where the rental started.",
+     "minutes is how long the bike was out."
+    ],
+    "result": {
+     "columns": [
+      "rider_name",
+      "minutes"
+     ],
+     "rows": [
+      [
+       "Farah",
+       59
+      ],
+      [
+       "Farah",
+       63
+      ],
+      [
+       "Quinn",
+       11
+      ],
+      [
+       "Vic",
+       13
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT r.rider_name, b.minutes",
+      "FROM riders AS r",
+      "JOIN rentals AS b",
+      "  ON b.rider_id = b.rider_id"
+     ],
+     "mutation": "self-match"
+    },
+    {
+     "lines": [
+      "SELECT r.rider_name, b.minutes",
+      "FROM riders AS r",
+      "JOIN rentals AS b",
+      "  ON b.rider_id = r.rider_id"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT r.rider_name, b.minutes",
+      "FROM riders AS r",
+      "LEFT JOIN rentals AS b",
+      "  ON b.rider_id = r.rider_id"
+     ],
+     "mutation": "LEFT"
+    },
+    {
+     "lines": [
+      "SELECT r.rider_name, b.minutes",
+      "FROM riders AS r",
+      "LEFT JOIN rentals AS b",
+      "  ON b.rental_id = r.rider_id"
+     ],
+     "mutation": "id match"
+    }
+   ],
+   "answer": 1,
+   "explanation": "Run: query B returns 4 rows, the result shown. Query A is what you'd get with the join condition comparing a column to itself (20 rows). Query C is what you'd get with LEFT JOIN, as meant (6 rows). Query D is what you'd get with LEFT JOIN but matching rental_id to rider_id, which never match (5 rows).",
+   "moral": "An inner JOIN drops rows with no match; when \"every\" is meant, reach for LEFT JOIN.",
+   "serial": 122,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0123",
+   "maxAttempts": 2,
+   "concept": "joins",
+   "level": 4,
+   "difficulty": 4,
+   "scenario": "left-join",
+   "dataset": "classes",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "students",
+      "columns": [
+       "student_id",
+       "student_name",
+       "homeroom"
+      ],
+      "rows": [
+       [
+        1,
+        "Milo",
+        "Room 7"
+       ],
+       [
+        2,
+        "Theo",
+        "Room 4"
+       ],
+       [
+        3,
+        "Fern",
+        "Room 9"
+       ],
+       [
+        4,
+        "Ivy",
+        "Room 7"
+       ],
+       [
+        5,
+        "Wren",
+        "Room 9"
+       ]
+      ]
+     },
+     {
+      "name": "enrollments",
+      "columns": [
+       "enrollment_id",
+       "student_id",
+       "course",
+       "hours"
+      ],
+      "rows": [
+       [
+        101,
+        1,
+        "botany",
+        1
+       ],
+       [
+        102,
+        4,
+        "biology",
+        4
+       ],
+       [
+        103,
+        1,
+        "botany",
+        5
+       ],
+       [
+        104,
+        2,
+        "biology",
+        2
+       ],
+       [
+        105,
+        3,
+        "art",
+        8
+       ],
+       [
+        106,
+        3,
+        "drawing",
+        6
+       ],
+       [
+        107,
+        4,
+        "biology",
+        3
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "hours is class time each week."
+    ],
+    "result": {
+     "columns": [
+      "student_name",
+      "course"
+     ],
+     "rows": [
+      [
+       "Fern",
+       "art"
+      ],
+      [
+       "Fern",
+       "drawing"
+      ],
+      [
+       "Ivy",
+       "biology"
+      ],
+      [
+       "Ivy",
+       "biology"
+      ],
+      [
+       "Milo",
+       "botany"
+      ],
+      [
+       "Milo",
+       "botany"
+      ],
+      [
+       "Theo",
+       "biology"
+      ],
+      [
+       "Wren",
+       null
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT s.student_name, e.course",
+      "FROM students AS s",
+      "LEFT JOIN enrollments AS e",
+      "  ON e.student_id = s.student_id"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT s.student_name, e.course",
+      "FROM students AS s",
+      "LEFT JOIN enrollments AS e",
+      "  ON e.student_id = e.student_id"
+     ],
+     "mutation": "self-match"
+    },
+    {
+     "lines": [
+      "SELECT s.student_name, e.course",
+      "FROM enrollments AS e",
+      "LEFT JOIN students AS s",
+      "  ON e.student_id = s.student_id"
+     ],
+     "mutation": "swapped tables"
+    },
+    {
+     "lines": [
+      "SELECT s.student_name, e.course",
+      "FROM students AS s",
+      "JOIN enrollments AS e",
+      "  ON e.student_id = s.student_id"
+     ],
+     "mutation": "INNER for LEFT"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns 8 rows, the result shown. Query B is what you'd get with the join condition comparing e.student_id to itself: every student paired with every enrollment (35 rows). Query C is what you'd get with the tables the other way round: every enrollment, so no row for a student with none (7 rows). Query D is what you'd get with an inner JOIN, which drops the students with no enrollments (7 rows).",
+   "moral": "A LEFT JOIN keeps every row on the left, with NULLs where nothing matches.",
+   "serial": 123,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0124",
+   "maxAttempts": 2,
+   "concept": "joins",
+   "level": 4,
+   "difficulty": 4,
+   "scenario": "where-undoes-left",
+   "dataset": "tools",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "neighbors",
+      "columns": [
+       "neighbor_id",
+       "neighbor_name",
+       "street"
+      ],
+      "rows": [
+       [
+        1,
+        "Jade",
+        "Elm"
+       ],
+       [
+        2,
+        "Vera",
+        "Oak"
+       ],
+       [
+        3,
+        "Kira",
+        "Elm"
+       ],
+       [
+        4,
+        "Emi",
+        "Elm"
+       ]
+      ]
+     },
+     {
+      "name": "borrows",
+      "columns": [
+       "borrow_id",
+       "neighbor_id",
+       "tool",
+       "days"
+      ],
+      "rows": [
+       [
+        101,
+        1,
+        "sander",
+        2
+       ],
+       [
+        102,
+        4,
+        "wheelbarrow",
+        10
+       ],
+       [
+        103,
+        2,
+        "ladder",
+        13
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days is how long the tool was out."
+    ],
+    "result": {
+     "columns": [
+      "neighbor_name",
+      "tool",
+      "days"
+     ],
+     "rows": [
+      [
+       "Vera",
+       "ladder",
+       13
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT n.neighbor_name, b.tool, b.days",
+      "FROM neighbors AS n",
+      "LEFT JOIN borrows AS b",
+      "  ON b.neighbor_id = n.neighbor_id",
+      "  AND b.days > 10"
+     ],
+     "mutation": "in ON"
+    },
+    {
+     "lines": [
+      "SELECT n.neighbor_name, b.tool, b.days",
+      "FROM neighbors AS n",
+      "LEFT JOIN borrows AS b",
+      "  ON b.neighbor_id = n.neighbor_id",
+      "WHERE b.days <= 10"
+     ],
+     "mutation": "<="
+    },
+    {
+     "lines": [
+      "SELECT n.neighbor_name, b.tool, b.days",
+      "FROM neighbors AS n",
+      "LEFT JOIN borrows AS b",
+      "  ON b.neighbor_id = n.neighbor_id",
+      "WHERE b.days > 10"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT n.neighbor_name, b.tool, b.days",
+      "FROM neighbors AS n",
+      "LEFT JOIN borrows AS b",
+      "  ON b.neighbor_id = n.neighbor_id"
+     ],
+     "mutation": "no filter"
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: query C returns one row: neighbor_name Vera, tool ladder, days 13, the result shown. Query A is what you'd get with the condition in the ON, as meant (4 rows). Query B is what you'd get with the comparison turned around (2 rows). Query D is what you'd get without the condition: every borrow (4 rows).",
+   "moral": "A WHERE on the right table can quietly undo a LEFT JOIN; put the condition in the ON.",
+   "serial": 124,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0125",
+   "maxAttempts": 2,
+   "concept": "joins",
+   "level": 4,
+   "difficulty": 4,
+   "scenario": "inner-drops",
+   "dataset": "garden",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "gardeners",
+      "columns": [
+       "gardener_id",
+       "gardener_name",
+       "plot_row"
+      ],
+      "rows": [
+       [
+        1,
+        "Wren",
+        "North"
+       ],
+       [
+        2,
+        "Luis",
+        "South"
+       ],
+       [
+        3,
+        "Dev",
+        "South"
+       ],
+       [
+        4,
+        "Pax",
+        "Middle"
+       ],
+       [
+        5,
+        "Dina",
+        "South"
+       ]
+      ]
+     },
+     {
+      "name": "harvests",
+      "columns": [
+       "harvest_id",
+       "gardener_id",
+       "crop",
+       "kilograms"
+      ],
+      "rows": [
+       [
+        101,
+        5,
+        "tomatoes",
+        6
+       ],
+       [
+        102,
+        3,
+        "peas",
+        1
+       ],
+       [
+        103,
+        1,
+        "beets",
+        16
+       ],
+       [
+        104,
+        5,
+        "carrots",
+        19
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "plot_row is which row of plots the gardener has.",
+     "kilograms is the weight of the harvest."
+    ],
+    "result": {
+     "columns": [
+      "gardener_name",
+      "kilograms"
+     ],
+     "rows": [
+      [
+       "Dev",
+       1
+      ],
+      [
+       "Dina",
+       6
+      ],
+      [
+       "Dina",
+       19
+      ],
+      [
+       "Wren",
+       16
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT g.gardener_name, h.kilograms",
+      "FROM gardeners AS g",
+      "LEFT JOIN harvests AS h",
+      "  ON h.harvest_id = g.gardener_id"
+     ],
+     "mutation": "id match"
+    },
+    {
+     "lines": [
+      "SELECT g.gardener_name, h.kilograms",
+      "FROM gardeners AS g",
+      "JOIN harvests AS h",
+      "  ON h.gardener_id = h.gardener_id"
+     ],
+     "mutation": "self-match"
+    },
+    {
+     "lines": [
+      "SELECT g.gardener_name, h.kilograms",
+      "FROM gardeners AS g",
+      "JOIN harvests AS h",
+      "  ON h.gardener_id = g.gardener_id"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT g.gardener_name, h.kilograms",
+      "FROM gardeners AS g",
+      "LEFT JOIN harvests AS h",
+      "  ON h.gardener_id = g.gardener_id"
+     ],
+     "mutation": "LEFT"
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: query C returns 4 rows, the result shown. Query A is what you'd get with LEFT JOIN but matching harvest_id to gardener_id, which never match (5 rows). Query B is what you'd get with the join condition comparing a column to itself (20 rows). Query D is what you'd get with LEFT JOIN, as meant (6 rows).",
+   "moral": "An inner JOIN drops rows with no match; when \"every\" is meant, reach for LEFT JOIN.",
+   "serial": 125,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0126",
+   "maxAttempts": 2,
+   "concept": "grouping",
+   "level": 5,
+   "difficulty": 5,
+   "scenario": "where-having",
+   "dataset": "bikes",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "riders",
+      "columns": [
+       "rider_id",
+       "rider_name",
+       "plan"
+      ],
+      "rows": [
+       [
+        1,
+        "Vera",
+        "yearly"
+       ],
+       [
+        2,
+        "Pia",
+        "pay as you go"
+       ],
+       [
+        3,
+        "Maya",
+        "yearly"
+       ]
+      ]
+     },
+     {
+      "name": "rentals",
+      "columns": [
+       "rental_id",
+       "rider_id",
+       "station",
+       "minutes"
+      ],
+      "rows": [
+       [
+        101,
+        1,
+        "Mill Pond",
+        79
+       ],
+       [
+        102,
+        3,
+        "Depot",
+        30
+       ],
+       [
+        103,
+        3,
+        "Market",
+        37
+       ],
+       [
+        104,
+        2,
+        "Riverside",
+        13
+       ],
+       [
+        105,
+        2,
+        "Depot",
+        33
+       ],
+       [
+        106,
+        1,
+        "Mill Pond",
+        46
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "station is where the rental started.",
+     "minutes is how long the bike was out."
+    ],
+    "result": {
+     "columns": [
+      "rider_name",
+      "total_minutes"
+     ],
+     "rows": [
+      [
+       "Vera",
+       79
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT r.rider_name,",
+      "       COUNT(*) AS total_minutes",
+      "FROM riders AS r",
+      "JOIN rentals AS b",
+      "  ON b.rider_id = r.rider_id",
+      "WHERE b.minutes > 67",
+      "GROUP BY r.rider_name"
+     ],
+     "mutation": "COUNT"
+    },
+    {
+     "lines": [
+      "SELECT r.rider_name,",
+      "       SUM(b.minutes) AS total_minutes",
+      "FROM riders AS r",
+      "JOIN rentals AS b",
+      "  ON b.rider_id = r.rider_id",
+      "GROUP BY r.rider_name",
+      "HAVING SUM(b.minutes) > 67"
+     ],
+     "mutation": "HAVING"
+    },
+    {
+     "lines": [
+      "SELECT r.rider_name,",
+      "       SUM(b.minutes) AS total_minutes",
+      "FROM riders AS r",
+      "JOIN rentals AS b",
+      "  ON b.rider_id = r.rider_id",
+      "WHERE b.minutes > 67",
+      "GROUP BY r.rider_name"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT r.rider_name,",
+      "       SUM(b.minutes) AS total_minutes",
+      "FROM riders AS r",
+      "JOIN rentals AS b",
+      "  ON b.rider_id = r.rider_id",
+      "GROUP BY r.rider_name"
+     ],
+     "mutation": "no filter"
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: query C returns one row: rider_name Vera, total_minutes 79, the result shown. Query A is what you'd get with COUNT(*) in place of SUM (one row: rider_name Vera, total_minutes 1). Query B is what you'd get with HAVING, which filters the totals: riders whose rentals add up to more than 67 (one row: rider_name Vera, total_minutes 125). Query D is what you'd get without the WHERE: every total (3 rows).",
+   "moral": "WHERE filters rows before grouping; HAVING filters the groups after.",
+   "serial": 126,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0127",
+   "maxAttempts": 2,
+   "concept": "grouping",
+   "level": 5,
+   "difficulty": 5,
+   "scenario": "fan-out-count",
+   "dataset": "classes",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "students",
+      "columns": [
+       "student_id",
+       "student_name",
+       "homeroom"
+      ],
+      "rows": [
+       [
+        1,
+        "Wren",
+        "Room 9"
+       ],
+       [
+        2,
+        "Ivy",
+        "Room 7"
+       ],
+       [
+        3,
+        "Ines",
+        "Room 7"
+       ]
+      ]
+     },
+     {
+      "name": "enrollments",
+      "columns": [
+       "enrollment_id",
+       "student_id",
+       "course",
+       "hours"
+      ],
+      "rows": [
+       [
+        101,
+        1,
+        "history",
+        10
+       ],
+       [
+        102,
+        1,
+        "botany",
+        9
+       ],
+       [
+        103,
+        2,
+        "algebra",
+        10
+       ],
+       [
+        104,
+        2,
+        "botany",
+        2
+       ],
+       [
+        105,
+        3,
+        "chorus",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "absences",
+      "columns": [
+       "absence_id",
+       "student_id",
+       "absence_day"
+      ],
+      "rows": [
+       [
+        201,
+        2,
+        "Wed"
+       ],
+       [
+        202,
+        3,
+        "Mon"
+       ],
+       [
+        203,
+        1,
+        "Fri"
+       ],
+       [
+        204,
+        2,
+        "Mon"
+       ],
+       [
+        205,
+        1,
+        "Mon"
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "hours is class time each week."
+    ],
+    "result": {
+     "columns": [
+      "student_name",
+      "enrollments",
+      "absences"
+     ],
+     "rows": [
+      [
+       "Ines",
+       1,
+       1
+      ],
+      [
+       "Ivy",
+       4,
+       2
+      ],
+      [
+       "Wren",
+       4,
+       2
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT s.student_name,",
+      "       COUNT(DISTINCT e.enrollment_id) AS enrollments,",
+      "       COUNT(DISTINCT a.absence_id) AS absences",
+      "FROM students AS s",
+      "JOIN enrollments AS e",
+      "  ON e.student_id = s.student_id",
+      "JOIN absences AS a",
+      "  ON a.student_id = s.student_id",
+      "GROUP BY s.student_name"
+     ],
+     "mutation": "DISTINCT"
+    },
+    {
+     "lines": [
+      "SELECT s.student_name,",
+      "       COUNT(e.enrollment_id) AS enrollments,",
+      "       COUNT(DISTINCT a.absence_id) AS absences",
+      "FROM students AS s",
+      "JOIN enrollments AS e",
+      "  ON e.student_id = s.student_id",
+      "JOIN absences AS a",
+      "  ON a.student_id = s.student_id",
+      "GROUP BY s.student_name"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT s.student_name,",
+      "       COUNT(e.enrollment_id) AS enrollments,",
+      "       COUNT(a.absence_id) AS absences",
+      "FROM students AS s",
+      "JOIN enrollments AS e",
+      "  ON e.student_id = s.student_id",
+      "JOIN absences AS a",
+      "  ON a.student_id = s.student_id",
+      "GROUP BY s.student_name"
+     ],
+     "mutation": "both plain"
+    }
+   ],
+   "answer": 1,
+   "explanation": "Run: query B returns 3 rows, the result shown. Query A is what you'd get with COUNT(DISTINCT e.enrollment_id), as meant (3 rows). Query C is what you'd get if neither count used DISTINCT (3 rows).",
+   "moral": "Two joins to one row multiply: each match on one side repeats for every match on the other.",
+   "serial": 127,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0128",
+   "maxAttempts": 2,
+   "concept": "grouping",
+   "level": 5,
+   "difficulty": 5,
+   "scenario": "fan-out-sum",
+   "dataset": "tools",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "neighbors",
+      "columns": [
+       "neighbor_id",
+       "neighbor_name",
+       "street"
+      ],
+      "rows": [
+       [
+        1,
+        "Rosa",
+        "Elm"
+       ],
+       [
+        2,
+        "Noor",
+        "Elm"
+       ],
+       [
+        3,
+        "Vera",
+        "Elm"
+       ]
+      ]
+     },
+     {
+      "name": "borrows",
+      "columns": [
+       "borrow_id",
+       "neighbor_id",
+       "tool",
+       "days"
+      ],
+      "rows": [
+       [
+        101,
+        3,
+        "rake",
+        2
+       ],
+       [
+        102,
+        1,
+        "sander",
+        2
+       ],
+       [
+        103,
+        2,
+        "drill",
+        4
+       ]
+      ]
+     },
+     {
+      "name": "requests",
+      "columns": [
+       "request_id",
+       "neighbor_id",
+       "request_day"
+      ],
+      "rows": [
+       [
+        201,
+        1,
+        "Thu"
+       ],
+       [
+        202,
+        3,
+        "Wed"
+       ],
+       [
+        203,
+        3,
+        "Fri"
+       ],
+       [
+        204,
+        2,
+        "Mon"
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days is how long the tool was out."
+    ],
+    "result": {
+     "columns": [
+      "neighbor_name",
+      "total_days"
+     ],
+     "rows": [
+      [
+       "Noor",
+       4
+      ],
+      [
+       "Rosa",
+       2
+      ],
+      [
+       "Vera",
+       4
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT n.neighbor_name,",
+      "       SUM(b.days) AS total_days",
+      "FROM neighbors AS n",
+      "JOIN borrows AS b",
+      "  ON b.neighbor_id = n.neighbor_id",
+      "GROUP BY n.neighbor_name"
+     ],
+     "mutation": "no fan-out"
+    },
+    {
+     "lines": [
+      "SELECT n.neighbor_name,",
+      "       SUM(b.days) AS total_days",
+      "FROM neighbors AS n",
+      "JOIN borrows AS b",
+      "  ON b.neighbor_id = n.neighbor_id",
+      "JOIN requests AS q",
+      "  ON q.neighbor_id = n.neighbor_id",
+      "GROUP BY n.neighbor_name"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT n.neighbor_name,",
+      "       COUNT(*) AS total_days",
+      "FROM neighbors AS n",
+      "JOIN borrows AS b",
+      "  ON b.neighbor_id = n.neighbor_id",
+      "JOIN requests AS q",
+      "  ON q.neighbor_id = n.neighbor_id",
+      "GROUP BY n.neighbor_name"
+     ],
+     "mutation": "COUNT"
+    },
+    {
+     "lines": [
+      "SELECT n.neighbor_name,",
+      "       SUM(DISTINCT b.days) AS total_days",
+      "FROM neighbors AS n",
+      "JOIN borrows AS b",
+      "  ON b.neighbor_id = n.neighbor_id",
+      "JOIN requests AS q",
+      "  ON q.neighbor_id = n.neighbor_id",
+      "GROUP BY n.neighbor_name"
+     ],
+     "mutation": "SUM DISTINCT"
+    }
+   ],
+   "answer": 1,
+   "explanation": "Run: query B returns 3 rows, the result shown. Query A is what you'd get without the join to requests, which repeats each borrow once per request (3 rows). Query C is what you'd get with COUNT(*) in place of SUM (3 rows). Query D is what you'd get with SUM(DISTINCT …), which adds each different days once (3 rows).",
+   "moral": "A SUM after an extra join adds the same rows more than once.",
+   "serial": 128,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0129",
+   "maxAttempts": 2,
+   "concept": "grouping",
+   "level": 5,
+   "difficulty": 5,
+   "scenario": "count-star-left",
+   "dataset": "garden",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "gardeners",
+      "columns": [
+       "gardener_id",
+       "gardener_name",
+       "plot_row"
+      ],
+      "rows": [
+       [
+        1,
+        "Ines",
+        "Middle"
+       ],
+       [
+        2,
+        "Pax",
+        "North"
+       ],
+       [
+        3,
+        "Maya",
+        "South"
+       ],
+       [
+        4,
+        "Rosa",
+        "Middle"
+       ]
+      ]
+     },
+     {
+      "name": "harvests",
+      "columns": [
+       "harvest_id",
+       "gardener_id",
+       "crop",
+       "kilograms"
+      ],
+      "rows": [
+       [
+        101,
+        1,
+        "squash",
+        17
+       ],
+       [
+        102,
+        3,
+        "peas",
+        1
+       ],
+       [
+        103,
+        4,
+        "beans",
+        4
+       ],
+       [
+        104,
+        4,
+        "tomatoes",
+        10
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "plot_row is which row of plots the gardener has.",
+     "kilograms is the weight of the harvest."
+    ],
+    "result": {
+     "columns": [
+      "gardener_name",
+      "harvests"
+     ],
+     "rows": [
+      [
+       "Ines",
+       1
+      ],
+      [
+       "Maya",
+       1
+      ],
+      [
+       "Pax",
+       1
+      ],
+      [
+       "Rosa",
+       2
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT g.gardener_name,",
+      "       COUNT(h.harvest_id) AS harvests",
+      "FROM gardeners AS g",
+      "LEFT JOIN harvests AS h",
+      "  ON h.gardener_id = g.gardener_id",
+      "GROUP BY g.gardener_name"
+     ],
+     "mutation": "COUNT(col)"
+    },
+    {
+     "lines": [
+      "SELECT g.gardener_name,",
+      "       COUNT(*) AS harvests",
+      "FROM gardeners AS g",
+      "LEFT JOIN harvests AS h",
+      "  ON h.gardener_id = h.gardener_id",
+      "GROUP BY g.gardener_name"
+     ],
+     "mutation": "self-match"
+    },
+    {
+     "lines": [
+      "SELECT g.gardener_name,",
+      "       COUNT(*) AS harvests",
+      "FROM gardeners AS g",
+      "LEFT JOIN harvests AS h",
+      "  ON h.gardener_id = g.gardener_id",
+      "GROUP BY g.gardener_name"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT g.gardener_name,",
+      "       COUNT(*) AS harvests",
+      "FROM gardeners AS g",
+      "JOIN harvests AS h",
+      "  ON h.gardener_id = g.gardener_id",
+      "GROUP BY g.gardener_name"
+     ],
+     "mutation": "INNER"
+    }
+   ],
+   "answer": 2,
+   "explanation": "Run: query C returns 4 rows, the result shown. Query A is what you'd get with COUNT(h.harvest_id), as meant (4 rows). Query B is what you'd get with the join condition comparing a column to itself (4 rows). Query D is what you'd get with an inner JOIN, which drops the gardeners with none (3 rows).",
+   "moral": "After a LEFT JOIN, count a column from the right table, not *.",
+   "serial": 129,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0130",
+   "maxAttempts": 2,
+   "concept": "grouping",
+   "level": 5,
+   "difficulty": 5,
+   "scenario": "where-having",
+   "dataset": "bakery",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "customers",
+      "columns": [
+       "customer_id",
+       "customer_name",
+       "city"
+      ],
+      "rows": [
+       [
+        1,
+        "Ivy",
+        "Ashford"
+       ],
+       [
+        2,
+        "Bo",
+        "Brookline"
+       ],
+       [
+        3,
+        "Luis",
+        "Ashford"
+       ]
+      ]
+     },
+     {
+      "name": "orders",
+      "columns": [
+       "order_id",
+       "customer_id",
+       "item",
+       "quantity"
+      ],
+      "rows": [
+       [
+        101,
+        3,
+        "crumb cake",
+        12
+       ],
+       [
+        102,
+        2,
+        "scone",
+        5
+       ],
+       [
+        103,
+        1,
+        "rye loaf",
+        2
+       ],
+       [
+        104,
+        3,
+        "crumb cake",
+        5
+       ],
+       [
+        105,
+        1,
+        "cookie",
+        3
+       ],
+       [
+        106,
+        3,
+        "brioche",
+        10
+       ],
+       [
+        107,
+        2,
+        "pie",
+        11
+       ],
+       [
+        108,
+        2,
+        "cookie",
+        10
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "quantity is how many items are in the order."
+    ],
+    "result": {
+     "columns": [
+      "customer_name",
+      "total_quantity"
+     ],
+     "rows": []
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT c.customer_name,",
+      "       SUM(o.quantity) AS total_quantity",
+      "FROM customers AS c",
+      "JOIN orders AS o",
+      "  ON o.customer_id = c.customer_id",
+      "WHERE o.quantity > 26",
+      "GROUP BY c.customer_name"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT c.customer_name,",
+      "       SUM(o.quantity) AS total_quantity",
+      "FROM customers AS c",
+      "JOIN orders AS o",
+      "  ON o.customer_id = c.customer_id",
+      "GROUP BY c.customer_name"
+     ],
+     "mutation": "no filter"
+    },
+    {
+     "lines": [
+      "SELECT c.customer_name,",
+      "       SUM(o.quantity) AS total_quantity",
+      "FROM customers AS c",
+      "JOIN orders AS o",
+      "  ON o.customer_id = c.customer_id",
+      "GROUP BY c.customer_name",
+      "HAVING SUM(o.quantity) > 26"
+     ],
+     "mutation": "HAVING"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns no rows, the result shown. Query B is what you'd get without the WHERE: every total (3 rows). Query C is what you'd get with HAVING, which filters the totals: customers whose orders add up to more than 26 (one row: customer_name Luis, total_quantity 27).",
+   "moral": "WHERE filters rows before grouping; HAVING filters the groups after.",
+   "serial": 130,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0131",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "ties",
+   "dataset": "classes",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "enrollments",
+      "columns": [
+       "enrollment_id",
+       "student_name",
+       "course",
+       "hours"
+      ],
+      "rows": [
+       [
+        101,
+        "Kira",
+        "botany",
+        2
+       ],
+       [
+        102,
+        "Noor",
+        "robotics",
+        10
+       ],
+       [
+        103,
+        "Joel",
+        "drawing",
+        7
+       ],
+       [
+        104,
+        "Ugo",
+        "chorus",
+        5
+       ],
+       [
+        105,
+        "Milo",
+        "drawing",
+        3
+       ],
+       [
+        106,
+        "Gus",
+        "robotics",
+        5
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "hours is class time each week."
+    ],
+    "result": {
+     "columns": [
+      "student_name",
+      "course",
+      "hours"
+     ],
+     "rows": [
+      [
+       "Gus",
+       "robotics",
+       5
+      ],
+      [
+       "Joel",
+       "drawing",
+       7
+      ],
+      [
+       "Noor",
+       "robotics",
+       10
+      ],
+      [
+       "Ugo",
+       "chorus",
+       5
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT student_name, course, hours,",
+      "         RANK() OVER (ORDER BY hours ASC) AS place",
+      "  FROM enrollments",
+      ")",
+      "SELECT student_name, course, hours",
+      "FROM ranked",
+      "WHERE place <= 3"
+     ],
+     "mutation": "ASC"
+    },
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT student_name, course, hours,",
+      "         RANK() OVER (ORDER BY hours DESC) AS place",
+      "  FROM enrollments",
+      ")",
+      "SELECT student_name, course, hours",
+      "FROM ranked",
+      "WHERE place <= 3"
+     ]
+    },
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT student_name, course, hours,",
+      "         RANK() OVER (ORDER BY hours DESC) AS place",
+      "  FROM enrollments",
+      ")",
+      "SELECT student_name, course, hours",
+      "FROM ranked",
+      "WHERE place < 3"
+     ],
+     "mutation": "place < 3"
+    },
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT student_name, course, hours,",
+      "         RANK() OVER (ORDER BY hours DESC) AS place",
+      "  FROM enrollments",
+      ")",
+      "SELECT student_name, course, hours",
+      "FROM ranked",
+      "WHERE place = 3"
+     ],
+     "mutation": "place = 3"
+    }
+   ],
+   "answer": 1,
+   "explanation": "Run: query B returns 4 rows, the result shown. Query A is what you'd get with ASC: the three smallest (4 rows). Query C is what you'd get with place < 3 (2 rows). Query D is what you'd get with place = 3: only the tie (2 rows).",
+   "moral": "With ties, \"top 3\" can be more than three rows: RANK keeps every tie, ROW_NUMBER picks one.",
+   "serial": 131,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0132",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "exists",
+   "dataset": "tools",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "neighbors",
+      "columns": [
+       "neighbor_id",
+       "neighbor_name",
+       "street"
+      ],
+      "rows": [
+       [
+        1,
+        "Rhea",
+        "Birch"
+       ],
+       [
+        2,
+        "Ben",
+        "Elm"
+       ],
+       [
+        3,
+        "Cy",
+        "Oak"
+       ],
+       [
+        4,
+        "Kira",
+        "Elm"
+       ],
+       [
+        5,
+        "Tess",
+        "Oak"
+       ]
+      ]
+     },
+     {
+      "name": "borrows",
+      "columns": [
+       "borrow_id",
+       "neighbor_id",
+       "tool",
+       "days"
+      ],
+      "rows": [
+       [
+        101,
+        2,
+        "rake",
+        3
+       ],
+       [
+        102,
+        1,
+        "wheelbarrow",
+        14
+       ],
+       [
+        103,
+        4,
+        "drill",
+        1
+       ],
+       [
+        104,
+        4,
+        "saw",
+        12
+       ],
+       [
+        105,
+        3,
+        "stapler",
+        4
+       ],
+       [
+        106,
+        3,
+        "rake",
+        9
+       ],
+       [
+        107,
+        2,
+        "sander",
+        13
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days is how long the tool was out."
+    ],
+    "result": {
+     "columns": [
+      "neighbor_name"
+     ],
+     "rows": [
+      [
+       "Ben"
+      ],
+      [
+       "Cy"
+      ],
+      [
+       "Kira"
+      ],
+      [
+       "Rhea"
+      ],
+      [
+       "Tess"
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT n.neighbor_name",
+      "FROM neighbors AS n",
+      "WHERE EXISTS (",
+      "  SELECT 1",
+      "  FROM borrows AS b",
+      "  WHERE b.neighbor_id = b.neighbor_id",
+      "    AND b.days > 9",
+      ")"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT n.neighbor_name",
+      "FROM neighbors AS n",
+      "WHERE NOT EXISTS (",
+      "  SELECT 1",
+      "  FROM borrows AS b",
+      "  WHERE b.neighbor_id = n.neighbor_id",
+      "    AND b.days > 9",
+      ")"
+     ],
+     "mutation": "NOT EXISTS"
+    },
+    {
+     "lines": [
+      "SELECT n.neighbor_name",
+      "FROM neighbors AS n",
+      "WHERE EXISTS (",
+      "  SELECT 1",
+      "  FROM borrows AS b",
+      "  WHERE b.neighbor_id = n.neighbor_id",
+      "    AND b.days > 9",
+      ")"
+     ],
+     "mutation": "correlated"
+    },
+    {
+     "lines": [
+      "SELECT n.neighbor_name",
+      "FROM neighbors AS n",
+      "WHERE EXISTS (",
+      "  SELECT 1",
+      "  FROM borrows AS b",
+      "  WHERE b.neighbor_id = n.neighbor_id",
+      "    AND b.days <= 9",
+      ")"
+     ],
+     "mutation": "<="
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns 5 rows, the result shown. Query B is what you'd get with NOT EXISTS (2 rows). Query C is what you'd get with the subquery tied to each neighbor, as asked (3 rows). Query D is what you'd get with the comparison turned around (3 rows).",
+   "moral": "EXISTS is only as good as the condition that ties it to the outer row.",
+   "serial": 132,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0133",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "correlated",
+   "dataset": "garden",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "gardeners",
+      "columns": [
+       "gardener_id",
+       "gardener_name",
+       "plot_row"
+      ],
+      "rows": [
+       [
+        1,
+        "Ivy",
+        "South"
+       ],
+       [
+        2,
+        "Farah",
+        "Middle"
+       ],
+       [
+        3,
+        "Milo",
+        "Middle"
+       ]
+      ]
+     },
+     {
+      "name": "harvests",
+      "columns": [
+       "harvest_id",
+       "gardener_id",
+       "crop",
+       "kilograms"
+      ],
+      "rows": [
+       [
+        101,
+        3,
+        "squash",
+        13
+       ],
+       [
+        102,
+        3,
+        "beets",
+        20
+       ],
+       [
+        103,
+        3,
+        "leeks",
+        1
+       ],
+       [
+        104,
+        2,
+        "peas",
+        11
+       ],
+       [
+        105,
+        2,
+        "beans",
+        17
+       ],
+       [
+        106,
+        2,
+        "peas",
+        3
+       ],
+       [
+        107,
+        1,
+        "beans",
+        12
+       ],
+       [
+        108,
+        1,
+        "beets",
+        2
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "plot_row is which row of plots the gardener has.",
+     "kilograms is the weight of the harvest."
+    ],
+    "result": {
+     "columns": [
+      "harvest_id",
+      "gardener_id",
+      "kilograms"
+     ],
+     "rows": [
+      [
+       101,
+       3,
+       13
+      ],
+      [
+       102,
+       3,
+       20
+      ],
+      [
+       104,
+       2,
+       11
+      ],
+      [
+       105,
+       2,
+       17
+      ],
+      [
+       107,
+       1,
+       12
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "SELECT h.harvest_id, h.gardener_id, h.kilograms",
+      "FROM harvests AS h",
+      "WHERE h.kilograms > (",
+      "  SELECT AVG(h2.kilograms)",
+      "  FROM harvests AS h2",
+      "  WHERE h2.gardener_id = h2.gardener_id",
+      ")"
+     ]
+    },
+    {
+     "lines": [
+      "SELECT h.harvest_id, h.gardener_id, h.kilograms",
+      "FROM harvests AS h",
+      "WHERE h.kilograms < (",
+      "  SELECT AVG(h2.kilograms)",
+      "  FROM harvests AS h2",
+      "  WHERE h2.gardener_id = h.gardener_id",
+      ")"
+     ],
+     "mutation": "right <"
+    },
+    {
+     "lines": [
+      "SELECT h.harvest_id, h.gardener_id, h.kilograms",
+      "FROM harvests AS h",
+      "WHERE h.kilograms < (",
+      "  SELECT AVG(h2.kilograms)",
+      "  FROM harvests AS h2",
+      "  WHERE h2.gardener_id = h2.gardener_id",
+      ")"
+     ],
+     "mutation": "<"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns 5 rows, the result shown. Query B is what you'd get with the right subquery but the comparison turned around (3 rows). Query C is what you'd get with the comparison turned around (3 rows).",
+   "moral": "A correlated subquery must point back to the outer row, or it answers a different question.",
+   "serial": 133,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0134",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "top-per-group",
+   "dataset": "bakery",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "customers",
+      "columns": [
+       "customer_id",
+       "customer_name",
+       "city"
+      ],
+      "rows": [
+       [
+        1,
+        "Jade",
+        "Cedar Falls"
+       ],
+       [
+        2,
+        "Nia",
+        "Cedar Falls"
+       ],
+       [
+        3,
+        "Vic",
+        "Cedar Falls"
+       ]
+      ]
+     },
+     {
+      "name": "orders",
+      "columns": [
+       "order_id",
+       "customer_id",
+       "item",
+       "quantity"
+      ],
+      "rows": [
+       [
+        101,
+        2,
+        "rye loaf",
+        1
+       ],
+       [
+        102,
+        3,
+        "bread",
+        12
+       ],
+       [
+        103,
+        2,
+        "crumb cake",
+        11
+       ],
+       [
+        104,
+        3,
+        "bread",
+        10
+       ],
+       [
+        105,
+        1,
+        "rye loaf",
+        6
+       ],
+       [
+        106,
+        2,
+        "bagel",
+        3
+       ],
+       [
+        107,
+        1,
+        "pie",
+        4
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "quantity is how many items are in the order."
+    ],
+    "result": {
+     "columns": [
+      "customer_id",
+      "item",
+      "quantity"
+     ],
+     "rows": [
+      [
+       1,
+       "pie",
+       4
+      ],
+      [
+       2,
+       "rye loaf",
+       1
+      ],
+      [
+       3,
+       "bread",
+       10
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT customer_id, item, quantity,",
+      "         ROW_NUMBER() OVER (",
+      "           PARTITION BY customer_id",
+      "           ORDER BY quantity ASC",
+      "         ) AS place",
+      "  FROM orders",
+      ")",
+      "SELECT customer_id, item, quantity",
+      "FROM ranked",
+      "WHERE place = 1"
+     ]
+    },
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT customer_id, item, quantity,",
+      "         ROW_NUMBER() OVER (",
+      "           ORDER BY quantity ASC",
+      "         ) AS place",
+      "  FROM orders",
+      ")",
+      "SELECT customer_id, item, quantity",
+      "FROM ranked",
+      "WHERE place = 1"
+     ],
+     "mutation": "no PARTITION"
+    },
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT customer_id, item, quantity,",
+      "         ROW_NUMBER() OVER (",
+      "           PARTITION BY customer_id",
+      "           ORDER BY quantity DESC",
+      "         ) AS place",
+      "  FROM orders",
+      ")",
+      "SELECT customer_id, item, quantity",
+      "FROM ranked",
+      "WHERE place = 1"
+     ],
+     "mutation": "DESC"
+    },
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT customer_id, item, quantity,",
+      "         ROW_NUMBER() OVER (",
+      "           PARTITION BY customer_id",
+      "           ORDER BY quantity ASC",
+      "         ) AS place",
+      "  FROM orders",
+      ")",
+      "SELECT customer_id, item, quantity",
+      "FROM ranked",
+      "WHERE place <= 2"
+     ],
+     "mutation": "place <= 2"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns 3 rows, the result shown. Query B is what you'd get without PARTITION BY: one row in all, the smallest overall (one row: customer_id 2, item rye loaf, quantity 1). Query C is what you'd get with DESC, as meant (3 rows). Query D is what you'd get with place <= 2: each customer's two smallest (6 rows).",
+   "moral": "For the top row per group, the window's ORDER BY decides what \"top\" means.",
+   "serial": 134,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0135",
+   "maxAttempts": 2,
+   "concept": "subqueries",
+   "level": 6,
+   "difficulty": 6,
+   "scenario": "ties",
+   "dataset": "library",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "loans",
+      "columns": [
+       "loan_id",
+       "member_name",
+       "book_title",
+       "days_out"
+      ],
+      "rows": [
+       [
+        101,
+        "Noor",
+        "A Map of Winter",
+        23
+       ],
+       [
+        102,
+        "Pia",
+        "Paper Kites",
+        28
+       ],
+       [
+        103,
+        "Gil",
+        "North Wind",
+        9
+       ],
+       [
+        104,
+        "Tess",
+        "North Wind",
+        23
+       ],
+       [
+        105,
+        "Lena",
+        "Small Engines",
+        30
+       ],
+       [
+        106,
+        "Farah",
+        "North Wind",
+        10
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days_out is how many days the book was out."
+    ],
+    "result": {
+     "columns": [
+      "member_name",
+      "book_title",
+      "days_out"
+     ],
+     "rows": [
+      [
+       "Lena",
+       "Small Engines",
+       30
+      ],
+      [
+       "Noor",
+       "A Map of Winter",
+       23
+      ],
+      [
+       "Pia",
+       "Paper Kites",
+       28
+      ],
+      [
+       "Tess",
+       "North Wind",
+       23
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT member_name, book_title, days_out,",
+      "         RANK() OVER (ORDER BY days_out DESC) AS place",
+      "  FROM loans",
+      ")",
+      "SELECT member_name, book_title, days_out",
+      "FROM ranked",
+      "WHERE place <= 3"
+     ]
+    },
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT member_name, book_title, days_out,",
+      "         RANK() OVER (ORDER BY days_out ASC) AS place",
+      "  FROM loans",
+      ")",
+      "SELECT member_name, book_title, days_out",
+      "FROM ranked",
+      "WHERE place <= 3"
+     ],
+     "mutation": "ASC"
+    },
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT member_name, book_title, days_out,",
+      "         RANK() OVER (ORDER BY days_out DESC) AS place",
+      "  FROM loans",
+      ")",
+      "SELECT member_name, book_title, days_out",
+      "FROM ranked",
+      "WHERE place < 3"
+     ],
+     "mutation": "place < 3"
+    },
+    {
+     "lines": [
+      "WITH ranked AS (",
+      "  SELECT member_name, book_title, days_out,",
+      "         RANK() OVER (ORDER BY days_out DESC) AS place",
+      "  FROM loans",
+      ")",
+      "SELECT member_name, book_title, days_out",
+      "FROM ranked",
+      "WHERE place = 3"
+     ],
+     "mutation": "place = 3"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns 4 rows, the result shown. Query B is what you'd get with ASC: the three smallest (4 rows). Query C is what you'd get with place < 3 (2 rows). Query D is what you'd get with place = 3: only the tie (2 rows).",
+   "moral": "With ties, \"top 3\" can be more than three rows: RANK keeps every tie, ROW_NUMBER picks one.",
+   "serial": 135,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0136",
+   "maxAttempts": 2,
+   "concept": "capstone",
+   "level": 7,
+   "difficulty": 7,
+   "scenario": "steps-boundary",
+   "dataset": "tools",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "neighbors",
+      "columns": [
+       "neighbor_id",
+       "neighbor_name",
+       "street"
+      ],
+      "rows": [
+       [
+        1,
+        "Rosa",
+        "Birch"
+       ],
+       [
+        2,
+        "Ivy",
+        "Oak"
+       ],
+       [
+        3,
+        "Fern",
+        "Elm"
+       ],
+       [
+        4,
+        "Hana",
+        "Birch"
+       ]
+      ]
+     },
+     {
+      "name": "borrows",
+      "columns": [
+       "borrow_id",
+       "neighbor_id",
+       "tool",
+       "days"
+      ],
+      "rows": [
+       [
+        101,
+        2,
+        "stapler",
+        11
+       ],
+       [
+        102,
+        1,
+        "wheelbarrow",
+        3
+       ],
+       [
+        103,
+        3,
+        "wheelbarrow",
+        6
+       ],
+       [
+        104,
+        1,
+        "rake",
+        7
+       ],
+       [
+        105,
+        4,
+        "sander",
+        2
+       ],
+       [
+        106,
+        1,
+        "saw",
+        2
+       ],
+       [
+        107,
+        2,
+        "rake",
+        7
+       ],
+       [
+        108,
+        3,
+        "stapler",
+        6
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days is how long the tool was out."
+    ],
+    "result": {
+     "columns": [
+      "neighbor_name",
+      "total_days"
+     ],
+     "rows": [
+      [
+       "Ivy",
+       18
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT neighbor_id,",
+      "         SUM(days) AS total_days",
+      "  FROM borrows",
+      "  GROUP BY neighbor_id",
+      ")",
+      "SELECT n.neighbor_name, t.total_days",
+      "FROM neighbors AS n",
+      "JOIN totals AS t",
+      "  ON t.neighbor_id = n.neighbor_id",
+      "WHERE t.total_days > 12"
+     ]
+    },
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT neighbor_id,",
+      "         SUM(days) AS total_days",
+      "  FROM borrows",
+      "  GROUP BY neighbor_id",
+      ")",
+      "SELECT n.neighbor_name, t.total_days",
+      "FROM neighbors AS n",
+      "JOIN totals AS t",
+      "  ON t.neighbor_id = n.neighbor_id",
+      "WHERE t.total_days < 12"
+     ],
+     "mutation": "<"
+    },
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT neighbor_id,",
+      "         SUM(days) AS total_days",
+      "  FROM borrows",
+      "  GROUP BY neighbor_id",
+      ")",
+      "SELECT n.neighbor_name, t.total_days",
+      "FROM neighbors AS n",
+      "JOIN totals AS t",
+      "  ON t.neighbor_id = n.neighbor_id",
+      "WHERE t.total_days >= 12"
+     ],
+     "mutation": ">="
+    },
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT neighbor_id,",
+      "         SUM(days) AS total_days",
+      "  FROM borrows",
+      "  WHERE days >= 12",
+      "  GROUP BY neighbor_id",
+      ")",
+      "SELECT n.neighbor_name, t.total_days",
+      "FROM neighbors AS n",
+      "JOIN totals AS t",
+      "  ON t.neighbor_id = n.neighbor_id"
+     ],
+     "mutation": "row filter"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns one row: neighbor_name Ivy, total_days 18, the result shown. Query B is what you'd get with the comparison turned around (one row: neighbor_name Hana, total_days 2). Query C is what you'd get with >=, as asked (3 rows). Query D is what you'd get filtering single borrows in the first step instead of the totals (no rows).",
+   "moral": "\"At least\" means >=: check the boundary in the last step too.",
+   "serial": 136,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0137",
+   "maxAttempts": 2,
+   "concept": "capstone",
+   "level": 7,
+   "difficulty": 7,
+   "scenario": "steps-inner",
+   "dataset": "garden",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "gardeners",
+      "columns": [
+       "gardener_id",
+       "gardener_name",
+       "plot_row"
+      ],
+      "rows": [
+       [
+        1,
+        "Ava",
+        "North"
+       ],
+       [
+        2,
+        "Sami",
+        "North"
+       ],
+       [
+        3,
+        "Gus",
+        "Middle"
+       ],
+       [
+        4,
+        "Quinn",
+        "Middle"
+       ]
+      ]
+     },
+     {
+      "name": "harvests",
+      "columns": [
+       "harvest_id",
+       "gardener_id",
+       "crop",
+       "kilograms"
+      ],
+      "rows": [
+       [
+        101,
+        2,
+        "leeks",
+        10
+       ],
+       [
+        102,
+        2,
+        "beans",
+        5
+       ],
+       [
+        103,
+        4,
+        "peas",
+        12
+       ],
+       [
+        104,
+        4,
+        "leeks",
+        15
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "plot_row is which row of plots the gardener has.",
+     "kilograms is the weight of the harvest."
+    ],
+    "result": {
+     "columns": [
+      "gardener_name",
+      "total_kilograms"
+     ],
+     "rows": [
+      [
+       "Quinn",
+       27
+      ],
+      [
+       "Sami",
+       15
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT gardener_id,",
+      "         SUM(kilograms) AS total_kilograms",
+      "  FROM harvests",
+      "  GROUP BY gardener_id",
+      ")",
+      "SELECT g.gardener_name, t.total_kilograms",
+      "FROM gardeners AS g",
+      "LEFT JOIN totals AS t",
+      "  ON t.gardener_id = g.gardener_id"
+     ],
+     "mutation": "LEFT"
+    },
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT gardener_id,",
+      "         COUNT(*) AS total_kilograms",
+      "  FROM harvests",
+      "  GROUP BY gardener_id",
+      ")",
+      "SELECT g.gardener_name, t.total_kilograms",
+      "FROM gardeners AS g",
+      "JOIN totals AS t",
+      "  ON t.gardener_id = g.gardener_id"
+     ],
+     "mutation": "COUNT"
+    },
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT gardener_id,",
+      "         SUM(kilograms) AS total_kilograms",
+      "  FROM harvests",
+      "  GROUP BY gardener_id",
+      ")",
+      "SELECT g.gardener_name, t.total_kilograms",
+      "FROM gardeners AS g",
+      "JOIN totals AS t",
+      "  ON t.gardener_id = t.gardener_id"
+     ],
+     "mutation": "self-match"
+    },
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT gardener_id,",
+      "         SUM(kilograms) AS total_kilograms",
+      "  FROM harvests",
+      "  GROUP BY gardener_id",
+      ")",
+      "SELECT g.gardener_name, t.total_kilograms",
+      "FROM gardeners AS g",
+      "JOIN totals AS t",
+      "  ON t.gardener_id = g.gardener_id"
+     ]
+    }
+   ],
+   "answer": 3,
+   "explanation": "Run: query D returns 2 rows, the result shown. Query A is what you'd get with LEFT JOIN, as asked (4 rows). Query B is what you'd get with COUNT(*) in place of SUM (2 rows). Query C is what you'd get with the join condition comparing a column to itself (8 rows).",
+   "moral": "Read every step: a query in steps is only as right as its weakest join.",
+   "serial": 137,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0138",
+   "maxAttempts": 2,
+   "concept": "capstone",
+   "level": 7,
+   "difficulty": 7,
+   "scenario": "steps-null",
+   "dataset": "bakery",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "customers",
+      "columns": [
+       "customer_id",
+       "customer_name",
+       "city"
+      ],
+      "rows": [
+       [
+        1,
+        "Tess",
+        "Ashford"
+       ],
+       [
+        2,
+        "Hal",
+        "Cedar Falls"
+       ],
+       [
+        3,
+        "Ava",
+        "Brookline"
+       ]
+      ]
+     },
+     {
+      "name": "orders",
+      "columns": [
+       "order_id",
+       "customer_id",
+       "item",
+       "quantity",
+       "discount"
+      ],
+      "rows": [
+       [
+        101,
+        3,
+        "rye loaf",
+        6,
+        15
+       ],
+       [
+        102,
+        3,
+        "brioche",
+        5,
+        null
+       ],
+       [
+        103,
+        2,
+        "brioche",
+        1,
+        25
+       ],
+       [
+        104,
+        2,
+        "brioche",
+        6,
+        10
+       ],
+       [
+        105,
+        1,
+        "scone",
+        11,
+        null
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "quantity is how many items are in the order.",
+     "discount is the percent taken off the order, or NULL when there was none."
+    ],
+    "result": {
+     "columns": [
+      "customer_id",
+      "total_quantity"
+     ],
+     "rows": []
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "WITH plain AS (",
+      "  SELECT customer_id, quantity",
+      "  FROM orders",
+      "  WHERE discount = NULL",
+      ")",
+      "SELECT customer_id,",
+      "       SUM(quantity) AS total_quantity",
+      "FROM plain",
+      "GROUP BY customer_id"
+     ]
+    },
+    {
+     "lines": [
+      "WITH plain AS (",
+      "  SELECT customer_id, quantity",
+      "  FROM orders",
+      "  WHERE discount IS NOT NULL",
+      ")",
+      "SELECT customer_id,",
+      "       SUM(quantity) AS total_quantity",
+      "FROM plain",
+      "GROUP BY customer_id"
+     ],
+     "mutation": "IS NOT NULL"
+    },
+    {
+     "lines": [
+      "WITH plain AS (",
+      "  SELECT customer_id, quantity",
+      "  FROM orders",
+      "  WHERE discount IS NULL",
+      ")",
+      "SELECT customer_id,",
+      "       SUM(quantity) AS total_quantity",
+      "FROM plain",
+      "GROUP BY customer_id"
+     ],
+     "mutation": "IS NULL"
+    },
+    {
+     "lines": [
+      "WITH plain AS (",
+      "  SELECT customer_id, quantity",
+      "  FROM orders",
+      ")",
+      "SELECT customer_id,",
+      "       SUM(quantity) AS total_quantity",
+      "FROM plain",
+      "GROUP BY customer_id"
+     ],
+     "mutation": "no filter"
+    }
+   ],
+   "answer": 0,
+   "explanation": "Run: query A returns no rows, the result shown. Query B is what you'd get with IS NOT NULL: the orders that do have one (2 rows). Query C is what you'd get with IS NULL, as asked (2 rows). Query D is what you'd get without the filter: every order (3 rows).",
+   "moral": "A NULL trap in an early step empties every step after it.",
+   "serial": 138,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0139",
+   "maxAttempts": 2,
+   "concept": "capstone",
+   "level": 7,
+   "difficulty": 7,
+   "scenario": "steps-fan-out",
+   "dataset": "library",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "members",
+      "columns": [
+       "member_id",
+       "member_name",
+       "branch"
+      ],
+      "rows": [
+       [
+        1,
+        "Maya",
+        "Main"
+       ],
+       [
+        2,
+        "Gus",
+        "Main"
+       ],
+       [
+        3,
+        "Milo",
+        "Eastside"
+       ]
+      ]
+     },
+     {
+      "name": "loans",
+      "columns": [
+       "loan_id",
+       "member_id",
+       "book_title",
+       "days_out"
+      ],
+      "rows": [
+       [
+        101,
+        2,
+        "Small Engines",
+        15
+       ],
+       [
+        102,
+        1,
+        "Paper Kites",
+        18
+       ],
+       [
+        103,
+        3,
+        "A Map of Winter",
+        26
+       ],
+       [
+        104,
+        1,
+        "River of Lamps",
+        10
+       ]
+      ]
+     },
+     {
+      "name": "holds",
+      "columns": [
+       "hold_id",
+       "member_id",
+       "hold_day"
+      ],
+      "rows": [
+       [
+        201,
+        2,
+        "Sat"
+       ],
+       [
+        202,
+        1,
+        "Thu"
+       ],
+       [
+        203,
+        2,
+        "Wed"
+       ],
+       [
+        204,
+        3,
+        "Mon"
+       ],
+       [
+        205,
+        3,
+        "Tue"
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "days_out is how many days the book was out."
+    ],
+    "result": {
+     "columns": [
+      "member_name",
+      "loans"
+     ],
+     "rows": [
+      [
+       "Gus",
+       2
+      ],
+      [
+       "Maya",
+       2
+      ],
+      [
+       "Milo",
+       2
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "WITH activity AS (",
+      "  SELECT m.member_name, l.loan_id, h.hold_id",
+      "  FROM members AS m",
+      "  JOIN loans AS l",
+      "    ON l.member_id = m.member_id",
+      "  JOIN holds AS h",
+      "    ON h.member_id = m.member_id",
+      ")",
+      "SELECT member_name,",
+      "       COUNT(DISTINCT loan_id) AS loans",
+      "FROM activity",
+      "GROUP BY member_name"
+     ],
+     "mutation": "DISTINCT"
+    },
+    {
+     "lines": [
+      "WITH activity AS (",
+      "  SELECT m.member_name, l.loan_id, h.hold_id",
+      "  FROM members AS m",
+      "  JOIN loans AS l",
+      "    ON l.member_id = m.member_id",
+      "  JOIN holds AS h",
+      "    ON h.member_id = m.member_id",
+      ")",
+      "SELECT member_name,",
+      "       COUNT(loan_id) AS loans",
+      "FROM activity",
+      "GROUP BY member_name"
+     ]
+    },
+    {
+     "lines": [
+      "WITH activity AS (",
+      "  SELECT m.member_name, l.loan_id, h.hold_id",
+      "  FROM members AS m",
+      "  JOIN loans AS l",
+      "    ON l.member_id = m.member_id",
+      "  JOIN holds AS h",
+      "    ON h.member_id = m.member_id",
+      ")",
+      "SELECT member_name,",
+      "       COUNT(DISTINCT hold_id) AS loans",
+      "FROM activity",
+      "GROUP BY member_name"
+     ],
+     "mutation": "COUNT other"
+    }
+   ],
+   "answer": 1,
+   "explanation": "Run: query B returns 3 rows, the result shown. Query A is what you'd get with DISTINCT, as asked (3 rows). Query C is what you'd get counting the holds instead (3 rows).",
+   "moral": "When a step joins two lists to one row, count with DISTINCT or you count the pairs.",
+   "serial": 139,
+   "puzzleVersion": 1
+  },
+  {
+   "id": "sq-u-0140",
+   "maxAttempts": 2,
+   "concept": "capstone",
+   "level": 7,
+   "difficulty": 7,
+   "scenario": "steps-boundary",
+   "dataset": "bikes",
+   "kind": "source",
+   "label": "Which query made this?",
+   "context": {
+    "tables": [
+     {
+      "name": "riders",
+      "columns": [
+       "rider_id",
+       "rider_name",
+       "plan"
+      ],
+      "rows": [
+       [
+        1,
+        "Rosa",
+        "pay as you go"
+       ],
+       [
+        2,
+        "Emi",
+        "pay as you go"
+       ],
+       [
+        3,
+        "Vera",
+        "yearly"
+       ],
+       [
+        4,
+        "Zane",
+        "monthly"
+       ],
+       [
+        5,
+        "Joel",
+        "yearly"
+       ]
+      ]
+     },
+     {
+      "name": "rentals",
+      "columns": [
+       "rental_id",
+       "rider_id",
+       "station",
+       "minutes"
+      ],
+      "rows": [
+       [
+        101,
+        3,
+        "Mill Pond",
+        33
+       ],
+       [
+        102,
+        4,
+        "Depot",
+        53
+       ],
+       [
+        103,
+        4,
+        "Riverside",
+        78
+       ],
+       [
+        104,
+        2,
+        "Riverside",
+        90
+       ],
+       [
+        105,
+        3,
+        "Market",
+        40
+       ],
+       [
+        106,
+        3,
+        "Park Row",
+        67
+       ],
+       [
+        107,
+        1,
+        "Mill Pond",
+        48
+       ],
+       [
+        108,
+        5,
+        "Riverside",
+        11
+       ]
+      ]
+     }
+    ],
+    "notes": [
+     "station is where the rental started.",
+     "minutes is how long the bike was out."
+    ],
+    "result": {
+     "columns": [
+      "rider_name",
+      "total_minutes"
+     ],
+     "rows": [
+      [
+       "Vera",
+       140
+      ],
+      [
+       "Zane",
+       131
+      ]
+     ]
+    }
+   },
+   "prompt": "One of these queries, run on the tables above, returned this result. Which one? Order doesn't matter.",
+   "choices": [
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT rider_id,",
+      "         SUM(minutes) AS total_minutes",
+      "  FROM rentals",
+      "  GROUP BY rider_id",
+      ")",
+      "SELECT r.rider_name, t.total_minutes",
+      "FROM riders AS r",
+      "JOIN totals AS t",
+      "  ON t.rider_id = r.rider_id",
+      "WHERE t.total_minutes >= 90"
+     ],
+     "mutation": ">="
+    },
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT rider_id,",
+      "         SUM(minutes) AS total_minutes",
+      "  FROM rentals",
+      "  WHERE minutes >= 90",
+      "  GROUP BY rider_id",
+      ")",
+      "SELECT r.rider_name, t.total_minutes",
+      "FROM riders AS r",
+      "JOIN totals AS t",
+      "  ON t.rider_id = r.rider_id"
+     ],
+     "mutation": "row filter"
+    },
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT rider_id,",
+      "         SUM(minutes) AS total_minutes",
+      "  FROM rentals",
+      "  GROUP BY rider_id",
+      ")",
+      "SELECT r.rider_name, t.total_minutes",
+      "FROM riders AS r",
+      "JOIN totals AS t",
+      "  ON t.rider_id = r.rider_id",
+      "WHERE t.total_minutes < 90"
+     ],
+     "mutation": "<"
+    },
+    {
+     "lines": [
+      "WITH totals AS (",
+      "  SELECT rider_id,",
+      "         SUM(minutes) AS total_minutes",
+      "  FROM rentals",
+      "  GROUP BY rider_id",
+      ")",
+      "SELECT r.rider_name, t.total_minutes",
+      "FROM riders AS r",
+      "JOIN totals AS t",
+      "  ON t.rider_id = r.rider_id",
+      "WHERE t.total_minutes > 90"
+     ]
+    }
+   ],
+   "answer": 3,
+   "explanation": "Run: query D returns 2 rows, the result shown. Query A is what you'd get with >=, as asked (3 rows). Query B is what you'd get filtering single rentals in the first step instead of the totals (one row: rider_name Emi, total_minutes 90). Query C is what you'd get with the comparison turned around (2 rows).",
+   "moral": "\"At least\" means >=: check the boundary in the last step too.",
+   "serial": 140,
    "puzzleVersion": 1
   }
  ]

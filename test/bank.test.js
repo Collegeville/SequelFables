@@ -48,8 +48,10 @@ test('the committed bank is what the builder makes', () => {
   assert.deepEqual(committed, JSON.parse(JSON.stringify(build())));
 });
 
-// Everything published in the first edition stays exactly as it was. A deliberate correction re-pins it.
-test('the first edition is pinned', () => {
+// Everything published stays exactly as it was: the daily puzzles played so far (re-pinned on
+// 2026-12-05, when "Which query made this?" was added to days not yet published) and the first
+// edition's Unlimited puzzles, which are all published. A deliberate correction re-pins it.
+test('the published puzzles are pinned', () => {
   const v1 = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'bank-v1.json'), 'utf8'));
   assert.deepEqual(unversioned(days.slice(0, v1.daily.length)), v1.daily);
   assert.deepEqual(unversioned(committed.unlimited.slice(0, v1.unlimited.length)), v1.unlimited);
@@ -97,6 +99,14 @@ test('every answer and every wrong choice is computed: run again in both engines
         for (const other of results) assert.ok(!sameResult(other.r, r, isOrdered(other.lines) && isOrdered(c.lines)), `${q.id}: two options give the same result`);
         results.push({ r, lines: c.lines });
       }));
+    } else if (q.kind === 'source') {
+      // The answer returns the result shown; no other choice does.
+      const ordered = isOrdered(q.context.query ?? q.choices[q.answer].lines);
+      q.choices.forEach((c, i) => add(c.lines, (r) => {
+        assert.ok(r.ok, `${q.id} choice ${i} runs`);
+        const same = sameResult(shown(r, ordered && isOrdered(c.lines)), q.context.result, ordered && isOrdered(c.lines));
+        assert.equal(same, i === q.answer, `${q.id} choice ${i} ${i === q.answer ? 'does not return' : 'also returns'} the result shown`);
+      }));
     } else if (q.kind === 'line' || (q.kind === 'judge' && q.answer >= 0)) {
       const fixed = q.context.query.map((l, i) => (i === q.fix.line ? q.fix.text : l));
       add(fixed, (r) => assert.ok(r.ok, `${q.id}: the fix runs`));
@@ -139,7 +149,7 @@ test('a tap-the-line answer is the only line whose fix gives what was meant', ()
 const KEYWORDS = /\b(select|from|where|and|or|not|in|is|null|as|on|join|left|group|by|having|order|asc|desc|limit|between|like|exists|with|over|partition|distinct|count|sum|avg|round|coalesce|rank|dense_rank|row_number)\b/;
 const CLAUSES = /\b(SELECT|FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|JOIN|ON)\b/g;
 const outsideParens = (line) => { let depth = 0; return [...line].map((ch) => { if (ch === '(') depth++; if (ch === ')') depth--; return depth > 0 && ch !== '(' ? ' ' : ch; }).join(''); };
-const queriesIn = (q) => [q.context.query, ...(q.kind === 'pick' ? q.choices.map((c) => c.lines) : [])].filter(Boolean);
+const queriesIn = (q) => [q.context.query, ...(q.kind === 'pick' || q.kind === 'source' ? q.choices.map((c) => c.lines) : [])].filter(Boolean);
 
 test('the data is always shown: every table the query reads, every row, NULL as NULL', () => {
   for (const q of all) {
@@ -206,6 +216,32 @@ test('every choice is different', () => {
     assert.equal(new Set(keys).size, keys.length, q.id);
     if (q.kind !== 'judge') assert.ok(q.choices.length >= 3 && q.choices.length <= 4, `${q.id} has ${q.choices.length} choices`);
     if (q.kind === 'rows' || q.kind === 'count') for (const [i, c] of q.choices.entries()) if (i !== q.answer) assert.ok(c.mutation && c.source, `${q.id}: a wrong choice with no mistaken query`);
+  }
+});
+
+test('"Which query made this?" shows a result, opens its day, and gives nothing away', () => {
+  const sources = all.filter((q) => q.kind === 'source');
+  assert.ok(sources.length >= 30);
+  for (const q of sources) {
+    assert.ok(q.context.result && !q.context.query, `${q.id}: the result is shown, not the query`);
+    assert.ok(q.context.result.rows.length <= 8 && q.context.result.columns.length <= 4, q.id);
+    assert.match(q.prompt, /Order (matters|doesn't matter)/, q.id);
+  }
+  for (const day of days) {
+    const k = day.parts.findIndex((p) => p.kind === 'source');
+    if (k < 0) continue;
+    assert.equal(k, 0, `${day.id}: a later question would show the query first`);
+    const q = day.parts[0];
+    const answer = q.choices[q.answer].lines;
+    for (const later of day.parts.slice(1)) {
+      assert.ok(later.kind === 'line' || later.kind === 'judge', `${day.id}: a ${later.kind} question would be given away by the result shown`);
+      if (!later.fix) continue;
+      for (const [i, c] of q.choices.entries()) {
+        if (i === q.answer) continue;
+        assert.notEqual(c.lines[later.fix.line], later.fix.text, `${day.id}: choice ${i} shows the fix`);
+        assert.notEqual(differingLine(answer, c.lines), later.fix.line, `${day.id}: choice ${i} differs only on the culprit line`);
+      }
+    }
   }
 });
 

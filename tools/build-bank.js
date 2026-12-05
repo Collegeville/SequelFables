@@ -28,7 +28,17 @@ const MAX_RESULT_ROWS = 8; // a result shown as a choice
 const CONCEPTS = ['basics', 'conditions', 'nulls', 'joins', 'grouping', 'subqueries', 'capstone'];
 const CONCEPT_LABELS = { basics: 'SELECT, WHERE, ORDER BY', conditions: 'Conditions', nulls: 'NULLs', joins: 'Joins', grouping: 'Grouping', subqueries: 'Subqueries and windows', capstone: 'Queries in steps' };
 const LEVEL_LABELS = { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday capstone' };
-const LABELS = { count: 'How many', rows: 'Which rows', line: 'Tap the line', judge: 'Does it answer?', pick: 'Which query', 'count-right': 'How many', 'rows-right': 'Which rows' };
+const LABELS = { count: 'How many', rows: 'Which rows', line: 'Tap the line', judge: 'Does it answer?', pick: 'Which query', source: 'Which query made this?', 'count-right': 'How many', 'rows-right': 'Which rows' };
+// "Which query made this?" (the result shown, pick the query): in Unlimited, this many more per level,
+// numbered after the first edition's; on a daily from the first full week, it opens the days that go on
+// to tap a line, in place of their first question (which its result would give away).
+const UNLIMITED_SOURCE_PER_LEVEL = 5;
+const SOURCE_FROM_WEEK = 1;
+// The day templates with enough mistaken queries left once the meant one is kept out. (The others'
+// mistakes are mostly the fix itself, and adding more would change published Unlimited puzzles.)
+const SOURCE_OPENS = new Set(['count-star-left', 'top-per-group']);
+// An always-true join makes a result too big to show.
+const SOURCE_SKIPS = new Set(['self-match']);
 
 // ---------- seeded random numbers (as in ScaleFables)
 function rng(seedText) {
@@ -162,11 +172,29 @@ function alternatives(lines, i) {
 
 // ---------- one scenario, drawn and checked
 
+// The mistaken queries a "which query made this?" question can offer. When a line question follows,
+// a mistake built on the meant query carries the fix on the culprit line, so the line is put back as
+// shown (the mistake then differs from the query by its own change only), and the meant query and
+// any version that differs only on the culprit line stay out.
+function sourceMutations(spec, parts) {
+  const ms = (spec.mutations ?? []).filter((m) => !m.countOnly);
+  if (!(parts.some((k) => k === 'line' || k === 'judge') && spec.right)) return ms;
+  const culprit = differingLine(spec.query, spec.right);
+  if (culprit < 0) return ms;
+  return ms.flatMap((m) => {
+    const lines = m.lines.length === spec.query.length && m.lines[culprit] === spec.right[culprit] ? swapLine(m.lines, culprit, spec.query[culprit]) : m.lines;
+    const same = sqlOf(lines) === sqlOf(spec.query) || differingLine(spec.query, lines) === culprit;
+    return same ? [] : [{ ...m, lines }];
+  });
+}
+const swapLine = (lines, i, text) => lines.map((l, k) => (k === i ? text : l));
+
 // Every query a spec needs run.
 function queriesFor(spec, parts) {
   const qs = [{ lines: spec.query }];
   if (spec.right) qs.push({ lines: spec.right });
   for (const m of spec.mutations ?? []) qs.push({ lines: m.lines, countOnly: m.countOnly });
+  if (parts.includes('source')) qs.push(...sourceMutations(spec, parts).map((m) => ({ lines: m.lines })));
   if (spec.pick) qs.push({ lines: spec.pick.right }, ...spec.pick.wrong.map((w) => ({ lines: w.lines })));
   if (parts.some((k) => k === 'line' || k === 'judge') && spec.right) {
     const culprit = differingLine(spec.query, spec.right);
@@ -266,6 +294,28 @@ function questions(spec, parts, res, r, D) {
           ? `It answers the request. Run: it returns ${describe(q)}, the ones asked for.`
           : `Line ${culprit + 1}: ${spec.point} Run: as written it returns ${describePair(q, right)[0]}; with the fix, ${describePair(q, right)[1]}.`,
       });
+    } else if (kind === 'source') {
+      // The result is shown, not the query: pick the query that made it. Every other choice is a real
+      // mistaken query whose result differs (and none gives away a line question that follows).
+      if (q.rows.length > MAX_RESULT_ROWS || q.columns.length > 4) return { fail: 'source: the result is too big to show' };
+      const picked = [];
+      for (const m of sourceMutations(spec, parts)) {
+        if (sqlOf(m.lines) === sqlOf(spec.query)) continue;
+        const x = usable(m);
+        if (!x || sameResult(x, q, ordered && isOrdered(m.lines)) || picked.some((p) => sqlOf(p.m.lines) === sqlOf(m.lines))) continue;
+        picked.push({ res: x, m });
+      }
+      if (picked.length < 2) return { fail: `source: only ${picked.length} wrong queries with a different result` };
+      const choices = r.shuffle([{ lines: spec.query }, ...picked.slice(0, 3).map((p) => ({ lines: p.m.lines, res: p.res, m: p.m }))]);
+      const answer = choices.findIndex((c) => !c.m);
+      out.push({
+        kind: 'source', label: LABELS[kind],
+        context: { ...base, result: shown(q, ordered) },
+        prompt: `One of these queries, run on the tables above, returned this result. Which one? ${ordered ? 'Order matters: the rows are shown in the order it returned them.' : "Order doesn't matter."}`,
+        choices: choices.map((c) => ({ lines: c.lines, ...(c.m && { mutation: c.m.name }) })),
+        answer,
+        explanation: `Run: query ${'ABCD'[answer]} returns ${describe(q)}, the result shown. ${choices.filter((c) => c.m).map((c) => `Query ${'ABCD'[choices.indexOf(c)]} is what you'd get ${c.m.why} (${describe(c.res)}).`).join(' ')}`,
+      });
     } else if (kind === 'pick') {
       const P = res(spec.pick.right);
       if (!P.ok) return { fail: `pick: ${P.error}` };
@@ -333,7 +383,8 @@ function plan() {
       const list = byLevel(level);
       const template = list[(w + level) % list.length];
       // About one week in four, the AI-written query is right: the answer is "It answers the request".
-      items.push({ label: `w${w}:L${level}`, week: w, level, template, domain: domains[level - 1], parts: template.parts, right: w % 4 === 2 });
+      const opens = w >= SOURCE_FROM_WEEK && SOURCE_OPENS.has(template.key);
+      items.push({ label: `w${w}:L${level}`, week: w, level, template, domain: domains[level - 1], parts: opens ? ['source', template.parts[1]] : template.parts, right: w % 4 === 2 });
     }
     lastDomain = domains[6];
   }
@@ -345,6 +396,14 @@ function plan() {
       const kinds = template.parts.filter((x) => !x.endsWith('-right'));
       const kind = kinds[Math.floor(k / list.length) % kinds.length];
       items.push({ label: `u:L${level}:${k}`, unlimited: true, level, template, domain: DOMAIN_KEYS[(k + level) % DOMAIN_KEYS.length], parts: [kind], right: k % 4 === 2 });
+    }
+  }
+  // Added after the first edition, so its numbers stay as they were.
+  for (let level = 1; level <= 7; level++) {
+    const list = byLevel(level).filter((t) => !SOURCE_SKIPS.has(t.key));
+    for (let k = 0; k < UNLIMITED_SOURCE_PER_LEVEL; k++) {
+      const template = list[(k + level) % list.length];
+      items.push({ label: `u:L${level}:source${k}`, unlimited: true, level, template, domain: DOMAIN_KEYS[(k + level + 3) % DOMAIN_KEYS.length], parts: ['source'] });
     }
   }
   return items;
