@@ -25,16 +25,26 @@ const UNLIMITED_PER_LEVEL = 15;
 const ROOT = join(__dirname, '..');
 const MAX_RESULT_ROWS = 8; // a result shown as a choice
 
-const CONCEPTS = ['basics', 'conditions', 'nulls', 'joins', 'grouping', 'subqueries', 'capstone'];
-const CONCEPT_LABELS = { basics: 'SELECT, WHERE, ORDER BY', conditions: 'Conditions', nulls: 'NULLs', joins: 'Joins', grouping: 'Grouping', subqueries: 'Subqueries and windows', capstone: 'Queries in steps' };
-const LEVEL_LABELS = { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday capstone' };
-const LABELS = { count: 'How many', rows: 'Which rows', line: 'Tap the line', judge: 'Does it answer?', pick: 'Which query', source: 'Which query made this?', 'count-right': 'How many', 'rows-right': 'Which rows' };
+const CONCEPTS = ['basics', 'conditions', 'nulls', 'joins', 'grouping', 'subqueries', 'capstone', 'performance'];
+const CONCEPT_LABELS = { basics: 'SELECT, WHERE, ORDER BY', conditions: 'Conditions', nulls: 'NULLs', joins: 'Joins', grouping: 'Grouping', subqueries: 'Subqueries and windows', capstone: 'Queries in steps', performance: 'Performance' };
+const LEVEL_LABELS = { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday capstone', 8: 'Performance' };
+const LABELS = { count: 'How many', rows: 'Which rows', line: 'Tap the line', judge: 'Does it answer?', pick: 'Which query', source: 'Which query made this?', 'slow-line': 'Tap the slow line', faster: 'Which does less work?', 'count-right': 'How many', 'rows-right': 'Which rows' };
 // "Which query made this?" (the result shown, pick the query): in Unlimited, this many more per level,
 // numbered after the first edition's; on a daily from the first full week, it opens the days that go on
 // to tap a line, in place of their first question (which its result would give away).
 const UNLIMITED_SOURCE_PER_LEVEL = 5;
 const SOURCE_FROM_WEEK = 1;
 const UNLIMITED_PER_NEW_TEMPLATE = 6;
+// Performance: an extra last question on two days a week from the first full week (even weeks Monday
+// and Friday, odd weeks Tuesday and Saturday), each on a day whose theme it fits and that has at most
+// two questions of its own; and in Unlimited, its own level, this many per template and kind.
+const PERF_FROM_WEEK = 1;
+const PERF_DAYS = [[1, 5], [2, 6]];
+const UNLIMITED_PER_PERF_KIND = 5;
+// A query does less work when SQLite runs at most this share of the other's steps: a clear margin,
+// so the claim holds on other SQLite versions too (CI's is older than the one the bank was built with).
+const LESS_WORK = 0.75;
+const planText = (res) => (res.plan ?? []).join(' / ');
 // The day templates with enough mistaken queries left once the meant one is kept out. (The others'
 // mistakes are mostly the fix itself, and adding more would change published Unlimited puzzles.)
 const SOURCE_OPENS = new Set(['count-star-left', 'top-per-group', 'lag-order']);
@@ -92,7 +102,7 @@ function runAll(jobs) {
       addQuery(q.lines, q.countOnly ? { compare: 'count' } : {});
       if (isOrdered(q.lines)) addQuery(withoutLimit(q.lines));
     }
-    return { tables: j.tables, queries };
+    return { tables: j.tables, ...(j.indexes && { indexes: j.indexes }), queries };
   });
   const out = JSON.parse(execFileSync('python3', [join(__dirname, 'run_sql.py')], { input: JSON.stringify(payload), maxBuffer: 1 << 28 }));
   return (d) => (lines) => {
@@ -186,9 +196,14 @@ function sourceMutations(spec, parts) {
 
 // Every query a spec needs run.
 function queriesFor(spec, parts) {
-  const qs = [{ lines: spec.query }];
+  const qs = spec.query ? [{ lines: spec.query }] : [];
   if (spec.right) qs.push({ lines: spec.right });
   for (const m of spec.mutations ?? []) qs.push({ lines: m.lines, countOnly: m.countOnly });
+  if (spec.slow) {
+    qs.push({ lines: spec.slow }, { lines: spec.fast });
+    if (parts.includes('slow-line')) for (let i = 0; i < spec.slow.length; i++) if (i !== spec.culprit) qs.push(...alternatives(spec.slow, i).map((lines) => ({ lines })));
+  }
+  if (spec.variants) qs.push(...spec.variants.map((v) => ({ lines: v.lines })));
   if (parts.includes('source')) qs.push(...sourceMutations(spec, parts).map((m) => ({ lines: m.lines })));
   if (spec.pick) qs.push({ lines: spec.pick.right }, ...spec.pick.wrong.map((w) => ({ lines: w.lines })));
   if (parts.some((k) => k === 'line' || k === 'judge') && spec.right) {
@@ -209,7 +224,8 @@ const notesOf = (spec, D) => [...new Set([...spec.tables.flatMap((t) => t.column
 function questions(spec, parts, res, r, D) {
   if (spec.tables.some((t) => t.rows.length > MAX_TABLE_ROWS || t.rows.length === 0)) return { fail: 'a table with more than 8 rows, or none' };
   const notes = notesOf(spec, D);
-  const base = { tables: display(spec.tables), ...(notes.length && { notes }) };
+  const base = { tables: display(spec.tables), ...(notes.length && { notes }), ...(spec.indexes && { indexes: spec.indexes.map((ix) => `${ix.table} (${ix.columns.join(', ')})`) }) };
+  if (spec.indexes) return perfQuestions(spec, parts, res, r, base);
   const q = res(spec.query);
   if (!q.ok) return { fail: `the query: ${q.error}` };
   const ordered = isOrdered(spec.query);
@@ -336,6 +352,63 @@ function questions(spec, parts, res, r, D) {
   return { questions: out };
 }
 
+// Performance questions: every claim is run. The queries compared return the same rows in both
+// engines, and the one said to do less work runs at most LESS_WORK of the other's steps in SQLite.
+function perfQuestions(spec, parts, res, r, base) {
+  const out = [];
+  const lessWork = (a, b) => a.steps <= b.steps * LESS_WORK;
+  const listed = spec.indexes.length === 1 ? 'the index listed' : 'the indexes listed';
+  for (const kind of parts) {
+    if (kind === 'slow-line') {
+      const slow = res(spec.slow);
+      const fast = res(spec.fast);
+      if (!slow.ok || !fast.ok) return { fail: `slow-line: ${slow.error ?? fast.error}` };
+      const ordered = isOrdered(spec.slow);
+      if (differingLine(spec.slow, spec.fast) !== spec.culprit) return { fail: 'slow-line: the fix must change only the culprit line' };
+      if (!sameResult(slow, fast, ordered)) return { fail: 'slow-line: the fix changes the rows' };
+      if (!lessWork(fast, slow)) return { fail: `slow-line: the fix does not do less work (${fast.steps} and ${slow.steps} steps)` };
+      if (!spec.slowPlan.test(planText(slow)) || spec.slowPlan.test(planText(fast))) return { fail: `slow-line: the plans are not as said (${planText(slow)} | ${planText(fast)})` };
+      // No other line's change keeps the rows and loses the slow step.
+      for (let i = 0; i < spec.slow.length; i++) {
+        if (i === spec.culprit) continue;
+        for (const alt of alternatives(spec.slow, i)) {
+          const x = res(alt);
+          if (x.ok && sameResult(x, slow, ordered && isOrdered(alt)) && (!spec.slowPlan.test(planText(x)) || lessWork(x, slow))) return { fail: `slow-line: changing line ${i + 1} also speeds it up (${alt[i] ?? 'deleted'})` };
+        }
+      }
+      out.push({
+        kind, label: LABELS[kind],
+        context: { ...base, query: spec.slow },
+        prompt: `This query returns the right rows, with ${listed}. Tap the line that makes SQLite do more work than it needs to.`,
+        answer: spec.culprit,
+        fix: { line: spec.culprit, text: spec.fast[spec.culprit] },
+        explanation: `Line ${spec.culprit + 1}: ${spec.point} Run: with the fix it returns the same ${nRows(slow.rows.length)}, and SQLite does less work.`,
+        moral: spec.moral,
+      });
+    } else if (kind === 'faster') {
+      const ran = spec.variants.map((v) => ({ ...v, res: res(v.lines) }));
+      if (ran.some((v) => !v.res.ok)) return { fail: `faster: ${ran.find((v) => !v.res.ok).res.error}` };
+      const best = ran[0];
+      const ordered = isOrdered(best.lines);
+      if (ran.some((v) => !sameResult(v.res, best.res, ordered && isOrdered(v.lines)))) return { fail: 'faster: the queries do not all return the same rows' };
+      const slower = ran.slice(1).filter((v) => lessWork(best.res, v.res));
+      if (slower.length < 2) return { fail: `faster: only ${slower.length} queries do clearly more work (${ran.map((v) => v.res.steps).join(', ')})` };
+      const choices = r.shuffle([best, ...slower.slice(0, 3)]);
+      const answer = choices.indexOf(best);
+      out.push({
+        kind, label: LABELS[kind],
+        context: base,
+        prompt: `These queries all return the same ${nRows(best.res.rows.length)} here, with ${listed}. Which one does the least work in SQLite?`,
+        choices: choices.map((c) => ({ lines: c.lines })),
+        answer,
+        explanation: `Run: all return the same ${nRows(best.res.rows.length)}. Query ${'ABCD'[answer]} ${best.why}. ${choices.filter((c) => c !== best).map((c) => `Query ${'ABCD'[choices.indexOf(c)]} ${c.why}.`).join(' ')}`,
+        moral: spec.moral,
+      });
+    }
+  }
+  return { questions: out };
+}
+
 // Draws a scenario for (template, domain) at a label, retrying with new seeds until every check
 // passes. Batches attempts so each round is one call to the engines.
 function draw(items) {
@@ -347,7 +420,7 @@ function draw(items) {
       const spec = it.template.make(r, DOMAINS[it.domain], { right: !!it.right });
       return { it, r, spec, attempt };
     }));
-    const res = runAll(batch.map((b) => ({ tables: b.spec.tables, queries: queriesFor(b.spec, b.it.parts) })));
+    const res = runAll(batch.map((b) => ({ tables: b.spec.tables, indexes: b.spec.indexes, queries: queriesFor(b.spec, b.it.parts) })));
     batch.forEach((b, d) => {
       if (done.has(b.it.label)) return;
       const got = questions(b.spec, b.it.parts, res(d), rng(`${SEED}:${b.it.label}:${b.attempt}:choices`), DOMAINS[b.it.domain]);
@@ -383,6 +456,16 @@ function plan() {
       const opens = w >= SOURCE_FROM_WEEK && SOURCE_OPENS.has(template.key);
       items.push({ label: `w${w}:L${level}`, week: w, level, template, domain: domains[level - 1], parts: opens ? ['source', template.parts[1]] : template.parts, right: w % 4 === 2 });
     }
+    // Performance, woven in: an extra question on two days whose theme it fits.
+    if (w >= PERF_FROM_WEEK) {
+      for (const level of PERF_DAYS[w % 2]) {
+        const day = items.find((it) => it.label === `w${w}:L${level}`);
+        const template = TEMPLATES.find((t) => t.level === 8 && t.day === level);
+        if (!template || day.parts.length > 2) continue;
+        const kind = template.parts[Math.floor(w / 2) % template.parts.length];
+        items.push({ label: `w${w}:L${level}:perf`, week: w, level, perfFor: day.label, template, domain: day.domain, parts: [kind] });
+      }
+    }
     lastDomain = domains[6];
   }
   // Unlimited: one question each, every template and every kind of question it asks, in turn.
@@ -404,10 +487,18 @@ function plan() {
     }
   }
   // Templates added after launch: a few Unlimited questions each, every kind it asks in turn.
-  for (const template of TEMPLATES.filter((t) => t.since > 0)) {
+  for (const template of TEMPLATES.filter((t) => t.since > 0 && t.level <= 7)) {
     const kinds = template.parts.filter((x) => !x.endsWith('-right'));
     for (let k = 0; k < UNLIMITED_PER_NEW_TEMPLATE; k++) {
       items.push({ label: `u:L${template.level}:${template.key}${k}`, unlimited: true, level: template.level, template, domain: DOMAIN_KEYS[(k * 5 + template.key.length) % DOMAIN_KEYS.length], parts: [kinds[k % kinds.length]] });
+    }
+  }
+  // Performance: its own level in Unlimited (numbered after every earlier puzzle).
+  for (const template of TEMPLATES.filter((t) => t.level === 8)) {
+    for (const kind of template.parts) {
+      for (let k = 0; k < UNLIMITED_PER_PERF_KIND; k++) {
+        items.push({ label: `u:L8:${template.key}:${kind}${k}`, unlimited: true, level: 8, template, domain: DOMAIN_KEYS[(k * 2 + kind.length + template.key.length) % DOMAIN_KEYS.length], parts: [kind] });
+      }
     }
   }
   return items;
@@ -418,12 +509,15 @@ function build() {
   const drawn = draw(items);
   const daily = [];
   for (let w = 0; w < WEEKS; w++) {
-    const days = items.filter((it) => !it.unlimited && it.week === w).map((it) => {
+    const days = items.filter((it) => !it.unlimited && !it.perfFor && it.week === w).map((it) => {
       const d = drawn.get(it.label);
       const concept = CONCEPTS[it.level - 1];
-      const qs = d.questions.map((q, k) => ({ ...q, concept, ...(k === d.questions.length - 1 && { moral: d.spec.moral }) }));
+      const perf = items.find((x) => x.perfFor === it.label);
+      // A performance question, when the day has one, comes last and keeps its own moral.
+      const extra = perf ? drawn.get(perf.label).questions.map((q) => ({ ...q, concept: 'performance' })) : [];
+      const qs = [...d.questions.map((q, k) => ({ ...q, concept, ...(k === d.questions.length - 1 && { moral: d.spec.moral }) })), ...extra];
       const difficultyInputs = { level: it.level, questions: qs.length };
-      return { parts: qs, concepts: [concept], scenario: it.template.key, dataset: it.domain, capstone: it.level === 7,
+      return { parts: qs, concepts: perf ? [concept, 'performance'] : [concept], scenario: it.template.key, ...(perf && { performance: perf.template.key }), dataset: it.domain, capstone: it.level === 7,
         difficulty: Fables.difficultyScore(difficultyInputs, { level: 1, questions: 0.1 }), difficultyInputs };
     });
     const monday = Fables.addDays(FIRST_MONDAY, 7 * w);

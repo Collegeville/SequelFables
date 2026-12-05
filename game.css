@@ -107,6 +107,8 @@
 .sq-empty { color: var(--muted); font-style: italic; text-align: center; }
 .sq-table-wrap.small .sq-table { font-size: 0.82rem; }
 .sq-notes { margin: 8px 0 0; padding-left: 1.1em; color: var(--muted); font-size: 0.85rem; }
+.sq-indexes { margin: 8px 0 0; font-size: 0.85rem; }
+.sq-indexes code { font-size: 0.85rem; padding: 1px 4px; border-radius: 4px; background: var(--surface); }
 .sq-intent { margin: 12px 0 0; padding: 8px 12px; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; font-weight: 600; }
 .sq-fixnote { margin: 4px 0 0; color: var(--muted); font-size: 0.82rem; }
 
