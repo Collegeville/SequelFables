@@ -52,7 +52,7 @@ Each explanation quotes what was run, for example "Run: as written it returns 2 
 
 ## Performance: checked in SQLite, and said so
 
-From Monday 2026-12-07, two days a week end with a performance question on the day's dataset, on a theme the day fits (even weeks Monday and Saturday, odd weeks Tuesday and Saturday, on days with at most two questions of their own); Unlimited has them as their own level, Performance. Skills in Stats tracks them as their own concept.
+From Monday 2026-12-07, two days a week end with a performance question on the day's dataset, on a theme the day fits (even weeks Monday and Saturday, odd weeks Tuesday and Saturday, on days with at most two questions of their own); Unlimited has them as their own level, Bonus (shown as "Performance · Bonus"). Skills in Stats tracks them as their own concept.
 
 | Day | Template | Lesson |
 | --- | --- | --- |

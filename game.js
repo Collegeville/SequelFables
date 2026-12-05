@@ -158,7 +158,7 @@
       url: 'https://collegeville.github.io/SequelFables/',
       feedbackUrl: 'https://github.com/Collegeville/SequelFables/issues/new?title=Puzzle%20{id}%20({serial})', // problem reports, from every puzzle
       version: window.SEQUELFABLES_BANK.version, // stamped by the publish; none when opened from disk
-      levelLabels: { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday capstone', 8: 'Performance' },
+      levelLabels: { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday capstone', 8: 'Bonus' },
       conceptLabels: {
         basics: 'SELECT, WHERE, ORDER BY',
         conditions: 'Conditions',

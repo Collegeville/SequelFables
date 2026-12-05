@@ -27,7 +27,7 @@ const MAX_RESULT_ROWS = 8; // a result shown as a choice
 
 const CONCEPTS = ['basics', 'conditions', 'nulls', 'joins', 'grouping', 'subqueries', 'capstone', 'performance'];
 const CONCEPT_LABELS = { basics: 'SELECT, WHERE, ORDER BY', conditions: 'Conditions', nulls: 'NULLs', joins: 'Joins', grouping: 'Grouping', subqueries: 'Subqueries and windows', capstone: 'Queries in steps', performance: 'Performance' };
-const LEVEL_LABELS = { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday capstone', 8: 'Performance' };
+const LEVEL_LABELS = { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday capstone', 8: 'Bonus' };
 const LABELS = { count: 'How many', rows: 'Which rows', line: 'Tap the line', judge: 'Does it answer?', pick: 'Which query', source: 'Which query made this?', 'slow-line': 'Tap the slow line', faster: 'Which does less work?', 'count-right': 'How many', 'rows-right': 'Which rows' };
 // "Which query made this?" (the result shown, pick the query): in Unlimited, this many more per level,
 // numbered after the first edition's; on a daily from the first full week, it opens the days that go on
