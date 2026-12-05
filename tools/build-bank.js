@@ -36,14 +36,14 @@ const UNLIMITED_SOURCE_PER_LEVEL = 5;
 const SOURCE_FROM_WEEK = 1;
 const UNLIMITED_PER_NEW_TEMPLATE = 6;
 // Performance: an extra last question on two days a week from the first full week (even weeks Monday
-// and Saturday, odd weeks Tuesday and Saturday), each on a day whose theme it fits and that has at most
+// and Friday, odd weeks Tuesday and Saturday), each on a day whose theme it fits and that has at most
 // two questions of its own; and in Unlimited, its own level, this many per template and kind.
 const PERF_FROM_WEEK = 1;
-const PERF_DAYS = [[1, 6], [2, 6]];
+const PERF_DAYS = [[1, 5], [2, 6]];
 const UNLIMITED_PER_PERF_KIND = 5;
 // A query does less work when SQLite runs at most this share of the other's steps: a clear margin,
 // so the claim holds on other SQLite versions too (CI's is older than the one the bank was built with).
-const LESS_WORK = 0.6;
+const LESS_WORK = 0.75;
 const planText = (res) => (res.plan ?? []).join(' / ');
 // The day templates with enough mistaken queries left once the meant one is kept out. (The others'
 // mistakes are mostly the fix itself, and adding more would change published Unlimited puzzles.)
