@@ -823,7 +823,7 @@ add(8, 'math-on-column', ['slow-line', 'faster'], (r, D) => {
   };
 }, { day: 1 });
 
-add(8, 'union-all', ['slow-line', 'faster'], (r, D) => {
+add(8, 'union-all', ['slow-line'], (r, D) => {
   const F = flat(r, D, { n: r.int(6, 8), people: 5, distinctAmounts: true });
   const { id, item, amount } = { id: D.C.id, item: D.C.item, amount: D.C.amount };
   const items = [...new Set(valuesOf(F, item))];
@@ -834,35 +834,11 @@ add(8, 'union-all', ['slow-line', 'faster'], (r, D) => {
     tables: [F], indexes: [{ table: F.name, columns: [item] }],
     slow, fast: swap(slow, 3, 'UNION ALL'), culprit: 3, slowPlan: /UNION\)|TEMP B-TREE/,
     point: `UNION removes duplicate rows, so SQLite compares every row from both halves with the others. There can't be any here: every row has its own ${id}, and no row is both ${x} and ${y}. UNION ALL skips the check.`,
-    variants: [
-      { lines: [`SELECT ${id}, ${item}, ${amount}`, `FROM ${F.name}`, `WHERE ${item} IN ('${x}', '${y}')`], why: `searches the index on ${item} once for each value` },
-      { lines: slow, why: 'runs two queries, then sorts and compares their rows to remove duplicates there can\'t be' },
-      { lines: [`SELECT ${id}, ${item}, ${amount}`, `FROM ${F.name}`, `WHERE TRIM(${item}) IN ('${x}', '${y}')`], why: `works out TRIM(${item}) for every row, so it reads them all (and nothing here has spaces to trim)` },
-      { lines: [`SELECT DISTINCT ${id}, ${item}, ${amount}`, `FROM ${F.name}`, `WHERE ${item} IN ('${x}', '${y}')`], why: `searches the index, then sorts the rows to remove duplicates there can't be` },
-      { lines: [`SELECT ${id}, ${item}, ${amount}`, `FROM ${F.name}`, `WHERE ${item} LIKE '${x}'`, `   OR ${item} LIKE '${y}'`], why: `uses LIKE with no wildcard, which SQLite can't look up in this index (its LIKE ignores case), so it reads every row` },
-    ],
+    // No "which does less work?": on tables this small, a full scan costs about what two index
+    // lookups do, so only UNION is clearly more work (TRIM and LIKE varied with the data).
     moral: 'UNION pays to remove duplicates; when there can\'t be any, UNION ALL (or IN) skips the work.',
   };
 }, { day: 2 });
-
-add(8, 'distinct-join', ['faster'], (r, D) => {
-  const P = parents(r, D, r.int(4, 5));
-  const C = children(r, D, P, P.rows.map((_, i) => (i === 0 ? 0 : r.int(1, 3))));
-  const [p, c] = [D.P, D.C];
-  const sel = `SELECT ${p.alias}.${p.id}, ${p.alias}.${p.name}`;
-  return {
-    tables: [P, C], indexes: [{ table: c.table, columns: [p.id] }],
-    variants: [
-      { lines: [sel, `FROM ${p.table} AS ${p.alias}`, 'WHERE EXISTS (', '  SELECT 1', `  FROM ${c.table} AS ${c.alias}`, `  WHERE ${c.alias}.${p.id} = ${p.alias}.${p.id}`, ')'],
-        why: `stops at each ${p.one}'s first ${c.one} in the index` },
-      { lines: [`SELECT DISTINCT ${p.alias}.${p.id}, ${p.alias}.${p.name}`, `FROM ${p.table} AS ${p.alias}`, `JOIN ${c.table} AS ${c.alias}`, `  ON ${c.alias}.${p.id} = ${p.alias}.${p.id}`],
-        why: `joins every ${c.one}, making a row for each, then throws away the repeats` },
-      { lines: [sel, `FROM ${p.table} AS ${p.alias}`, `JOIN ${c.table} AS ${c.alias}`, `  ON ${c.alias}.${p.id} = ${p.alias}.${p.id}`, `GROUP BY ${p.alias}.${p.id}, ${p.alias}.${p.name}`],
-        why: `joins every ${c.one}, then groups the repeats back together` },
-    ],
-    moral: 'To ask "has at least one?", use EXISTS: a join makes a row for every match, and DISTINCT pays to undo it.',
-  };
-}, { day: 5 });
 
 add(8, 'count-exists', ['faster'], (r, D) => {
   const P = parents(r, D, r.int(4, 5));
