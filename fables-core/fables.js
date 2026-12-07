@@ -13,7 +13,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
 
-  const VERSION = '0.13.1';
+  const VERSION = '0.14.0';
 
   // ---------------------------------------------------------------- dates
   // Dates are ISO strings (YYYY-MM-DD). Arithmetic is done in UTC day numbers so results never
@@ -85,6 +85,21 @@
   // `ramp` is true (the weekly-ramp rules apply: Sunday capstones, the Monday-to-Saturday climb),
   // false (a game with no ramp), or a Monday 'YYYY-MM-DD' from which the ramp starts; earlier
   // days are checked without it.
+  // Further reading: a puzzle (or a part of a day) may carry `learnMore`, one link or a list of
+  // links, each { text, url }. Only https links with text are shown; validateBank reports the rest.
+  function learnMoreLinks(p) {
+    const raw = p?.learnMore;
+    const list = raw === undefined || raw === null ? [] : Array.isArray(raw) ? raw : [raw];
+    return list.filter((l) => typeof l?.text === 'string' && l.text.trim() && /^https:\/\/[^\s]+$/.test(l?.url ?? ''));
+  }
+
+  function checkLearnMore(p, where, errors) {
+    const raw = p?.learnMore;
+    if (raw === undefined) return;
+    const list = Array.isArray(raw) ? raw : [raw];
+    if (!list.length || learnMoreLinks(p).length !== list.length) errors.push(`${where}: learnMore must be a link or a list of links, each with text and an https url`);
+  }
+
   const rampOn = (ramp, date) => ramp === true || (typeof ramp === 'string' && dayNumber(date) >= dayNumber(ramp));
 
   // A bank may name the Monday its own ramp starts (`rampFrom`), for a game that added the ramp
@@ -120,9 +135,11 @@
             else if (ids.has(part.id)) errors.push(`${at}: id "${part.id}" is also used by ${ids.get(part.id)}`);
             else ids.set(part.id, at);
             if (part.maxAttempts !== undefined && (!Number.isInteger(part.maxAttempts) || part.maxAttempts < 1)) errors.push(`${at}: maxAttempts must be a whole number`);
+            checkLearnMore(part, at, errors);
           }
         }
         if (p.maxAttempts !== undefined && (!Number.isInteger(p.maxAttempts) || p.maxAttempts < 1)) errors.push(`${where}: maxAttempts must be a whole number`);
+        checkLearnMore(p, where, errors);
         if (p.puzzleVersion !== undefined && (!Number.isInteger(p.puzzleVersion) || p.puzzleVersion < 1)) errors.push(`${where}: puzzleVersion must be a whole number from 1`);
       }
       const sorted = [...serials].sort((a, b) => a - b);
@@ -891,6 +908,13 @@
     return el;
   }
 
+  // "Learn more:" and the puzzle's further-reading links, after the moral; each opens in a new tab.
+  function learnMore(p) {
+    const links = learnMoreLinks(p);
+    return links.length ? h('p', { class: 'fables-learn' }, h('span', {}, 'Learn more: '),
+      links.flatMap((l, i) => [i > 0 && ', ', h('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.text)])) : null;
+  }
+
   const plural = (n, word) => `${n} ${n === 1 ? word : word === 'try' ? 'tries' : `${word}s`}`;
   const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   const tries = (n) => `${WORDS[n] ?? n} ${n === 1 ? 'try' : 'tries'}`;
@@ -1141,6 +1165,7 @@
         ...[].concat(options.resultNote?.(last, { solved: !!state.solved, track, set, screen: 'results' }) ?? []),
         last.explanation && h('p', { class: 'fables-explanation' }, last.explanation),
         last.moral && h('p', { class: 'fables-moral' }, h('span', {}, 'Moral: '), last.moral),
+        learnMore(last),
         !set && h('p', { class: 'fables-after' }, boardLink(puzzle.id, track, 'See the puzzle')),
         shareBox(shareText(shareInput), shareParts(shareInput), `${game.id}-${track === 'unlimited' ? 'U' : ''}${puzzle.serial}.png`),
         h('p', { class: 'fables-after' },
@@ -1519,6 +1544,7 @@
           ...[].concat(options.resultNote?.(puzzle, { solved: !!state.solved, track, set: inSet?.set ?? null, screen: 'puzzle' }) ?? []),
           puzzle.explanation && h('p', { class: 'fables-explanation' }, puzzle.explanation),
           puzzle.moral && h('p', { class: 'fables-moral' }, h('span', {}, 'Moral: '), puzzle.moral),
+          learnMore(puzzle),
           nextPart >= 0 && h('p', { class: 'fables-after' }, h('button', {
             type: 'button',
             class: 'fables-button',
@@ -2030,7 +2056,7 @@
     // dates and schedule
     dayNumber, addDays, weekday, isValidDate, today, shortDate, rampSlot, weekStart, planWeek, assignSerials,
     // banks
-    validateBank, assertBank, dailyFor, findPuzzle,
+    validateBank, assertBank, learnMoreLinks, dailyFor, findPuzzle,
     // playing the collection again
     planRepeats, withRepeats, publishedBank, nextOpenMonday,
     // versions
