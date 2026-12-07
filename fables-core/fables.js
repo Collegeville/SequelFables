@@ -13,7 +13,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
 
-  const VERSION = '0.15.0';
+  const VERSION = '0.16.0';
 
   // ---------------------------------------------------------------- dates
   // Dates are ISO strings (YYYY-MM-DD). Arithmetic is done in UTC day numbers so results never
@@ -781,6 +781,52 @@
     }
   }
 
+  // ---------------------------------------------------------------- new in the Fables family
+  // When a game joins the family, a player hears about it once, on the next results screen of any
+  // Fables game. The Games page publishes the family as games/catalog.json on the same site:
+  //
+  //   { "v": 1, "games": [{ "id", "name", "url", "summary", "launched" }, …] }   // newest first
+  //
+  // and every game, and the Games page, remember which games this player already knows:
+  //
+  //   fables:family = { "v": 1, "known": ["codefables", …] }
+  //
+  // The first time, every game in the catalog is known, so nobody gets a list of the whole family.
+  // Nothing is sent anywhere. The format is pinned by test/new-games.test.js.
+
+  const FAMILY_KEY = 'fables:family';
+
+  function knownGames(storage) {
+    try {
+      const f = JSON.parse(storage?.getItem(FAMILY_KEY) ?? 'null');
+      return f?.v === 1 && Array.isArray(f.known) ? f.known : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function markKnown(storage, ids) {
+    try {
+      storage.setItem(FAMILY_KEY, JSON.stringify({ v: 1, known: [...new Set([...(knownGames(storage) ?? []), ...ids])] }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // The catalog's games this player has not heard of, newest first; [] the first time (when every
+  // game becomes known) and for a catalog that cannot be read. The game being played is never new.
+  function newGames(storage, catalog, selfId) {
+    const games = (Array.isArray(catalog?.games) ? catalog.games : []).filter((g) => g && typeof g.id === 'string' && typeof g.name === 'string' && /^https:\/\//.test(g.url ?? ''));
+    if (!games.length) return [];
+    const known = knownGames(storage);
+    if (!known) {
+      markKnown(storage, [...games.map((g) => g.id), selfId]);
+      return [];
+    }
+    return games.filter((g) => !known.includes(g.id) && g.id !== selfId);
+  }
+
   // ---------------------------------------------------------------- sharing
   // Spoiler-free by construction: the core only ever sees marks, never answers.
 
@@ -1040,6 +1086,7 @@
     const unlimitedMode = () => store.loadState(MODE_KEY) ?? defaultMode;
     // A game may plug in its own storage (see README, "Store adapter"); otherwise the core's.
     const store = options.store ?? createStore(game.id, undefined, options.migrations);
+    if (knownGames(store.backing)) markKnown(store.backing, [game.id]); // playing a game makes it known: no longer New on the Games page
     const shell = mountShell(game);
     const provider = options.provider ?? bankProvider(bank ?? {}, options.unlimitedGenerator);
     const ctx = () => ({ store, records: store.records(), day, el: h });
@@ -1194,6 +1241,31 @@
     const partName = (part, k) => `Part ${partLetter(k)}${part.label ? `, ${part.label}` : ''}`;
     const verdictFor = (solved, used, max) => (solved ? `Solved in ${tries(used)}.` : max === 1 ? 'Not solved.' : `Not solved. All ${tries(max)} used.`);
 
+    // New in the Fables family: the catalog comes from the Games page on this same site, read once
+    // per visit, and only when the page is served over http(s) (not opened from disk).
+    let catalogRead = null;
+    const familyCatalog = () => {
+      if (game.newGames === false || !/^https?:$/.test(root.location.protocol)) return Promise.resolve(null);
+      catalogRead ??= root.fetch(new URL('catalog.json', game.gamesUrl ?? GAMES_URL).pathname, { cache: 'no-cache' })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null);
+      return catalogRead;
+    };
+    // One line on the results screen for games added since the player last looked, then they are known.
+    async function announceNewGames(result) {
+      const catalog = await familyCatalog();
+      const fresh = newGames(store.backing, catalog, game.id);
+      const after = result.querySelector('.fables-after');
+      if (!fresh.length || !result.isConnected || !after) return;
+      const shown = fresh.slice(0, 3);
+      const more = fresh.length - shown.length;
+      after.before(h('aside', { class: 'fables-new-games', 'aria-label': 'New in the Fables family' },
+        h('p', {}, h('strong', {}, 'New in the Fables family')),
+        shown.map((g) => h('p', {}, h('a', { href: g.url }, g.name), typeof g.summary === 'string' && g.summary ? `: ${g.summary}` : '')),
+        more > 0 && h('p', {}, h('a', { href: game.gamesUrl ?? GAMES_URL }, `And ${plural(more, 'more game')} on the Games page`))));
+      markKnown(store.backing, catalog.games.map((g) => g.id));
+    }
+
     // `puzzle` is the whole daily entry (with its parts, on a multi-part day) or an Unlimited puzzle.
     function showResults({ puzzle, track }) {
       const fresh = justFinished?.puzzle === puzzle;
@@ -1270,6 +1342,7 @@
         result.focus({ preventScroll: true });
       }
       root.scrollTo({ top: 0 });
+      announceNewGames(result);
     }
 
     // A first-visit card for a tab, shown once with a "Got it" button. A game may supply its own
@@ -2171,7 +2244,9 @@
     // progress
     createStore, memoryStorage, reminderIcs,
     // my daily list
-    LIST_KEY, dailyList, playedToday, nextInList, skipInList, skillsOf, streakDays, currentStreak, maxStreak, trackStats,
+    LIST_KEY, dailyList, playedToday, nextInList, skipInList,
+    // new in the Fables family
+    FAMILY_KEY, newGames, markKnown, skillsOf, streakDays, currentStreak, maxStreak, trackStats,
     // sharing
     MARKS, shareParts, shareText, shareUrl, feedbackLink, missingSettings, drawShareCard,
     // results screen

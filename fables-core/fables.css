@@ -339,6 +339,10 @@ body.fables {
 
 .fables-list-bar { margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--muted); font-size: 0.85rem; }
 .fables-list-bar a { color: var(--ink); font-weight: 600; }
+.fables-new-games { margin: 14px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--surface); font-size: 0.92rem; }
+.fables-new-games p { margin: 4px 0 0; }
+.fables-new-games p:first-child { margin-top: 0; }
+.fables-result .fables-new-games a { color: var(--ink); font-weight: 600; }
 .fables-list-done { margin: 14px 0 0; font-weight: 600; }
 .fables-list-done + .fables-after { margin-top: 6px; }
 .fables-after { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 0; font-size: 0.9rem; }
