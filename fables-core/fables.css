@@ -337,6 +337,10 @@ body.fables {
 .fables-share-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .fables-copied { color: var(--ink); font-size: 0.88rem; font-weight: 600; }
 
+.fables-list-bar { margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--muted); font-size: 0.85rem; }
+.fables-list-bar a { color: var(--ink); font-weight: 600; }
+.fables-list-done { margin: 14px 0 0; font-weight: 600; }
+.fables-list-done + .fables-after { margin-top: 6px; }
 .fables-after { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 0; font-size: 0.9rem; }
 .fables-report { color: var(--muted); font-size: 0.8rem; margin-top: 10px; }
 .fables-report a { color: var(--muted) !important; }
