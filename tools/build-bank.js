@@ -528,7 +528,7 @@ function build() {
   // Days before launch are planned (so the first week keeps its climb) but never played.
   const numberedDaily = Fables.assignSerials(daily.filter((d) => d.date >= FIRST_DAY)).map((d) => {
     const id = `sq-d-${String(d.serial).padStart(4, '0')}`;
-    return { id, ...d, parts: d.parts.map((p, k) => ({ id: `${id}${'abc'[k]}`, maxAttempts: 2, ...p })) };
+    return { id, ...d, parts: d.parts.map((p, k) => ({ id: `${id}${'abc'[k]}`, maxAttempts: 2, ...p, ...(k > 0 && { context: { ...p.context, sameAs: tablesNote(d.parts, k) } }) })) };
   });
   const unlimited = items.filter((it) => it.unlimited).map((it) => {
     const d = drawn.get(it.label);
@@ -539,6 +539,21 @@ function build() {
   const versioned = Fables.versionPuzzles(bank, committedBank());
   Fables.assertBank(versioned);
   return versioned;
+}
+
+// Parts b and c say whether their tables are the ones in the part before (SequelFables issue #3):
+// "Same tables as part a." or which tables changed, so a player need not compare them row by row.
+function tablesNote(parts, k) {
+  const before = parts[k - 1].context.tables, now = parts[k].context.tables;
+  const prev = `part ${'abc'[k - 1]}`;
+  const key = (t) => JSON.stringify(t);
+  const named = (t, list) => list.find((u) => u.name === t.name);
+  if (JSON.stringify(before.map(key)) === JSON.stringify(now.map(key))) return `Same tables as ${prev}.`;
+  const sameShape = before.length === now.length && now.every((t) => named(t, before) && key(named(t, before).columns) === key(t.columns));
+  if (!sameShape) return `New tables: not the ones in ${prev}.`;
+  const changed = now.filter((t) => key(named(t, before)) !== key(t)).map((t) => t.name);
+  const list = changed.length === 1 ? changed[0] : `${changed.slice(0, -1).join(', ')} and ${changed.at(-1)}`;
+  return `Same tables as ${prev}, but ${list} ${changed.length === 1 ? 'has' : 'have'} different rows.`;
 }
 
 // The bank in puzzles/bank.js now, or null before the first build.

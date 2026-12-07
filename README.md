@@ -12,7 +12,7 @@ AI writes SQL quickly, and much of it is almost right. SequelFables keeps the sk
 
 ## How it plays
 
-Each day shows one to three small tables (every row, with missing values as a gray `NULL`) and one query, with two or three linked questions answered in turn (the core's a, b, c parts). Every answer is a tap, with two tries each, and every puzzle ends with a one-line moral.
+Each day shows one to three small tables (every row, with missing values as a gray `NULL`) and one query, with two or three linked questions answered in turn (the core's a, b, c parts). Parts b and c say above the data whether their tables are the ones in the part before ("Same tables as part a."), and if not, which ones changed. Every answer is a tap, with two tries each, and every puzzle ends with a one-line moral.
 
 | Question | Asks |
 | --- | --- |

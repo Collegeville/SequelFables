@@ -76,6 +76,8 @@
   function contextFor(puzzle, play) {
     const c = puzzle.context;
     const parts = [el('div', { class: 'sq-data' }, c.tables.map((t) => dataTable(t)))];
+    // Parts b and c: whether the tables are the ones in the part before (issue #3).
+    if (c.sameAs) parts.unshift(el('p', { class: 'sq-same' }, c.sameAs));
     if (c.notes?.length) parts.push(el('ul', { class: 'sq-notes' }, c.notes.map((n) => el('li', {}, n))));
     // Performance questions: the indexes that exist, part of the data.
     if (c.indexes?.length) parts.push(el('p', { class: 'sq-indexes' }, el('strong', {}, c.indexes.length === 1 ? 'Index: ' : 'Indexes: '), c.indexes.map((ix, i) => [i ? ', ' : '', el('code', {}, ix)])));

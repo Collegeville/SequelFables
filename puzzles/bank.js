@@ -272,7 +272,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "days is how long the tool was out."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query lists the neighbors whose borrows add up to more than 25 days, with their totals?",
      "choices": [
@@ -344,7 +345,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-04",
    "level": 5,
    "serial": 1,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0002",
@@ -523,7 +524,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT student_name, course, hours",
        "FROM ranked",
        "WHERE place <= 3"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -677,7 +679,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-05",
    "level": 6,
    "serial": 2,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0003",
@@ -954,7 +956,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN totals AS t",
        "  ON t.gardener_id = g.gardener_id",
        "WHERE t.total_kilograms > 23"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -1170,7 +1173,8 @@ window.SEQUELFABLES_BANK = {
        "  ON t.gardener_id = g.gardener_id",
        "WHERE t.total_kilograms > 23"
       ],
-      "intent": "Asked: the gardeners whose harvests add up to at least 23 kilograms, with their totals."
+      "intent": "Asked: the gardeners whose harvests add up to at least 23 kilograms, with their totals.",
+      "sameAs": "Same tables as part b."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -1202,7 +1206,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-06",
    "level": "capstone",
    "serial": 3,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0004",
@@ -1388,7 +1392,8 @@ window.SEQUELFABLES_BANK = {
        "FROM enrollments",
        "WHERE course = 'algebra'",
        "ORDER BY student_name"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order matters: the rows are shown in the order it returns them.",
      "choices": [
@@ -1537,7 +1542,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-07",
    "level": 1,
    "serial": 4,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0005",
@@ -1722,7 +1727,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT DISTINCT rider_name",
        "FROM rentals",
        "WHERE station IN ('Riverside', 'Park Row')"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -1881,7 +1887,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT rental_id, station, minutes",
        "FROM rentals",
        "WHERE station = 'Riverside'"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but rentals has different rows."
      },
      "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
      "answer": 3,
@@ -1910,7 +1917,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-08",
    "level": 2,
    "serial": 5,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0006",
@@ -2164,7 +2171,8 @@ window.SEQUELFABLES_BANK = {
        "  SELECT member_id",
        "  FROM loans",
        ")"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -2246,7 +2254,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-09",
    "level": 3,
    "serial": 6,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0007",
@@ -2571,7 +2579,8 @@ window.SEQUELFABLES_BANK = {
        "  ON o.customer_id = c.customer_id",
        "WHERE o.quantity > 8"
       ],
-      "intent": "Meant: every customer, with any of their orders of more than 8 items; customers with none are still listed."
+      "intent": "Meant: every customer, with any of their orders of more than 8 items; customers with none are still listed.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 4,
@@ -2672,7 +2681,8 @@ window.SEQUELFABLES_BANK = {
        "  AND o.quantity > 8"
       ],
       "intent": "Meant: every customer, with any of their orders of more than 8 items; customers with none are still listed.",
-      "highlight": 4
+      "highlight": 4,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "How many rows does the fixed query return?",
      "choices": [
@@ -2732,7 +2742,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-10",
    "level": 4,
    "serial": 7,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0008",
@@ -3124,7 +3134,8 @@ window.SEQUELFABLES_BANK = {
        "  ON w.gardener_id = g.gardener_id",
        "GROUP BY g.gardener_name"
       ],
-      "intent": "Meant: each gardener, with how many harvests and how many waterings they have (every gardener here has both)."
+      "intent": "Meant: each gardener, with how many harvests and how many waterings they have (every gardener here has both).",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 1,
@@ -3151,7 +3162,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-11",
    "level": 5,
    "serial": 8,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0009",
@@ -3377,7 +3388,8 @@ window.SEQUELFABLES_BANK = {
        "  WHERE b2.neighbor_id = b2.neighbor_id",
        ")"
       ],
-      "intent": "Meant: the borrows larger than that neighbor's own average borrow."
+      "intent": "Meant: the borrows larger than that neighbor's own average borrow.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 5,
@@ -3481,7 +3493,8 @@ window.SEQUELFABLES_BANK = {
        ")"
       ],
       "intent": "Meant: the borrows larger than that neighbor's own average borrow.",
-      "highlight": 5
+      "highlight": 5,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "Which result does the fixed query return? Order doesn't matter.",
      "choices": [
@@ -3632,7 +3645,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-12",
    "level": 6,
    "serial": 9,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0010",
@@ -3833,7 +3846,8 @@ window.SEQUELFABLES_BANK = {
        "FROM riders AS r",
        "JOIN totals AS t",
        "  ON t.rider_id = r.rider_id"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -4054,7 +4068,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN totals AS t",
        "  ON t.rider_id = r.rider_id"
       ],
-      "intent": "Asked: every rider, with their total minutes; a rider with no rentals is listed with an empty total."
+      "intent": "Asked: every rider, with their total minutes; a rider with no rentals is listed with an empty total.",
+      "sameAs": "Same tables as part b."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -4086,7 +4101,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-13",
    "level": "capstone",
    "serial": 10,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0011",
@@ -4336,7 +4351,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "quantity is how many items are in the order."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query lists the two largest orders under 8, largest first?",
      "choices": [
@@ -4456,7 +4472,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "orders (quantity)"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but orders has different rows."
      },
      "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -4511,7 +4528,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-14",
    "level": 1,
    "serial": 11,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0012",
@@ -4704,7 +4721,8 @@ window.SEQUELFABLES_BANK = {
        "FROM borrows",
        "WHERE tool = 'saw' OR tool = 'tile saw' AND days > 7"
       ],
-      "intent": "Meant: borrows of the saw or tile saw of more than 7 days."
+      "intent": "Meant: borrows of the saw or tile saw of more than 7 days.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -4731,7 +4749,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-15",
    "level": 2,
    "serial": 12,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0013",
@@ -4906,7 +4924,8 @@ window.SEQUELFABLES_BANK = {
        "FROM enrollments",
        "WHERE score = NULL"
       ],
-      "intent": "Meant: the enrollments with no score."
+      "intent": "Meant: the enrollments with no score.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -4933,7 +4952,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-16",
    "level": 3,
    "serial": 13,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0014",
@@ -5147,7 +5166,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN harvests AS h",
        "  ON h.gardener_id = h.gardener_id"
       ],
-      "intent": "Meant: each harvest, with the name of the gardener it belongs to."
+      "intent": "Meant: each harvest, with the name of the gardener it belongs to.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 3,
@@ -5243,7 +5263,8 @@ window.SEQUELFABLES_BANK = {
        "  ON h.gardener_id = g.gardener_id"
       ],
       "intent": "Meant: each harvest, with the name of the gardener it belongs to.",
-      "highlight": 3
+      "highlight": 3,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "How many rows does the fixed query return?",
      "choices": [
@@ -5301,7 +5322,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-17",
    "level": 4,
    "serial": 14,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0015",
@@ -5720,7 +5741,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "days_out is how many days the book was out."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query gives each member's total days out?",
      "choices": [
@@ -5792,7 +5814,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-18",
    "level": 5,
    "serial": 15,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0016",
@@ -6068,7 +6090,8 @@ window.SEQUELFABLES_BANK = {
        "FROM ranked",
        "WHERE place = 1"
       ],
-      "intent": "Meant: each rider's largest rental."
+      "intent": "Meant: each rider's largest rental.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 4,
@@ -6182,7 +6205,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "rentals (rider_id)"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but riders and rentals have different rows."
      },
      "prompt": "These queries all return the same 4 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -6245,7 +6269,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-19",
    "level": 6,
    "serial": 16,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0017",
@@ -6522,7 +6546,8 @@ window.SEQUELFABLES_BANK = {
        "       SUM(days) AS total_days",
        "FROM plain",
        "GROUP BY neighbor_id"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -6745,7 +6770,8 @@ window.SEQUELFABLES_BANK = {
        "FROM plain",
        "GROUP BY neighbor_id"
       ],
-      "intent": "Asked: for each neighbor, the total days of their borrows with no deposit."
+      "intent": "Asked: for each neighbor, the total days of their borrows with no deposit.",
+      "sameAs": "Same tables as part b."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -6773,7 +6799,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-20",
    "level": "capstone",
    "serial": 17,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0018",
@@ -6936,7 +6962,8 @@ window.SEQUELFABLES_BANK = {
        "FROM harvests",
        "WHERE kilograms >= 8",
        "ORDER BY kilograms DESC"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order matters: the rows are shown in the order it returns them.",
      "choices": [
@@ -7066,7 +7093,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-21",
    "level": 1,
    "serial": 18,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0019",
@@ -7237,7 +7264,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT member_name, days_out",
        "FROM loans",
        "WHERE days_out BETWEEN 10 AND 28"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -7426,7 +7454,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT loan_id, book_title, days_out",
        "FROM loans",
        "WHERE book_title = 'North Wind'"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but loans has different rows."
      },
      "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
      "answer": 3,
@@ -7455,7 +7484,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-22",
    "level": 2,
    "serial": 19,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0020",
@@ -7737,7 +7766,8 @@ window.SEQUELFABLES_BANK = {
        "FROM borrows",
        "WHERE deposit <> 25"
       ],
-      "intent": "Meant: every borrow whose deposit is not 25, including those with none at all."
+      "intent": "Meant: every borrow whose deposit is not 25, including those with none at all.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -7764,7 +7794,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-23",
    "level": 3,
    "serial": 20,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0021",
@@ -8044,7 +8074,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN rentals AS b",
        "  ON b.rider_id = r.rider_id"
       ],
-      "intent": "Meant: every rider, with their rentals; a rider with none is listed once, with an empty minutes."
+      "intent": "Meant: every rider, with their rentals; a rider with none is listed once, with an empty minutes.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -8127,7 +8158,8 @@ window.SEQUELFABLES_BANK = {
        "  ON b.rider_id = r.rider_id"
       ],
       "intent": "Meant: every rider, with their rentals; a rider with none is listed once, with an empty minutes.",
-      "highlight": 2
+      "highlight": 2,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "How many rows does the fixed query return?",
      "choices": [
@@ -8175,7 +8207,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-24",
    "level": 4,
    "serial": 21,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0022",
@@ -8416,7 +8448,8 @@ window.SEQUELFABLES_BANK = {
        "  ON o.customer_id = c.customer_id",
        "GROUP BY c.customer_name"
       ],
-      "intent": "Meant: every customer, with how many orders each has placed, including customers with none."
+      "intent": "Meant: every customer, with how many orders each has placed, including customers with none.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 1,
@@ -8443,7 +8476,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-25",
    "level": 5,
    "serial": 22,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0023",
@@ -8634,7 +8667,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT student_name, course, hours",
        "FROM ranked",
        "WHERE place <= 3"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -8857,7 +8891,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "enrollments (student_id)"
-      ]
+      ],
+      "sameAs": "New tables: not the ones in part b."
      },
      "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -8920,7 +8955,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-26",
    "level": 6,
    "serial": 23,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0024",
@@ -9319,7 +9354,8 @@ window.SEQUELFABLES_BANK = {
        "FROM activity",
        "GROUP BY member_name"
       ],
-      "intent": "Asked: for each member with both loans and holds, how many loans they have."
+      "intent": "Asked: for each member with both loans and holds, how many loans they have.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -9351,7 +9387,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-27",
    "level": "capstone",
    "serial": 24,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0025",
@@ -9559,7 +9595,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "quantity is how many items are in the order."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query lists the three orders with the smallest quantity, smallest first?",
      "choices": [
@@ -9672,7 +9709,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT order_id, customer_name, quantity",
        "FROM orders",
        "WHERE quantity - 5 > 0"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but orders has different rows."
      },
      "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
      "answer": 2,
@@ -9701,7 +9739,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-28",
    "level": 1,
    "serial": 25,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0026",
@@ -9884,7 +9922,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT student_name, course",
        "FROM enrollments",
        "WHERE course LIKE 'r%'"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -9972,7 +10011,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-29",
    "level": 2,
    "serial": 26,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0027",
@@ -10215,7 +10254,8 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "days_out is how many days the book was out.",
        "late_fee is the fee in dollars, or NULL when there was none."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query counts the loans with no late fee?",
      "choices": [
@@ -10262,7 +10302,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-30",
    "level": 3,
    "serial": 27,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0028",
@@ -10519,7 +10559,8 @@ window.SEQUELFABLES_BANK = {
        "FROM riders AS r",
        "LEFT JOIN rentals AS b",
        "  ON b.rider_id = r.rider_id"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -10745,7 +10786,8 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "station is where the rental started.",
        "minutes is how long the bike was out."
-      ]
+      ],
+      "sameAs": "Same tables as part b."
      },
      "prompt": "Which query lists only the riders who have taken at least one rental, with each station?",
      "choices": [
@@ -10805,7 +10847,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2026-12-31",
    "level": 4,
    "serial": 28,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0029",
@@ -11074,7 +11116,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "days is how long the tool was out."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query lists the neighbors whose borrows add up to more than 18 days, with their totals?",
      "choices": [
@@ -11146,7 +11189,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-01",
    "level": 5,
    "serial": 29,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0030",
@@ -11400,7 +11443,8 @@ window.SEQUELFABLES_BANK = {
        "    AND h.kilograms > 14",
        ")"
       ],
-      "intent": "Asked: the gardeners who have at least one harvest of more than 14 kilograms."
+      "intent": "Asked: the gardeners who have at least one harvest of more than 14 kilograms.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -11502,7 +11546,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "harvests (gardener_id)"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but gardeners and harvests have different rows."
      },
      "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -11565,7 +11610,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-02",
    "level": 6,
    "serial": 30,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0031",
@@ -11850,7 +11895,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN totals AS t",
        "  ON t.student_id = s.student_id",
        "WHERE t.total_hours > 10"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -12083,7 +12129,8 @@ window.SEQUELFABLES_BANK = {
        "  ON t.student_id = s.student_id",
        "WHERE t.total_hours > 10"
       ],
-      "intent": "Asked: the students whose enrollments add up to at least 10 hours a week, with their totals."
+      "intent": "Asked: the students whose enrollments add up to at least 10 hours a week, with their totals.",
+      "sameAs": "Same tables as part b."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -12115,7 +12162,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-03",
    "level": "capstone",
    "serial": 31,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0032",
@@ -12291,7 +12338,8 @@ window.SEQUELFABLES_BANK = {
        "FROM rentals",
        "WHERE station = 'Park Gate'",
        "ORDER BY rider_name"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order matters: the rows are shown in the order it returns them.",
      "choices": [
@@ -12436,7 +12484,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-04",
    "level": 1,
    "serial": 32,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0033",
@@ -12619,7 +12667,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT DISTINCT neighbor_name",
        "FROM borrows",
        "WHERE tool IN ('wheelbarrow', 'rake')"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -12770,7 +12819,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT borrow_id, tool, days",
        "FROM borrows",
        "WHERE tool = 'wheelbarrow'"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but borrows has different rows."
      },
      "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
      "answer": 3,
@@ -12799,7 +12849,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-05",
    "level": 2,
    "serial": 33,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0034",
@@ -13000,7 +13050,8 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "days_out is how many days the book was out.",
        "late_fee is the fee in dollars, or NULL when there was none."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query gives the average late fee with a missing one counted as 0?",
      "choices": [
@@ -13046,7 +13097,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-06",
    "level": 3,
    "serial": 34,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0035",
@@ -13349,7 +13400,8 @@ window.SEQUELFABLES_BANK = {
        "  ON o.customer_id = c.customer_id",
        "WHERE o.quantity > 9"
       ],
-      "intent": "Meant: every customer, with any of their orders of more than 9 items; customers with none are still listed."
+      "intent": "Meant: every customer, with any of their orders of more than 9 items; customers with none are still listed.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 4,
@@ -13444,7 +13496,8 @@ window.SEQUELFABLES_BANK = {
        "  AND o.quantity > 9"
       ],
       "intent": "Meant: every customer, with any of their orders of more than 9 items; customers with none are still listed.",
-      "highlight": 4
+      "highlight": 4,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "How many rows does the fixed query return?",
      "choices": [
@@ -13504,7 +13557,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-07",
    "level": 4,
    "serial": 35,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0036",
@@ -13886,7 +13939,8 @@ window.SEQUELFABLES_BANK = {
        "  ON w.gardener_id = g.gardener_id",
        "GROUP BY g.gardener_name"
       ],
-      "intent": "Meant: each gardener, with how many harvests and how many waterings they have (every gardener here has both)."
+      "intent": "Meant: each gardener, with how many harvests and how many waterings they have (every gardener here has both).",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 1,
@@ -13913,7 +13967,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-08",
    "level": 5,
    "serial": 36,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0037",
@@ -14147,7 +14201,8 @@ window.SEQUELFABLES_BANK = {
        "FROM steps",
        "WHERE hours > previous_hours"
       ],
-      "intent": "Meant: the enrollments where the hours went up from that student's previous enrollment."
+      "intent": "Meant: the enrollments where the hours went up from that student's previous enrollment.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 4,
@@ -14254,7 +14309,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "enrollments (student_id)"
-      ]
+      ],
+      "sameAs": "New tables: not the ones in part b."
      },
      "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -14317,7 +14373,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-09",
    "level": 6,
    "serial": 37,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0038",
@@ -14586,7 +14642,8 @@ window.SEQUELFABLES_BANK = {
        "FROM neighbors AS n",
        "JOIN totals AS t",
        "  ON t.neighbor_id = n.neighbor_id"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -14808,7 +14865,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN totals AS t",
        "  ON t.neighbor_id = n.neighbor_id"
       ],
-      "intent": "Asked: every neighbor, with their total days; a neighbor with no borrows is listed with an empty total."
+      "intent": "Asked: every neighbor, with their total days; a neighbor with no borrows is listed with an empty total.",
+      "sameAs": "Same tables as part b."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -14840,7 +14898,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-10",
    "level": "capstone",
    "serial": 38,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0039",
@@ -15090,7 +15148,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "kilograms is the weight of the harvest."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query lists the two largest harvests under 16, largest first?",
      "choices": [
@@ -15204,7 +15263,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "harvests (kilograms)"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but harvests has different rows."
      },
      "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -15259,7 +15319,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-11",
    "level": 1,
    "serial": 39,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0040",
@@ -15452,7 +15512,8 @@ window.SEQUELFABLES_BANK = {
        "FROM borrows",
        "WHERE tool = 'wheelbarrow' OR tool = 'drill' AND days > 6"
       ],
-      "intent": "Meant: borrows of the wheelbarrow or drill of more than 6 days."
+      "intent": "Meant: borrows of the wheelbarrow or drill of more than 6 days.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -15479,7 +15540,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-12",
    "level": 2,
    "serial": 40,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0041",
@@ -15711,7 +15772,8 @@ window.SEQUELFABLES_BANK = {
        "  SELECT member_id",
        "  FROM loans",
        ")"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -15790,7 +15852,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-13",
    "level": 3,
    "serial": 41,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0042",
@@ -15992,7 +16054,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN rentals AS b",
        "  ON b.rider_id = b.rider_id"
       ],
-      "intent": "Meant: each rental, with the name of the rider it belongs to."
+      "intent": "Meant: each rental, with the name of the rider it belongs to.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 3,
@@ -16082,7 +16145,8 @@ window.SEQUELFABLES_BANK = {
        "  ON b.rider_id = r.rider_id"
       ],
       "intent": "Meant: each rental, with the name of the rider it belongs to.",
-      "highlight": 3
+      "highlight": 3,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "How many rows does the fixed query return?",
      "choices": [
@@ -16140,7 +16204,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-14",
    "level": 4,
    "serial": 42,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0043",
@@ -16545,7 +16609,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "hours is class time each week."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query gives each student's total hours?",
      "choices": [
@@ -16617,7 +16682,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-15",
    "level": 5,
    "serial": 43,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0044",
@@ -16812,7 +16877,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT customer_name, order_id, change",
        "FROM changes",
        "WHERE change <= 0"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -17039,7 +17105,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "orders (customer_id)"
-      ]
+      ],
+      "sameAs": "New tables: not the ones in part b."
      },
      "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -17102,7 +17169,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-16",
    "level": 6,
    "serial": 44,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0045",
@@ -17365,7 +17432,8 @@ window.SEQUELFABLES_BANK = {
        "       SUM(days) AS total_days",
        "FROM plain",
        "GROUP BY neighbor_id"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -17577,7 +17645,8 @@ window.SEQUELFABLES_BANK = {
        "FROM plain",
        "GROUP BY neighbor_id"
       ],
-      "intent": "Asked: for each neighbor, the total days of their borrows with no deposit."
+      "intent": "Asked: for each neighbor, the total days of their borrows with no deposit.",
+      "sameAs": "Same tables as part b."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -17605,7 +17674,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-17",
    "level": "capstone",
    "serial": 45,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0046",
@@ -17768,7 +17837,8 @@ window.SEQUELFABLES_BANK = {
        "FROM enrollments",
        "WHERE hours >= 4",
        "ORDER BY hours DESC"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order matters: the rows are shown in the order it returns them.",
      "choices": [
@@ -17898,7 +17968,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-18",
    "level": 1,
    "serial": 46,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0047",
@@ -18081,7 +18151,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT member_name, days_out",
        "FROM loans",
        "WHERE days_out BETWEEN 20 AND 30"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -18258,7 +18329,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT loan_id, book_title, days_out",
        "FROM loans",
        "WHERE book_title = 'Paper Kites'"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but loans has different rows."
      },
      "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
      "answer": 3,
@@ -18287,7 +18359,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-19",
    "level": 2,
    "serial": 47,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0048",
@@ -18499,7 +18571,8 @@ window.SEQUELFABLES_BANK = {
        "FROM harvests",
        "WHERE judge_score = NULL"
       ],
-      "intent": "Meant: the harvests with no judge score."
+      "intent": "Meant: the harvests with no judge score.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -18526,7 +18599,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-20",
    "level": 3,
    "serial": 48,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0049",
@@ -18779,7 +18852,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN rentals AS b",
        "  ON b.rider_id = r.rider_id"
       ],
-      "intent": "Meant: every rider, with their rentals; a rider with none is listed once, with an empty minutes."
+      "intent": "Meant: every rider, with their rentals; a rider with none is listed once, with an empty minutes.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -18868,7 +18942,8 @@ window.SEQUELFABLES_BANK = {
        "  ON b.rider_id = r.rider_id"
       ],
       "intent": "Meant: every rider, with their rentals; a rider with none is listed once, with an empty minutes.",
-      "highlight": 2
+      "highlight": 2,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "How many rows does the fixed query return?",
      "choices": [
@@ -18926,7 +19001,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-21",
    "level": 4,
    "serial": 49,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0050",
@@ -19131,7 +19206,8 @@ window.SEQUELFABLES_BANK = {
        "  ON b.neighbor_id = n.neighbor_id",
        "GROUP BY n.neighbor_name"
       ],
-      "intent": "Meant: every neighbor, with how many borrows each has made, including neighbors with none."
+      "intent": "Meant: every neighbor, with how many borrows each has made, including neighbors with none.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 1,
@@ -19158,7 +19234,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-22",
    "level": 5,
    "serial": 50,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0051",
@@ -19401,7 +19477,8 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "quantity is how many items are in the order.",
        "order_id numbers the orders in the order they happened."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query lists the orders for crumb cake, each with the item of that customer's previous order, whatever it was?",
      "choices": [
@@ -19552,7 +19629,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "orders (customer_id)"
-      ]
+      ],
+      "sameAs": "New tables: not the ones in part b."
      },
      "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -19615,7 +19693,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-23",
    "level": 6,
    "serial": 51,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0052",
@@ -19948,7 +20026,8 @@ window.SEQUELFABLES_BANK = {
        "FROM activity",
        "GROUP BY member_name"
       ],
-      "intent": "Asked: for each member with both loans and holds, how many loans they have."
+      "intent": "Asked: for each member with both loans and holds, how many loans they have.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -19980,7 +20059,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-24",
    "level": "capstone",
    "serial": 52,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0053",
@@ -20214,7 +20293,8 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "station is where the rental started.",
        "minutes is how long the bike was out."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query lists the three rentals with the smallest minutes, smallest first?",
      "choices": [
@@ -20328,7 +20408,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT rental_id, rider_name, minutes",
        "FROM rentals",
        "WHERE minutes - 58 > 0"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but rentals has different rows."
      },
      "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
      "answer": 2,
@@ -20357,7 +20438,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-25",
    "level": 1,
    "serial": 53,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0054",
@@ -20540,7 +20621,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT customer_name, item",
        "FROM orders",
        "WHERE item LIKE 'm%'"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -20616,7 +20698,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-26",
    "level": 2,
    "serial": 54,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0055",
@@ -20906,7 +20988,8 @@ window.SEQUELFABLES_BANK = {
        "FROM loans",
        "WHERE late_fee <> 4"
       ],
-      "intent": "Meant: every loan whose late fee is not 4, including those with none at all."
+      "intent": "Meant: every loan whose late fee is not 4, including those with none at all.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -20933,7 +21016,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-27",
    "level": 3,
    "serial": 55,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0056",
@@ -21154,7 +21237,8 @@ window.SEQUELFABLES_BANK = {
        "FROM students AS s",
        "LEFT JOIN enrollments AS e",
        "  ON e.student_id = s.student_id"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -21342,7 +21426,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "hours is class time each week."
-      ]
+      ],
+      "sameAs": "Same tables as part b."
      },
      "prompt": "Which query lists only the students who have enrolled in at least one enrollment, with each course?",
      "choices": [
@@ -21402,7 +21487,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-28",
    "level": 4,
    "serial": 56,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0057",
@@ -21671,7 +21756,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "days is how long the tool was out."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query lists the neighbors whose borrows add up to more than 21 days, with their totals?",
      "choices": [
@@ -21743,7 +21829,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-29",
    "level": 5,
    "serial": 57,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0058",
@@ -21995,7 +22081,8 @@ window.SEQUELFABLES_BANK = {
        "  WHERE h2.gardener_id = h2.gardener_id",
        ")"
       ],
-      "intent": "Meant: the harvests larger than that gardener's own average harvest."
+      "intent": "Meant: the harvests larger than that gardener's own average harvest.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 5,
@@ -22112,7 +22199,8 @@ window.SEQUELFABLES_BANK = {
        ")"
       ],
       "intent": "Meant: the harvests larger than that gardener's own average harvest.",
-      "highlight": 5
+      "highlight": 5,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "Which result does the fixed query return? Order doesn't matter.",
      "choices": [
@@ -22283,7 +22371,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-30",
    "level": 6,
    "serial": 58,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0059",
@@ -22546,7 +22634,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN totals AS t",
        "  ON t.customer_id = c.customer_id",
        "WHERE t.total_quantity > 11"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -22755,7 +22844,8 @@ window.SEQUELFABLES_BANK = {
        "  ON t.customer_id = c.customer_id",
        "WHERE t.total_quantity > 11"
       ],
-      "intent": "Asked: the customers whose orders add up to at least 11 items, with their totals."
+      "intent": "Asked: the customers whose orders add up to at least 11 items, with their totals.",
+      "sameAs": "Same tables as part b."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -22787,7 +22877,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-01-31",
    "level": "capstone",
    "serial": 59,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0060",
@@ -22975,7 +23065,8 @@ window.SEQUELFABLES_BANK = {
        "FROM rentals",
        "WHERE station = 'Mill St'",
        "ORDER BY rider_name"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order matters: the rows are shown in the order it returns them.",
      "choices": [
@@ -23136,7 +23227,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-01",
    "level": 1,
    "serial": 60,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0061",
@@ -23319,7 +23410,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT DISTINCT gardener_name",
        "FROM harvests",
        "WHERE crop IN ('squash', 'kale')"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -23483,7 +23575,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT harvest_id, crop, kilograms",
        "FROM harvests",
        "WHERE crop = 'kale'"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but harvests has different rows."
      },
      "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
      "answer": 3,
@@ -23512,7 +23605,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-02",
    "level": 2,
    "serial": 61,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0062",
@@ -23727,7 +23820,8 @@ window.SEQUELFABLES_BANK = {
       "notes": [
        "days is how long the tool was out.",
        "deposit is the deposit in dollars, or NULL when it was waived."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query counts the borrows with no deposit?",
      "choices": [
@@ -23774,7 +23868,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-03",
    "level": 3,
    "serial": 62,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0063",
@@ -24136,7 +24230,8 @@ window.SEQUELFABLES_BANK = {
        "  ON l.member_id = m.member_id",
        "WHERE l.days_out > 19"
       ],
-      "intent": "Meant: every member, with any of their loans of more than 19 days; members with none are still listed."
+      "intent": "Meant: every member, with any of their loans of more than 19 days; members with none are still listed.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 4,
@@ -24248,7 +24343,8 @@ window.SEQUELFABLES_BANK = {
        "  AND l.days_out > 19"
       ],
       "intent": "Meant: every member, with any of their loans of more than 19 days; members with none are still listed.",
-      "highlight": 4
+      "highlight": 4,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "How many rows does the fixed query return?",
      "choices": [
@@ -24308,7 +24404,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-04",
    "level": 4,
    "serial": 63,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0064",
@@ -24722,7 +24818,8 @@ window.SEQUELFABLES_BANK = {
        "  ON a.student_id = s.student_id",
        "GROUP BY s.student_name"
       ],
-      "intent": "Meant: each student, with how many enrollments and how many absences they have (every student here has both)."
+      "intent": "Meant: each student, with how many enrollments and how many absences they have (every student here has both).",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 1,
@@ -24749,7 +24846,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-05",
    "level": 5,
    "serial": 64,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0065",
@@ -25035,7 +25132,8 @@ window.SEQUELFABLES_BANK = {
        "FROM ranked",
        "WHERE place = 1"
       ],
-      "intent": "Meant: each customer's largest order."
+      "intent": "Meant: each customer's largest order.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 4,
@@ -25125,7 +25223,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "orders (customer_id)"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but customers and orders have different rows."
      },
      "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -25188,7 +25287,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-06",
    "level": 6,
    "serial": 65,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0066",
@@ -25459,7 +25558,8 @@ window.SEQUELFABLES_BANK = {
        "FROM gardeners AS g",
        "JOIN totals AS t",
        "  ON t.gardener_id = g.gardener_id"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -25682,7 +25782,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN totals AS t",
        "  ON t.gardener_id = g.gardener_id"
       ],
-      "intent": "Asked: every gardener, with their total kilograms; a gardener with no harvests is listed with an empty total."
+      "intent": "Asked: every gardener, with their total kilograms; a gardener with no harvests is listed with an empty total.",
+      "sameAs": "Same tables as part b."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -25714,7 +25815,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-07",
    "level": "capstone",
    "serial": 66,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0067",
@@ -25964,7 +26065,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "hours is class time each week."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query lists the two largest enrollments under 7, largest first?",
      "choices": [
@@ -26072,7 +26174,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "enrollments (hours)"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but enrollments has different rows."
      },
      "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -26127,7 +26230,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-08",
    "level": 1,
    "serial": 67,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0068",
@@ -26320,7 +26423,8 @@ window.SEQUELFABLES_BANK = {
        "FROM orders",
        "WHERE item = 'scone' OR item = 'brioche' AND quantity > 3"
       ],
-      "intent": "Meant: orders for scone or brioche of more than 3 items."
+      "intent": "Meant: orders for scone or brioche of more than 3 items.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -26347,7 +26451,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-09",
    "level": 2,
    "serial": 68,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0069",
@@ -26550,7 +26654,8 @@ window.SEQUELFABLES_BANK = {
        "station is where the rental started.",
        "minutes is how long the bike was out.",
        "rating is the stars (1 to 5) the rider gave, or NULL if they gave none."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query gives the average rating with a missing one counted as 0?",
      "choices": [
@@ -26596,7 +26701,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-10",
    "level": 3,
    "serial": 69,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0070",
@@ -26796,7 +26901,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN borrows AS b",
        "  ON b.neighbor_id = b.neighbor_id"
       ],
-      "intent": "Meant: each borrow, with the name of the neighbor it belongs to."
+      "intent": "Meant: each borrow, with the name of the neighbor it belongs to.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 3,
@@ -26885,7 +26991,8 @@ window.SEQUELFABLES_BANK = {
        "  ON b.neighbor_id = n.neighbor_id"
       ],
       "intent": "Meant: each borrow, with the name of the neighbor it belongs to.",
-      "highlight": 3
+      "highlight": 3,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "How many rows does the fixed query return?",
      "choices": [
@@ -26943,7 +27050,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-11",
    "level": 4,
    "serial": 70,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0071",
@@ -27358,7 +27465,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "days_out is how many days the book was out."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query gives each member's total days out?",
      "choices": [
@@ -27430,7 +27538,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-12",
    "level": 5,
    "serial": 71,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0072",
@@ -27609,7 +27717,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT gardener_name, crop, kilograms",
        "FROM ranked",
        "WHERE place <= 3"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -27833,7 +27942,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "harvests (gardener_id)"
-      ]
+      ],
+      "sameAs": "New tables: not the ones in part b."
      },
      "prompt": "These queries all return the same 3 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -27896,7 +28006,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-13",
    "level": 6,
    "serial": 72,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0073",
@@ -28183,7 +28293,8 @@ window.SEQUELFABLES_BANK = {
        "       SUM(quantity) AS total_quantity",
        "FROM plain",
        "GROUP BY customer_id"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -28408,7 +28519,8 @@ window.SEQUELFABLES_BANK = {
        "FROM plain",
        "GROUP BY customer_id"
       ],
-      "intent": "Asked: for each customer, the total quantity of their orders with no discount."
+      "intent": "Asked: for each customer, the total quantity of their orders with no discount.",
+      "sameAs": "Same tables as part b."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -28436,7 +28548,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-14",
    "level": "capstone",
    "serial": 73,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0074",
@@ -28599,7 +28711,8 @@ window.SEQUELFABLES_BANK = {
        "FROM harvests",
        "WHERE kilograms >= 14",
        "ORDER BY kilograms DESC"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order matters: the rows are shown in the order it returns them.",
      "choices": [
@@ -28721,7 +28834,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-15",
    "level": 1,
    "serial": 74,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0075",
@@ -28892,7 +29005,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT student_name, hours",
        "FROM enrollments",
        "WHERE hours BETWEEN 5 AND 9"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -29081,7 +29195,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT enrollment_id, course, hours",
        "FROM enrollments",
        "WHERE course = 'drawing'"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but enrollments has different rows."
      },
      "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
      "answer": 3,
@@ -29110,7 +29225,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-16",
    "level": 2,
    "serial": 75,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0076",
@@ -29364,7 +29479,8 @@ window.SEQUELFABLES_BANK = {
        "  SELECT neighbor_id",
        "  FROM borrows",
        ")"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -29446,7 +29562,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-17",
    "level": 3,
    "serial": 76,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0077",
@@ -29697,7 +29813,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN loans AS l",
        "  ON l.member_id = m.member_id"
       ],
-      "intent": "Meant: every member, with their loans; a member with none is listed once, with an empty days_out."
+      "intent": "Meant: every member, with their loans; a member with none is listed once, with an empty days_out.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -29785,7 +29902,8 @@ window.SEQUELFABLES_BANK = {
        "  ON l.member_id = m.member_id"
       ],
       "intent": "Meant: every member, with their loans; a member with none is listed once, with an empty days_out.",
-      "highlight": 2
+      "highlight": 2,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "How many rows does the fixed query return?",
      "choices": [
@@ -29843,7 +29961,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-18",
    "level": 4,
    "serial": 77,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0078",
@@ -30086,7 +30204,8 @@ window.SEQUELFABLES_BANK = {
        "  ON o.customer_id = c.customer_id",
        "GROUP BY c.customer_name"
       ],
-      "intent": "Meant: every customer, with how many orders each has placed, including customers with none."
+      "intent": "Meant: every customer, with how many orders each has placed, including customers with none.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 1,
@@ -30113,7 +30232,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-19",
    "level": 5,
    "serial": 78,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0079",
@@ -30331,7 +30450,8 @@ window.SEQUELFABLES_BANK = {
        "    AND b.minutes > 58",
        ")"
       ],
-      "intent": "Asked: the riders who have at least one rental of more than 58 minutes."
+      "intent": "Asked: the riders who have at least one rental of more than 58 minutes.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -30427,7 +30547,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "rentals (rider_id)"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but riders and rentals have different rows."
      },
      "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -30490,7 +30611,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-20",
    "level": 6,
    "serial": 79,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0080",
@@ -30833,7 +30954,8 @@ window.SEQUELFABLES_BANK = {
        "FROM activity",
        "GROUP BY student_name"
       ],
-      "intent": "Asked: for each student with both enrollments and absences, how many enrollments they have."
+      "intent": "Asked: for each student with both enrollments and absences, how many enrollments they have.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -30865,7 +30987,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-21",
    "level": "capstone",
    "serial": 80,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0081",
@@ -31085,7 +31207,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "days_out is how many days the book was out."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query lists the three loans with the smallest days_out, smallest first?",
      "choices": [
@@ -31192,7 +31315,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT loan_id, member_name, days_out",
        "FROM loans",
        "WHERE days_out - 11 > 0"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but loans has different rows."
      },
      "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
      "answer": 2,
@@ -31221,7 +31345,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-22",
    "level": 1,
    "serial": 81,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0082",
@@ -31406,7 +31530,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT rider_name, station",
        "FROM rentals",
        "WHERE station LIKE 'P%'"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -31494,7 +31619,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-23",
    "level": 2,
    "serial": 82,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0083",
@@ -31678,7 +31803,8 @@ window.SEQUELFABLES_BANK = {
        "FROM harvests",
        "WHERE judge_score = NULL"
       ],
-      "intent": "Meant: the harvests with no judge score."
+      "intent": "Meant: the harvests with no judge score.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -31705,7 +31831,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-24",
    "level": 3,
    "serial": 83,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0084",
@@ -31948,7 +32074,8 @@ window.SEQUELFABLES_BANK = {
        "FROM neighbors AS n",
        "LEFT JOIN borrows AS b",
        "  ON b.neighbor_id = n.neighbor_id"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -32163,7 +32290,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "days is how long the tool was out."
-      ]
+      ],
+      "sameAs": "Same tables as part b."
      },
      "prompt": "Which query lists only the neighbors who have made at least one borrow, with each tool?",
      "choices": [
@@ -32223,7 +32351,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-25",
    "level": 4,
    "serial": 84,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0085",
@@ -32480,7 +32608,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "notes": [
        "quantity is how many items are in the order."
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which query lists the customers whose orders add up to more than 10 items, with their totals?",
      "choices": [
@@ -32552,7 +32681,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-26",
    "level": 5,
    "serial": 85,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0086",
@@ -32804,7 +32933,8 @@ window.SEQUELFABLES_BANK = {
        "FROM steps",
        "WHERE hours > previous_hours"
       ],
-      "intent": "Meant: the enrollments where the hours went up from that student's previous enrollment."
+      "intent": "Meant: the enrollments where the hours went up from that student's previous enrollment.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 4,
@@ -32894,7 +33024,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "enrollments (student_id)"
-      ]
+      ],
+      "sameAs": "New tables: not the ones in part b."
      },
      "prompt": "These queries all return the same 2 rows here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -32957,7 +33088,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-27",
    "level": 6,
    "serial": 86,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0087",
@@ -33244,7 +33375,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN totals AS t",
        "  ON t.rider_id = r.rider_id",
        "WHERE t.total_minutes > 89"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -33478,7 +33610,8 @@ window.SEQUELFABLES_BANK = {
        "  ON t.rider_id = r.rider_id",
        "WHERE t.total_minutes > 89"
       ],
-      "intent": "Asked: the riders whose rentals add up to at least 89 minutes, with their totals."
+      "intent": "Asked: the riders whose rentals add up to at least 89 minutes, with their totals.",
+      "sameAs": "Same tables as part b."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -33510,7 +33643,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-02-28",
    "level": "capstone",
    "serial": 87,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0088",
@@ -33684,7 +33817,8 @@ window.SEQUELFABLES_BANK = {
        "FROM orders",
        "WHERE item = 'bread'",
        "ORDER BY customer_name"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order matters: the rows are shown in the order it returns them.",
      "choices": [
@@ -33829,7 +33963,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-03-01",
    "level": 1,
    "serial": 88,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0089",
@@ -34014,7 +34148,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT DISTINCT rider_name",
        "FROM rentals",
        "WHERE station IN ('Market', 'Mill Pond')"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -34154,7 +34289,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT rental_id, station, minutes",
        "FROM rentals",
        "WHERE station = 'Depot'"
-      ]
+      ],
+      "sameAs": "Same tables as part b, but rentals has different rows."
      },
      "prompt": "This query returns the right rows, with the index listed. Tap the line that makes SQLite do more work than it needs to.",
      "answer": 3,
@@ -34183,7 +34319,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-03-02",
    "level": 2,
    "serial": 89,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0090",
@@ -34469,7 +34605,8 @@ window.SEQUELFABLES_BANK = {
        "FROM harvests",
        "WHERE judge_score <> 8"
       ],
-      "intent": "Meant: every harvest whose judge score is not 8, including those with none at all."
+      "intent": "Meant: every harvest whose judge score is not 8, including those with none at all.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 2,
@@ -34496,7 +34633,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-03-03",
    "level": 3,
    "serial": 90,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0091",
@@ -34799,7 +34936,8 @@ window.SEQUELFABLES_BANK = {
        "  ON b.neighbor_id = n.neighbor_id",
        "WHERE b.days > 12"
       ],
-      "intent": "Meant: every neighbor, with any of their borrows of more than 12 days; neighbors with none are still listed."
+      "intent": "Meant: every neighbor, with any of their borrows of more than 12 days; neighbors with none are still listed.",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 4,
@@ -34894,7 +35032,8 @@ window.SEQUELFABLES_BANK = {
        "  AND b.days > 12"
       ],
       "intent": "Meant: every neighbor, with any of their borrows of more than 12 days; neighbors with none are still listed.",
-      "highlight": 4
+      "highlight": 4,
+      "sameAs": "Same tables as part b."
      },
      "prompt": "How many rows does the fixed query return?",
      "choices": [
@@ -34954,7 +35093,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-03-04",
    "level": 4,
    "serial": 91,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0092",
@@ -35311,7 +35450,8 @@ window.SEQUELFABLES_BANK = {
        "  ON a.student_id = s.student_id",
        "GROUP BY s.student_name"
       ],
-      "intent": "Meant: each student, with how many enrollments and how many absences they have (every student here has both)."
+      "intent": "Meant: each student, with how many enrollments and how many absences they have (every student here has both).",
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Tap the line that keeps this query from doing what was meant.",
      "answer": 1,
@@ -35338,7 +35478,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-03-05",
    "level": 5,
    "serial": 92,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0093",
@@ -35549,7 +35689,8 @@ window.SEQUELFABLES_BANK = {
        "SELECT member_name, loan_id, change",
        "FROM changes",
        "WHERE change <= 0"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -35778,7 +35919,8 @@ window.SEQUELFABLES_BANK = {
       ],
       "indexes": [
        "loans (member_id)"
-      ]
+      ],
+      "sameAs": "New tables: not the ones in part b."
      },
      "prompt": "These queries all return the same 1 row here, with the index listed. Which one does the least work in SQLite?",
      "choices": [
@@ -35841,7 +35983,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-03-06",
    "level": 6,
    "serial": 93,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "sq-d-0094",
@@ -36042,7 +36184,8 @@ window.SEQUELFABLES_BANK = {
        "FROM riders AS r",
        "JOIN totals AS t",
        "  ON t.rider_id = r.rider_id"
-      ]
+      ],
+      "sameAs": "Same tables as part a."
      },
      "prompt": "Which result does this query return? Order doesn't matter.",
      "choices": [
@@ -36263,7 +36406,8 @@ window.SEQUELFABLES_BANK = {
        "JOIN totals AS t",
        "  ON t.rider_id = r.rider_id"
       ],
-      "intent": "Asked: every rider, with their total minutes; a rider with no rentals is listed with an empty total."
+      "intent": "Asked: every rider, with their total minutes; a rider with no rentals is listed with an empty total.",
+      "sameAs": "Same tables as part b."
      },
      "prompt": "An AI assistant wrote this query for the request above. Tap the line that is off, or tap \"It answers the request\".",
      "choices": [
@@ -36295,7 +36439,7 @@ window.SEQUELFABLES_BANK = {
    "date": "2027-03-07",
    "level": "capstone",
    "serial": 94,
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   }
  ],
  "unlimited": [
