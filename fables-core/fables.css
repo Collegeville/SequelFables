@@ -281,6 +281,8 @@ body.fables {
 .fables-explanation { margin: 10px 0 0; }
 .fables-moral { margin: 10px 0 0; font: italic 1.05rem/1.4 var(--serif); }
 .fables-moral span { font-style: normal; font-weight: 700; }
+.fables-learn { margin: 10px 0 0; font-size: 0.95rem; }
+.fables-learn span { font-weight: 600; }
 
 /* The moment: a short pop on success, a gentle slide on a miss. */
 .fables-result.fables-enter.is-some,
