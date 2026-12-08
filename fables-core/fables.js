@@ -13,7 +13,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
 
-  const VERSION = '0.16.0';
+  const VERSION = '0.17.0';
 
   // ---------------------------------------------------------------- dates
   // Dates are ISO strings (YYYY-MM-DD). Arithmetic is done in UTC day numbers so results never
@@ -708,7 +708,7 @@
 
   // ---------------------------------------------------------------- my daily list
   // A player can choose some of the Fables to play each day, in their own order, on the Games page
-  // (collegeville.github.io/games/#my-list), then keep one tab on games/today/: it opens the first
+  // (collegeville.github.io/games/me/#my-list, My Fables), then keep one tab on games/today/: it opens the first
   // game on the list not yet played today, each game's results offer "Next: <game>", and the last
   // one goes back to games/today/, which says the list is done and starts again the next day.
   // Every game is served from that one site, so they all see the same storage: the Games page
@@ -825,6 +825,270 @@
       return [];
     }
     return games.filter((g) => !known.includes(g.id) && g.id !== selfId);
+  }
+
+  // ---------------------------------------------------------------- my Fables: the whole profile
+  // Every Fables game is served from one site, so one browser storage holds them all. A profile is
+  // all of it at once, for a player saving a copy or moving to another device (My Fables, on the
+  // site at games/me/):
+  //
+  //   { "format": "fables-profile", "v": 1, "exportedAt": "…",
+  //     "games": { "<gameId>": <that game's store.exportData()>, … },
+  //     "list": <fables:list or null>, "family": <fables:family or null> }
+  //
+  // Importing uses each game's own importData, so the rules are the same as one game at a time: it
+  // adds what is missing, never turns a solved puzzle unsolved, and keeps this device's settings.
+  // A profile can travel as a file, or packed into a link (after a #, which never leaves the
+  // browser). Nothing is sent anywhere. The format is pinned by test/profile.test.js.
+
+  const PROFILE_SAVED_KEY = 'fables:profile:lastSaved';
+  const PROFILE_REMIND_KEY = 'fables:profile:remindAfter';
+  const INSTALL_KEY = 'fables:today:install';
+  const REMIND_DAYS = 30;
+  const INSTALL_FROM_DAYS = 3;
+  const NOT_A_PROFILE = 'That isn’t a saved Fables profile.';
+  const BAD_LINK = 'That link is incomplete. Some apps shorten long links: try the file instead.';
+  // Keys under fables: that are not games.
+  const NOT_GAMES = new Set(['profile', 'today', 'probe', 'list', 'family']);
+  const GAME_ID = /^[a-z0-9][a-z0-9-]*$/;
+
+  function storageKeys(storage) {
+    const keys = [];
+    try {
+      for (let i = 0; i < (storage?.length ?? 0); i++) {
+        const k = storage.key(i);
+        if (k != null) keys.push(k);
+      }
+    } catch {
+      // storage that cannot be listed holds nothing we can save
+    }
+    return keys;
+  }
+
+  function readJson(storage, key) {
+    try {
+      const raw = storage?.getItem(key);
+      return raw == null ? null : JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+
+  // Every game with anything stored on this device, whether or not the catalog still lists it.
+  function storedGameIds(storage) {
+    const ids = new Set();
+    for (const k of storageKeys(storage)) {
+      const m = /^fables:([^:]+):/.exec(k);
+      if (m && !NOT_GAMES.has(m[1]) && GAME_ID.test(m[1])) ids.add(m[1]);
+    }
+    return [...ids];
+  }
+
+  const nonEmpty = (v) => v != null && typeof v === 'object' && Object.keys(v).length > 0;
+  const gameHasData = (storage, id) => nonEmpty(readJson(storage, `fables:${id}:records`)) || nonEmpty(readJson(storage, `fables:${id}:settings`));
+
+  // `catalog`: the ids of the games the site lists (or its catalog entries). Games found in storage
+  // but missing from it are included too, so a retired or renamed game is never lost.
+  function exportAll(storage, catalog = []) {
+    const listed = (Array.isArray(catalog) ? catalog : catalog?.games ?? []).map((g) => (typeof g === 'string' ? g : g?.id)).filter((id) => typeof id === 'string');
+    const games = {};
+    for (const id of [...new Set([...listed, ...storedGameIds(storage)])]) {
+      if (GAME_ID.test(id) && !NOT_GAMES.has(id) && gameHasData(storage, id)) games[id] = createStore(id, storage).exportData();
+    }
+    return { format: 'fables-profile', v: 1, exportedAt: new Date().toISOString(), games, list: readJson(storage, LIST_KEY), family: readJson(storage, FAMILY_KEY) };
+  }
+
+  // A profile, or one game's saved progress (the per-game "fables-progress" file), as
+  // { games: { id: data }, list, family }; throws NOT_A_PROFILE for anything else.
+  function profileGames(data) {
+    if (data?.format === 'fables-progress' && typeof data.game === 'string' && data.data && typeof data.data === 'object') {
+      return { games: { [data.game]: data.data }, list: null, family: null };
+    }
+    if (data?.format !== 'fables-profile' || data.v !== 1 || !data.games || typeof data.games !== 'object' || Array.isArray(data.games)) throw new Error(NOT_A_PROFILE);
+    return { games: data.games, list: data.list ?? null, family: data.family ?? null };
+  }
+
+  // What a file or link holds, before importing it: [{ id, results }], for "CodeFables 41 results, …".
+  function profileSummary(data) {
+    const { games } = profileGames(data);
+    return Object.entries(games)
+      .filter(([id]) => GAME_ID.test(id) && !NOT_GAMES.has(id))
+      .map(([id, g]) => ({ id, results: g?.records && typeof g.records === 'object' ? Object.keys(g.records).length : 0 }));
+  }
+
+  // Imports every game in the profile with that game's own importData. `stores` may give a game's
+  // own store (a game page passes its wrapped store, like DataFables', so its wrapper still runs).
+  // Returns { games: { id: { added, upgraded, inProgress } or { error } }, list, family }: whether
+  // the daily list was restored (only when this device has none) and whether known games merged.
+  function importAll(storage, data, { stores = {} } = {}) {
+    const p = profileGames(data);
+    const games = {};
+    for (const [id, saved] of Object.entries(p.games)) {
+      if (!GAME_ID.test(id) || NOT_GAMES.has(id)) continue;
+      try {
+        const { added = 0, upgraded = 0, inProgress = 0 } = (stores[id] ?? createStore(id, storage)).importData(saved);
+        games[id] = { added, upgraded, inProgress };
+      } catch (err) {
+        games[id] = { error: err.message };
+      }
+    }
+    let list = false;
+    if (!dailyList(storage) && p.list?.v === 1 && Array.isArray(p.list.games) && p.list.games.length) {
+      try {
+        storage.setItem(LIST_KEY, JSON.stringify(p.list));
+        list = true;
+      } catch {
+        list = false;
+      }
+    }
+    const family = p.family?.v === 1 && Array.isArray(p.family.known) && markKnown(storage, p.family.known.filter((id) => typeof id === 'string'));
+    return { games, list, family: !!family };
+  }
+
+  // A profile as URL-safe text (JSON, deflated, base64url) and back. Where the browser has no
+  // compression streams, pack gives null and the page offers only the file.
+  const streams = () => (typeof globalThis.CompressionStream === 'function' && typeof globalThis.DecompressionStream === 'function' && typeof globalThis.Response === 'function' && typeof globalThis.Blob === 'function');
+
+  function toBase64Url(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return globalThis.btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function fromBase64Url(text) {
+    const b64 = text.replace(/-/g, '+').replace(/_/g, '/');
+    const bin = globalThis.atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  async function pack(obj) {
+    if (!streams()) return null;
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    const stream = new globalThis.Blob([bytes]).stream().pipeThrough(new globalThis.CompressionStream('deflate-raw'));
+    return toBase64Url(new Uint8Array(await new globalThis.Response(stream).arrayBuffer()));
+  }
+
+  // Accepts the packed text itself, or a whole link with #import=<packed>.
+  async function unpack(text) {
+    const packed = String(text ?? '').trim().replace(/^.*#import=/, '');
+    if (!packed || !/^[A-Za-z0-9_-]+$/.test(packed) || !streams()) throw new Error(BAD_LINK);
+    try {
+      const stream = new globalThis.Blob([fromBase64Url(packed)]).stream().pipeThrough(new globalThis.DecompressionStream('deflate-raw'));
+      return JSON.parse(await new globalThis.Response(stream).text());
+    } catch {
+      throw new Error(BAD_LINK);
+    }
+  }
+
+  function lastSaved(storage) {
+    const t = readJson(storage, PROFILE_SAVED_KEY);
+    return typeof t === 'number' ? t : null;
+  }
+
+  function markSaved(storage, now = Date.now()) {
+    try {
+      storage.setItem(PROFILE_SAVED_KEY, JSON.stringify(now));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // When this player first finished a puzzle in any game (ms), or null with no results.
+  function firstPlayed(storage) {
+    let first = null;
+    for (const id of storedGameIds(storage)) {
+      const records = readJson(storage, `fables:${id}:records`);
+      for (const r of Object.values(records && typeof records === 'object' ? records : {})) {
+        const t = isValidDate(r?.date) ? dayNumber(r.date) * DAY_MS : Date.parse(r?.at ?? '');
+        if (Number.isFinite(t) && (first == null || t < first)) first = t;
+      }
+    }
+    return first;
+  }
+
+  // The monthly reminder: the player has results, hasn't saved for 30 days (counting from their
+  // first result if they never have, so nobody is reminded on day one), and hasn't dismissed it
+  // in the last 30 days.
+  function shouldRemind(storage, now = Date.now()) {
+    const since = lastSaved(storage) ?? firstPlayed(storage);
+    if (since == null || now - since <= REMIND_DAYS * DAY_MS) return false;
+    const after = readJson(storage, PROFILE_REMIND_KEY);
+    return !(typeof after === 'number' && now < after);
+  }
+
+  function dismissReminder(storage, now = Date.now()) {
+    try {
+      storage.setItem(PROFILE_REMIND_KEY, JSON.stringify(now + REMIND_DAYS * DAY_MS));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // The distinct days with a daily result, across every game on this device.
+  function playedDays(storage) {
+    const days = new Set();
+    for (const id of storedGameIds(storage)) {
+      const records = readJson(storage, `fables:${id}:records`);
+      for (const r of Object.values(records && typeof records === 'object' ? records : {})) if (r?.track === 'daily' && isValidDate(r.date)) days.add(r.date);
+    }
+    return days.size;
+  }
+
+  // Running as an installed app (home screen or dock)?
+  function isStandalone(win = root) {
+    try {
+      return !!(win?.matchMedia?.('(display-mode: standalone)')?.matches || win?.navigator?.standalone === true);
+    } catch {
+      return false;
+    }
+  }
+
+  // The home-screen note: from the third day with a daily result, until dismissed, and never in the app itself.
+  function shouldOfferInstall(storage, { standalone = false } = {}) {
+    if (standalone) return false;
+    if (storage?.getItem?.(INSTALL_KEY) != null) return false;
+    return playedDays(storage) >= INSTALL_FROM_DAYS;
+  }
+
+  function dismissInstall(storage, now = Date.now()) {
+    try {
+      storage.setItem(INSTALL_KEY, JSON.stringify({ dismissed: now }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  const profile = {
+    exportAll, importAll, summary: profileSummary, pack, unpack, lastSaved, markSaved,
+    shouldRemind, dismissReminder, firstPlayed, playedDays, shouldOfferInstall, dismissInstall, isStandalone,
+    storedGameIds, NOT_A_PROFILE, BAD_LINK,
+    KEYS: { saved: PROFILE_SAVED_KEY, remindAfter: PROFILE_REMIND_KEY, install: INSTALL_KEY },
+  };
+
+  // ---------------------------------------------------------------- my level
+  // A player may set their own level in a game (Help > My level), kept in that game's settings as
+  // `myLevel`, so it travels with exported progress. The daily puzzle, streaks and the weekly
+  // climb never change: it only sets where Unlimited starts, and offers "One more at your level"
+  // after the daily puzzle.
+
+  // The player's level, if it is one of this game's levels; otherwise null.
+  const myLevelOf = (settings, levels) => (settings?.myLevel != null && (levels ?? []).includes(settings.myLevel) ? settings.myLevel : null);
+
+  // How Unlimited opens: in Pick at the player's level when they have one; otherwise as before.
+  function unlimitedStart({ myLevel = null, storedMode = null, defaultMode = 'pick' } = {}) {
+    return myLevel != null ? { mode: 'pick', level: myLevel } : { mode: storedMode ?? defaultMode, level: null };
+  }
+
+  // After a daily puzzle, with a level set: one unsolved Unlimited puzzle at that level, or null.
+  function oneMoreAtLevel(list, solvedIds, { track, myLevel }) {
+    if (track !== 'daily' || myLevel == null) return null;
+    const pick = pickUnlimited(list ?? [], solvedIds ?? new Set(), { level: myLevel });
+    return pick && !pick.repeat ? pick.puzzle : null;
   }
 
   // ---------------------------------------------------------------- sharing
@@ -1083,7 +1347,7 @@
     // Pick (choose a level or concept, or a random mix). unlimitedLevels: 'run' makes Run the default.
     const MODE_KEY = '__unlimited:mode';
     const defaultMode = game.unlimitedLevels === 'run' ? 'run' : 'pick';
-    const unlimitedMode = () => store.loadState(MODE_KEY) ?? defaultMode;
+    const unlimitedMode = () => (preferPick ? 'pick' : store.loadState(MODE_KEY) ?? defaultMode);
     // A game may plug in its own storage (see README, "Store adapter"); otherwise the core's.
     const store = options.store ?? createStore(game.id, undefined, options.migrations);
     if (knownGames(store.backing)) markKnown(store.backing, [game.id]); // playing a game makes it known: no longer New on the Games page
@@ -1117,6 +1381,16 @@
     };
 
     let unlimitedFilter = { concept: null, level: null, mode: 'next' };
+    // My level (Help): Unlimited opens in Pick at the player's level, until they choose otherwise.
+    let preferPick = false;
+    const levelChoices = () => provider.levels?.() ?? [];
+    const myLevel = () => myLevelOf(store.settings(), levelChoices());
+    const applyMyLevel = () => {
+      const start = unlimitedStart({ myLevel: myLevel() });
+      preferPick = start.level != null;
+      unlimitedFilter = { ...unlimitedFilter, level: start.level };
+    };
+    applyMyLevel();
     let current = null; // the unlimited puzzle on screen, kept across tab switches
     let unlimitedNotice = null;
     let viewingPart = params.get('t') ? params.get('t').charCodeAt(0) - 97 : null;
@@ -1321,7 +1595,7 @@
         !set && h('p', { class: 'fables-after' }, boardLink(puzzle.id, track, 'See the puzzle')),
         shareBox(shareText(shareInput), shareParts(shareInput), `${game.id}-${track === 'unlimited' ? 'U' : ''}${puzzle.serial}.png`),
         listDone && h('p', { class: 'fables-list-done' }, 'That’s your list for today.'),
-        h('p', { class: 'fables-after' },
+        h('p', { class: 'fables-after fables-actions' },
           track === 'unlimited' && h('button', { type: 'button', class: 'fables-button', onclick: nextUnlimited }, 'Next puzzle'),
           inList?.next
             ? h('a', { class: 'fables-button fables-more fables-next-game', href: inList.next.url }, `Next: ${inList.next.name}`)
@@ -1342,7 +1616,55 @@
         result.focus({ preventScroll: true });
       }
       root.scrollTo({ top: 0 });
+      const note = profileNote();
+      if (note) result.querySelector('.fables-actions')?.after(note);
+      offerOneMore(result, track);
       announceNewGames(result);
+    }
+
+    // After the daily puzzle, with My level set: one unsolved Unlimited puzzle at that level.
+    async function offerOneMore(result, track) {
+      const level = myLevel();
+      if (track !== 'daily' || level == null) return;
+      const solved = store.solvedIds();
+      let puzzle = null;
+      if (bank?.unlimited?.length) puzzle = oneMoreAtLevel(bank.unlimited, solved, { track, myLevel: level });
+      else {
+        const got = await Promise.resolve(provider.unlimited?.({ concept: null, level, mode: 'next', avoid: solved })).catch(() => null);
+        puzzle = got?.puzzle && got.puzzle.level === level && !solved.has(got.puzzle.id) ? got.puzzle : null;
+      }
+      const actions = result.querySelector('.fables-actions');
+      if (!puzzle || !result.isConnected || !actions) return;
+      actions.append(h('button', {
+        type: 'button',
+        class: 'fables-button secondary fables-one-more',
+        onclick: () => {
+          if (finishedIds().has(puzzle.id)) store.saveState(puzzle.id, { answers: [], marks: [] }); // a missed one is played fresh
+          current = puzzle;
+          unlimitedNotice = null;
+          store.saveState(CURRENT_KEY, puzzle.id);
+          unlimitedFilter = { concept: null, level, mode: 'next' };
+          preferPick = true;
+          root.location.hash = '#unlimited';
+          root.scrollTo({ top: 0 });
+        },
+      }, 'One more at your level'));
+    }
+
+    // One quiet line on a results screen, at most: the monthly reminder to save all your Fables, or
+    // (from the third day of play) the note about adding Fables Today to the home screen.
+    function profileNote() {
+      const storage = store.backing;
+      if (!storage) return null;
+      const me = `${game.gamesUrl ?? GAMES_URL}me/`;
+      const line = (text, link, href, dismissText, dismissLabel, dismiss) => {
+        const p = h('p', { class: 'fables-after fables-profile-note' }, text, ' ', h('a', { href }, link), ' ',
+          h('button', { type: 'button', class: 'fables-link-button', 'aria-label': dismissLabel, onclick: () => { dismiss(storage); p.remove(); } }, dismissText));
+        return p;
+      };
+      if (profile.shouldRemind(storage)) return line('It’s been a while since you saved your Fables.', 'Save them in My Fables', `${me}#save`, 'Not now', 'Remind me in a month', profile.dismissReminder);
+      if (profile.shouldOfferInstall(storage, { standalone: profile.isStandalone(root) })) return line('Add Fables Today to your home screen.', 'How', `${me}#home-screen`, 'No thanks', 'Don’t show the home-screen note again', profile.dismissInstall);
+      return null;
     }
 
     // A first-visit card for a tab, shown once with a "Got it" button. A game may supply its own
@@ -1514,6 +1836,7 @@
             type: 'radio', name: 'fables-mode', value, checked: mode === value,
             onchange: () => {
               store.saveState(MODE_KEY, value);
+              preferPick = false; // the player chose a mode themselves
               restart();
             },
           }), ` ${text}`)));
@@ -2027,6 +2350,7 @@
       return h('section', { class: 'fables-help' },
         h('h2', {}, 'Your data'),
         h('p', {}, 'Your results are saved only on this device. To keep a copy, or to move to another phone or browser, download them here and import the file there. Importing adds what is missing and never replaces a solved puzzle with an unsolved one.'),
+        h('p', {}, 'To save or move all your Fables at once, use ', h('a', { href: `${game.gamesUrl ?? GAMES_URL}me/` }, 'My Fables'), '.'),
         h('p', { class: 'fables-data-buttons' },
           h('button', {
             type: 'button',
@@ -2077,8 +2401,34 @@
               e.target.textContent = `Sound: ${next.sound ? 'on' : 'off'}`;
               if (next.sound) chime();
             },
-          }, `Sound: ${settings.sound ? 'on' : 'off'}`))),
+          }, `Sound: ${settings.sound ? 'on' : 'off'}`)),
+          myLevelPicker(settings)),
       ].filter(Boolean));
+    }
+
+    // Help > My level: where Unlimited starts, and "One more at your level" after the daily
+    // puzzle. Games without levels show nothing.
+    function myLevelPicker(settings) {
+      const levels = levelChoices();
+      if (levels.length < 2) return null;
+      const name = (v) => game.levelLabels?.[v] ?? `Level ${v}`;
+      return h('div', { class: 'fables-my-level' },
+        h('p', {}, h('label', {}, 'My level ',
+          h('select', {
+            name: 'my-level',
+            onchange: (e) => {
+              const level = levels.find((v) => String(v) === e.target.value);
+              const next = { ...store.settings() };
+              if (level == null) delete next.myLevel;
+              else next.myLevel = level;
+              store.saveSettings(next);
+              applyMyLevel();
+              current = null; // the next Unlimited puzzle comes from the new level
+              store.saveState(CURRENT_KEY, null);
+            },
+          }, h('option', { value: '' }, 'No preference'),
+          levels.map((v) => h('option', { value: String(v), selected: settings.myLevel === v }, name(v)))))),
+        h('p', { class: 'fables-notice' }, 'Unlimited starts at your level, and after the daily puzzle you can play one more at your level. The daily puzzle stays the same for everyone.'));
     }
 
     // ---- staying current: a page left open learns about a new day or a new release by itself.
@@ -2245,6 +2595,8 @@
     createStore, memoryStorage, reminderIcs,
     // my daily list
     LIST_KEY, dailyList, playedToday, nextInList, skipInList,
+    // my Fables (save and move everything at once) and my level
+    profile, myLevelOf, unlimitedStart, oneMoreAtLevel,
     // new in the Fables family
     FAMILY_KEY, newGames, markKnown, skillsOf, streakDays, currentStreak, maxStreak, trackStats,
     // sharing
