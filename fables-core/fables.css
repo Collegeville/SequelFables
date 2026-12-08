@@ -420,3 +420,9 @@ body.fables {
   .fables-tiles { grid-template-columns: repeat(2, 1fr); }
   .fables-verdict { font-size: 1.3rem; }
 }
+
+/* My Fables: the quiet reminder and home-screen lines on results screens, and My level in Help. */
+.fables-profile-note { color: var(--muted); font-size: 0.85rem; }
+.fables-link-button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }
+.fables-link-button:hover { color: var(--ink); }
+.fables-my-level select { font: inherit; }
