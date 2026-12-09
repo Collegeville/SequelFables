@@ -13,7 +13,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
 
-  const VERSION = '0.17.0';
+  const VERSION = '0.18.0';
 
   // ---------------------------------------------------------------- dates
   // Dates are ISO strings (YYYY-MM-DD). Arithmetic is done in UTC day numbers so results never
@@ -1094,7 +1094,8 @@
   // ---------------------------------------------------------------- sharing
   // Spoiler-free by construction: the core only ever sees marks, never answers.
 
-  const MARKS = { hit: '🟩', near: '🟨', miss: '🟥', skip: '⬜' };
+  // `star` is a puzzle played, right or wrong, in a game that gives stars for playing (`effort: true`).
+  const MARKS = { hit: '🟩', near: '🟨', miss: '🟥', skip: '⬜', star: '⭐' };
 
   // The pieces of a shared result, used by both the text and the picture.
   function shareParts({ game, puzzle, track, rows, solved, attempts, maxAttempts, streak, url, score, gameVersion, note }) {
@@ -1126,7 +1127,7 @@
   // The picture: a 1200 x 630 card (the shape link previews use) drawn from the same pieces as
   // the text, so it is just as spoiler-free. Shapes and text only, no photos.
   const CARD = { width: 1200, height: 630 };
-  const CARD_COLORS = { hit: '#16a34a', near: '#eab308', miss: '#dc2626', skip: '#cbd5e1' };
+  const CARD_COLORS = { hit: '#16a34a', near: '#eab308', miss: '#dc2626', skip: '#cbd5e1', star: '#f5b301' };
 
   function drawShareCard(canvas, parts, color = '#0e7c86') {
     canvas.width = CARD.width;
@@ -1263,7 +1264,25 @@
     ],
   };
 
+  // For a game that gives stars for playing (`effort: true`): one cheerful word for every finish,
+  // right or wrong, and never a count of right answers.
+  const EFFORT_MESSAGES = [
+    'Every puzzle you play makes you a sharper checker.',
+    'You looked carefully, and that is what counts.',
+    'Thinking it through is the best part.',
+    'Playing is how you learn. See you tomorrow!',
+    'You did the thinking. Great job.',
+    'Checking takes practice, and you are practicing.',
+  ];
+
   const outcomeOf = (solved, total) => (solved >= total ? 'solved' : solved > 0 ? 'some' : 'missed');
+
+  // The same line for the same puzzle, every time it is shown.
+  function pickLine(lines, id) {
+    let hash = 0;
+    for (const ch of String(id)) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+    return lines[hash % lines.length];
+  }
 
   // { lead, line } for an outcome: a short heading and the sentence under it.
   function resultMessage({ solved, total, id, messages = {} }) {
@@ -1336,6 +1355,10 @@
     const day = isValidDate(params.get('date')) ? params.get('date') : today(new Date(), game.timeZone);
     const bank = options.bank ? withRepeats(options.bank, day) : null;
     const maxAttempts = game.maxAttempts ?? 3;
+    // Stars for playing (`effort: true`): every finished puzzle earns a star, right or wrong, and the
+    // player never sees a score of right answers or a streak. For the children's games.
+    const effort = game.effort === true;
+    const starsInAll = () => store.records().length;
     // What kind of puzzle this is, for Skills: the game's own conceptOf, or the puzzle's (or its
     // day's) concept.
     const conceptOf = (p, set) => options.conceptOf?.(p, set) ?? p?.concept ?? set?.concept ?? null;
@@ -1385,8 +1408,10 @@
     let preferPick = false;
     const levelChoices = () => provider.levels?.() ?? [];
     const myLevel = () => myLevelOf(store.settings(), levelChoices());
+    let appliedLevel = null; // the level Unlimited was last set to, so a change made by the game is seen
     const applyMyLevel = () => {
-      const start = unlimitedStart({ myLevel: myLevel() });
+      appliedLevel = myLevel();
+      const start = unlimitedStart({ myLevel: appliedLevel });
       preferPick = start.level != null;
       unlimitedFilter = { ...unlimitedFilter, level: start.level };
     };
@@ -1499,7 +1524,7 @@
     }, text);
 
     const practiceNote = (puzzle) => puzzle.date !== day && h('p', { class: 'fables-practice' },
-      `Practice: ${shortDate(puzzle.date)} is from the archive, so it doesn't change your streak. `,
+      effort ? `Practice: ${shortDate(puzzle.date)} is from the archive. ` : `Practice: ${shortDate(puzzle.date)} is from the archive, so it doesn't change your streak. `,
       h('a', { href: shell.tabs.querySelector('[data-view="today"]').href }, 'Back to today'));
 
     // A quiet line under every finished puzzle and on the results screen. A repeat reports the
@@ -1558,18 +1583,26 @@
       const inList = onTime ? nextInList(store.backing, game.id, day) : null;
       const listDone = !!inList && !inList.next;
       const streak = currentStreak(store.records(), day);
-      const { outcome, lead, line } = resultMessage({ solved, total, id: puzzle.id, messages: game.messages });
-      const verdict = set ? (solved ? `${solved} of ${total} parts solved.` : `None of the ${total} parts solved.`) : verdictFor(solved, used, max);
+      const message = resultMessage({ solved, total, id: puzzle.id, messages: game.messages });
+      // With stars for playing, every finish is the same happy one, and the count is of stars.
+      const { outcome, lead, line } = effort
+        ? { outcome: 'played', lead: 'Great playing!', line: pickLine(game.messages?.played?.length ? game.messages.played : EFFORT_MESSAGES, puzzle.id) }
+        : message;
+      const verdict = effort
+        ? `You earned ${total === 1 ? 'a star' : plural(total, 'star')}${onTime ? ' today' : ''}. You have ${plural(starsInAll(), 'star')} in all.`
+        : set ? (solved ? `${solved} of ${total} parts solved.` : `None of the ${total} parts solved.`) : verdictFor(solved, used, max);
       const shareInput = {
-        game: game.name, gameVersion: game.version, puzzle, track, solved: solved > 0,
-        ...(set
-          ? { rows: states.map((s) => s.marks), score: `${solved}/${total}` }
-          : { rows: rowsFor(state.marks, puzzle), attempts: used, maxAttempts: max }),
-        streak: onTime ? streak : undefined, url: shareUrl(game.url, puzzle),
+        game: game.name, gameVersion: game.version, puzzle, track, solved: effort || solved > 0,
+        ...(effort
+          ? { rows: [], score: '⭐'.repeat(total) }
+          : set
+            ? { rows: states.map((s) => s.marks), score: `${solved}/${total}` }
+            : { rows: rowsFor(state.marks, puzzle), attempts: used, maxAttempts: max }),
+        streak: onTime && !effort ? streak : undefined, url: shareUrl(game.url, puzzle),
         note: options.shareNote?.(last, { track, set }) ?? null,
       };
       const heading = h('h2', { class: 'fables-verdict', id: 'fables-results-heading' },
-        h('span', { class: 'fables-icon', 'aria-hidden': 'true' }, { solved: '✓', some: '◐', missed: '↻' }[outcome]),
+        h('span', { class: 'fables-icon', 'aria-hidden': 'true' }, { solved: '✓', some: '◐', missed: '↻', played: '★' }[outcome]),
         h('span', {}, lead));
       const result = h('section', {
         class: `fables-result fables-results is-${outcome === 'missed' ? 'lost' : outcome}`,
@@ -1579,9 +1612,10 @@
         heading,
         h('p', { class: 'fables-message' }, `${line}${outcome === 'some' && onTime ? ' A fresh set arrives tomorrow.' : ''}`),
         h('p', { class: 'fables-score' }, verdict),
-        onTime && h('p', { class: 'fables-streak' }, `Streak: ${plural(streak, 'day')}`),
+        onTime && !effort && h('p', { class: 'fables-streak' }, `Streak: ${plural(streak, 'day')}`),
         set && h('ul', { class: 'fables-outcomes', 'aria-label': 'Each part' }, set.parts.map((part, k) => {
           const r = partDone(part);
+          if (effort) return h('li', {}, h('span', { class: 'fables-outcome solved', 'aria-hidden': 'true' }, '★'), boardLink(part.id, track, partName(part, k)), ': played');
           return h('li', {},
             h('span', { class: `fables-outcome ${r.solved ? 'solved' : 'missed'}`, 'aria-hidden': 'true' }, r.solved ? '✓' : '✕'),
             boardLink(part.id, track, partName(part, k)),
@@ -1612,7 +1646,7 @@
       if (fresh) {
         shell.say(`${lead} ${line} ${verdict}${last.moral ? ` Moral: ${last.moral}` : ''}`);
         result.classList.add('fables-enter');
-        if (outcome === 'solved' && store.settings().sound) chime();
+        if ((outcome === 'solved' || outcome === 'played') && store.settings().sound) chime();
         result.focus({ preventScroll: true });
       }
       root.scrollTo({ top: 0 });
@@ -1809,6 +1843,11 @@
     }
 
     async function showUnlimited(token) {
+      // A game may set My level itself (CatchFables asks "Who is playing?"): follow it, as the Help picker does.
+      if (myLevel() !== appliedLevel) {
+        applyMyLevel();
+        if (current && current.level !== appliedLevel) { current = null; store.saveState(CURRENT_KEY, null); }
+      }
       if (!current) {
         if (root.history.state?.board) root.history.replaceState(null, ''); // this place now holds a new puzzle
         loading();
@@ -1920,7 +1959,7 @@
       };
       shell.main.replaceChildren(
         h('h2', {}, 'Archive'),
-        h('p', { class: 'fables-notice' }, 'Past puzzles are practice. They build skill but never change your streak.'),
+        h('p', { class: 'fables-notice' }, effort ? 'Past puzzles are extra practice, and each one still earns a star.' : 'Past puzzles are practice. They build skill but never change your streak.'),
         past.length
           ? h('ol', { class: 'fables-archive' }, past.map((d) => {
             const s = statusOf(d);
@@ -2017,7 +2056,9 @@
         if (!done()) {
           result.classList.add('is-miss');
           const left = maxAttempts - used;
-          const text = `Not yet. ${plural(used, 'try')} used, ${plural(left, 'try')} left.`;
+          const text = effort
+            ? `Let’s look again. ${left === 1 ? 'One more try.' : `${plural(left, 'try')} left.`}`
+            : `Not yet. ${plural(used, 'try')} used, ${plural(left, 'try')} left.`;
           result.append(h('p', { class: 'fables-verdict' }, h('span', { class: 'fables-icon', 'aria-hidden': 'true' }, '↻'), text));
           if (fresh) {
             shell.say(text);
@@ -2025,16 +2066,17 @@
           }
           return;
         }
-        result.classList.add(state.solved ? 'is-solved' : 'is-lost');
-        const verdict = verdictFor(state.solved, used, maxAttempts);
+        result.classList.add(state.solved ? 'is-solved' : effort ? 'is-played' : 'is-lost');
+        const verdict = effort ? (state.solved ? 'You got it!' : 'Here’s the right answer.') : verdictFor(state.solved, used, maxAttempts);
         // Between parts, point to the next one. When the game is over, the rest is on the results screen.
         const over = gameOver();
         const nextPart = over ? -1 : inSet.set.parts.findIndex((part) => !partDone(part));
         // DOM append writes false and null as text, so drop the optional pieces that are absent.
         result.append(...[
           h('p', { class: 'fables-verdict' },
-            h('span', { class: 'fables-icon', 'aria-hidden': 'true' }, state.solved ? '✓' : '✕'),
+            h('span', { class: 'fables-icon', 'aria-hidden': 'true' }, state.solved ? '✓' : effort ? '★' : '✕'),
             h('span', {}, verdict)),
+          effort && h('p', { class: 'fables-stars' }, '⭐ One star for playing.'),
           ...[].concat(options.resultNote?.(puzzle, { solved: !!state.solved, track, set: inSet?.set ?? null, screen: 'puzzle' }) ?? []),
           puzzle.explanation && h('p', { class: 'fables-explanation' }, puzzle.explanation),
           puzzle.moral && h('p', { class: 'fables-moral' }, h('span', {}, 'Moral: '), puzzle.moral),
@@ -2055,7 +2097,7 @@
           reportLink(puzzle, track, inSet?.set),
         ].filter(Boolean));
         if (fresh) {
-          shell.say(`${verdict}${puzzle.moral ? ` Moral: ${puzzle.moral}` : ''}`);
+          shell.say(`${verdict}${effort ? ' One star for playing.' : ''}${puzzle.moral ? ` Moral: ${puzzle.moral}` : ''}`);
           result.classList.add('fables-enter');
           if (state.solved && store.settings().sound) chime();
           result.focus({ preventScroll: true });
@@ -2214,6 +2256,21 @@
               h('span', { class: 'fables-bar', style: `width:${Math.max(4, (100 * n) / max)}%` }), h('span', {}, String(n)));
           }));
       };
+      // Stars for playing: the player sees stars; how often answers were right is folded away for grown-ups.
+      if (effort) {
+        shell.main.replaceChildren(...[
+          h('h2', {}, 'Your stars'),
+          h('div', { class: 'fables-tiles' }, tile(records.length, 'Stars'), tile(daily.played, 'Daily puzzles'), tile(unlimited.played, 'Extra puzzles')),
+          h('p', { class: 'fables-notice' }, 'A star for every puzzle played, right or wrong.'),
+          h('details', { class: 'fables-grown-ups' }, h('summary', {}, 'For grown-ups: right answers'),
+            h('h2', {}, 'Daily'), h('div', { class: 'fables-tiles' }, tile(daily.played, 'Played'), tile(`${daily.winRate}%`, 'Right')), dist(daily),
+            h('h2', {}, 'Unlimited'), h('div', { class: 'fables-tiles' }, tile(unlimited.played, 'Played'), tile(`${unlimited.winRate}%`, 'Right')), dist(unlimited),
+            skillsSection(records)),
+          ...[].concat(options.stats?.(ctx()) ?? []),
+          h('p', { class: 'fables-notice' }, 'Your progress is saved on this device only. Nothing is sent anywhere.'),
+        ].filter(Boolean));
+        return;
+      }
       shell.main.replaceChildren(...[
         h('h2', {}, 'Daily'),
         h('div', { class: 'fables-tiles' },
@@ -2377,8 +2434,10 @@
       let week = 'A new daily puzzle arrives every day.';
       if (rampOn(ramp, day)) week += ` They get harder from Monday to Saturday, and Sunday brings a capstone that mixes the week’s ideas.`;
       else if (typeof ramp === 'string') week += ` Starting ${WEEKDAYS[weekday(ramp)].slice(0, 3)} ${shortDate(ramp)}, ${climb}`;
-      week += ' Finish the day’s puzzle, solved or not, to keep your streak going.';
-      const unlimitedText = ' Unlimited has as many extra puzzles as you like, with their own numbers, and never touches your streak. In Run, solve them in a row and the level rises as the run grows; in Pick, choose a level or a random mix.';
+      week += effort ? ' Every puzzle you play earns a star, right or wrong.' : ' Finish the day’s puzzle, solved or not, to keep your streak going.';
+      const unlimitedText = effort
+        ? ' Unlimited has as many extra puzzles as you like, and they earn stars too. In Pick, choose a level or a random mix.'
+        : ' Unlimited has as many extra puzzles as you like, with their own numbers, and never touches your streak. In Run, solve them in a row and the level rises as the run grows; in Pick, choose a level or a random mix.';
       shell.main.replaceChildren(...[
         h('section', { class: 'fables-help', html: game.help ?? '' }),
         h('section', { class: 'fables-help' },

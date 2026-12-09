@@ -1,0 +1,100 @@
+/*! FablesCore kids: big, friendly, tap-only screens for the Young Learners games. The core's styles do
+   the page; these do the welcome, the level bar, the robot and its speech bubble, the board and the big
+   answer buttons. Games add their own boards. © 2026 Michael A. Heroux. MIT License. */
+
+.fables {
+  --kid-ink: #22324f;
+  --kid-card: #ffffff;
+  --kid-line: #3a4a6b;
+  --kid-soft: #fff6e0;
+  --kid-yes: #2e9e6b;
+  --kid-font: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  .fables { --kid-ink: #f3f0e6; --kid-card: #26314d; --kid-line: #9fb0d6; --kid-soft: #1f2840; --kid-yes: #6fd3a0; }
+}
+
+.fables-puzzle, .kids-welcome { font-family: var(--kid-font); }
+.kids-svg { display: inline-flex; line-height: 0; }
+.kids-svg svg { width: 100%; height: auto; }
+
+/* The welcome and the level choice */
+.kids-robots { display: flex; justify-content: center; gap: 8px; margin: 6px 0 10px; }
+.kids-robots figure { margin: 0; width: 76px; text-align: center; font-weight: 700; }
+.kids-robots .kids-svg { width: 70px; }
+.kids-who { margin: 18px 0 8px; font: 700 1.3rem/1.2 var(--kid-font); text-align: center; }
+.kids-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .kids-levels { grid-template-columns: 1fr; } }
+.kids-big {
+  display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 10px 16px;
+  border: 4px solid var(--kid-line); border-radius: 20px; background: #ffc94a; color: #22324f;
+  font: 700 1.3rem/1.2 var(--kid-font); text-align: left; cursor: pointer;
+}
+.kids-big .kids-svg { width: 44px; flex: none; }
+.kids-big small { display: block; font-size: 0.8rem; font-weight: 500; }
+.kids-grownups { margin-top: 22px; text-align: center; font-size: 0.85rem; }
+
+/* The level bar */
+.kids-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 8px; font-size: 0.9rem; }
+.kids-level-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.kids-level-name .kids-svg { width: 22px; }
+.kids-link { padding: 8px 2px; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; }
+
+/* The robot and its speech bubble */
+.kids-stage { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; align-items: end; }
+@media (max-width: 480px) { .kids-stage { grid-template-columns: 84px minmax(0, 1fr); } }
+.kids-robot .kids-svg { width: 100%; }
+.kids-bubble {
+  position: relative; margin-bottom: 28px; padding: 12px 14px; border: 3px solid var(--kid-line); border-radius: 22px;
+  background: var(--kid-card); color: var(--kid-ink); font: 600 clamp(1.15rem, 3.6vw, 1.4rem)/1.35 var(--kid-font);
+}
+.kids-bubble::after {
+  content: ''; position: absolute; left: -13px; bottom: 18px; width: 20px; height: 20px; background: var(--kid-card);
+  border-left: 3px solid var(--kid-line); border-bottom: 3px solid var(--kid-line); transform: rotate(45deg);
+}
+.kids-welcome .kids-bubble { margin-bottom: 0; }
+.kids-welcome .kids-bubble::after { display: none; }
+.kids-bubble p { margin: 0; }
+.kids-kind { margin: 0 0 4px !important; font: 600 0.9rem/1.2 var(--kid-font) !important; color: var(--muted); }
+.kids-say { margin: 0; overflow-wrap: anywhere; }
+.kids-speaker {
+  float: right; display: grid; place-items: center; width: 48px; height: 48px; margin: -4px -4px 6px 8px;
+  border: 3px solid var(--kid-line); border-radius: 50%; background: #ffc94a; color: #22324f; cursor: pointer;
+}
+.kids-speaker .kids-svg { width: 24px; }
+
+/* The board */
+.kids-board { padding: 12px; border: 3px solid var(--kid-line); border-radius: 22px; background: var(--kid-soft); }
+.kids-ask { margin: 0 0 10px; font: 700 1.25rem/1.25 var(--kid-font); text-align: center; }
+
+/* The answers: big, with a picture beside every word */
+.kids-answers { display: grid; gap: 12px; }
+.kids-answers.two { grid-template-columns: 1fr 1fr; }
+.kids-answers.three { grid-template-columns: repeat(3, 1fr); }
+.kids-answers.list { grid-template-columns: 1fr; }
+.kids-answers.pictures { grid-template-columns: 1fr 1fr; }
+@media (max-width: 520px) { .kids-answers.three { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .kids-answers.pictures { grid-template-columns: 1fr; } }
+.kids-answer {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 76px; padding: 10px;
+  border: 4px solid var(--kid-line); border-radius: 20px; background: var(--kid-card); color: var(--kid-ink);
+  font: 700 clamp(1.15rem, 4vw, 1.45rem)/1.15 var(--kid-font); cursor: pointer;
+}
+.kids-answer .kids-svg { width: 40px; flex: none; }
+.kids-answer.kids-picture { padding: 6px; }
+.kids-answer.kids-picture .kids-svg { width: 100%; }
+.kids-answer.kids-picture svg { border-radius: 12px; }
+.kids-answer:not(:disabled):hover { background: var(--kid-soft); } /* no movement: a lift flickers under a pointer at its edge */
+.kids-answer.tried { opacity: 0.45; }
+.kids-answer.is-answer { opacity: 1; border-color: var(--kid-yes); box-shadow: 0 0 0 4px var(--kid-yes); }
+.kids-answer:disabled { cursor: default; }
+.kids-hint { margin: 12px 0 0; font: 600 1.1rem/1.3 var(--kid-font); text-align: center; }
+.kids-why { margin: 10px 0 0; font: 600 1.15rem/1.4 var(--kid-font); }
+
+/* After the round: "One more at your level" is the big Play more button */
+.fables-one-more { min-height: 64px; font-size: 1.15rem !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kids-stage.mood-proud .kids-robot, .kids-stage.mood-happy .kids-robot { animation: kids-hop 420ms ease-out; }
+  @keyframes kids-hop { 40% { transform: translateY(-10px) rotate(-3deg); } }
+}
