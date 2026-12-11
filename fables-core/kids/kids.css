@@ -98,3 +98,43 @@
   .kids-stage.mood-proud .kids-robot, .kids-stage.mood-happy .kids-robot { animation: kids-hop 420ms ease-out; }
   @keyframes kids-hop { 40% { transform: translateY(-10px) rotate(-3deg); } }
 }
+
+/* Players (kids/players.js): "Who's playing?", adding a player, the corner badge, grown-up controls */
+.kids-who-screen { font-family: var(--kid-font); }
+.kids-who-head { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.kids-who-head .kids-who { margin: 12px 0; }
+.kids-players { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 16px; margin: 8px 0 4px; }
+.kids-player {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 104px; padding: 4px;
+  border: none; background: none; color: var(--kid-ink); font: 700 0.9rem/1.2 var(--kid-font); cursor: pointer;
+}
+.kids-player:focus-visible { outline: 3px solid var(--kid-line); outline-offset: 2px; border-radius: 16px; }
+.kids-face {
+  display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%;
+  background: var(--face, #ffd76a); border: 4px solid var(--kid-line); box-sizing: border-box;
+}
+.kids-face svg { width: 68%; height: auto; }
+.kids-player:hover .kids-face, .kids-player:active .kids-face { transform: scale(1.05); }
+.kids-plus { background: var(--kid-card); color: var(--kid-ink); font: 700 3rem/1 var(--kid-font); border-style: dashed; }
+.kids-nick { max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kids-pick .kids-face { width: 80px; height: 80px; }
+.kids-add-preview { display: flex; justify-content: center; margin: 4px 0 12px; }
+.kids-face-big { width: 120px; height: 120px; }
+.kids-nick-field { margin: 16px auto 0; max-width: 320px; text-align: center; }
+.kids-nick-field small { display: block; margin-bottom: 4px; color: var(--kid-ink); opacity: 0.8; }
+.kids-nick-field input { width: 100%; padding: 6px 8px; font: inherit; font-size: 0.9rem; }
+.kids-note { text-align: center; font-size: 0.85rem; }
+.kids-badge { padding: 0; border: none; background: none; cursor: pointer; line-height: 0; }
+.kids-badge .kids-face { width: 44px; height: 44px; border-width: 3px; }
+.kids-badge:focus-visible { outline: 3px solid var(--kid-line); outline-offset: 2px; border-radius: 50%; }
+.kids-hold { padding: 10px 14px; border: 2px solid var(--kid-line); border-radius: 12px; background: var(--kid-card); color: var(--kid-ink); font: 600 0.95rem/1.2 system-ui, sans-serif; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+.kids-hold.holding { background: linear-gradient(90deg, #ffd76a 0, #ffd76a 100%) no-repeat left / 0 100%, var(--kid-card); animation: kids-hold 2s linear forwards; }
+@keyframes kids-hold { to { background-size: 100% 100%, auto; } }
+@media (prefers-reduced-motion: reduce) { .kids-hold.holding { animation: none; background: #ffd76a; } }
+.kids-manage { list-style: none; padding: 0; display: grid; gap: 12px; }
+.kids-manage li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.kids-manage .kids-face { width: 56px; height: 56px; border-width: 3px; }
+.kids-manage-fields { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.kids-manage-fields input { width: 9em; }
+.kids-confirm { flex-basis: 100%; }
+.kids-saveload { margin-top: 14px; }

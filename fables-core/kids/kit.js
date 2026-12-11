@@ -1,5 +1,5 @@
 /*! FablesCore kids: the screens the Young Learners games share. */
-// The welcome with "Who is playing?", the level bar, the robot with its speech bubble, the board,
+// "Who's playing?" (with kids/players.js) or the level welcome, the level bar, the robot with its speech bubble, the board,
 // big answer buttons with a picture beside every word, and read-aloud. A game supplies only its
 // own boards and answers. Load after kids/robots.js, kids/robot.js and kids/speech.js, and style
 // with kids/kids.css. See docs/KIDS.md.
@@ -65,7 +65,11 @@
     const { robotSvg, named, speech: Speech } = K;
     const settings = () => store.settings();
     const saveSettings = (change) => store.saveSettings({ ...settings(), ...change });
-    const chosenLevel = () => LEVEL_KEY[settings().myLevel] ?? null;
+    // With kids/players.js loaded, the level is the chosen player's, shared by every Young Learners
+    // game; without it, each game keeps its own (the core's myLevel), as before.
+    const P = () => K.players ?? null;
+    const chosenLevel = () => (P() ? LEVEL_KEY[P().chosen()?.level] ?? null : LEVEL_KEY[settings().myLevel] ?? null);
+    const setChosenLevel = (n) => (P() && P().chosen() ? P().setLevel(P().chosen().id, n) : saveSettings({ myLevel: n }));
     // Read questions aloud by itself: on by default for Early reader.
     const autoRead = (level) => settings().readAloud ?? level === 'early';
     const levelOf = (puzzle, answers = []) => levelFor(puzzle, answers, chosenLevel());
@@ -93,6 +97,7 @@
     // ---------------------------------------------------------------- welcome and level
     function welcome(area, onPick) {
       const text = typeof intro === 'function' ? intro(ROBOTS) : intro;
+      if (P()) return P().whoScreen(area, { intro: text, robots: ROBOTS, grownUps });
       area.append(el('section', { class: 'kids-welcome', 'aria-labelledby': 'kids-welcome-title' },
         el('div', { class: 'kids-robots' }, ROBOTS.map((r) => el('figure', {}, svg(robotSvg(r, 'happy')), el('figcaption', {}, r.name)))),
         el('div', { class: 'kids-bubble' },
@@ -117,10 +122,11 @@
       const both = !!(puzzle.early && puzzle.big);
       const read = autoRead(level);
       return el('div', { class: 'kids-bar' },
+        P() ? P().badge() : null,
         el('span', { class: 'kids-level-name' }, svg(ICON[level]), LEVEL_NAME[level]),
         both && !play.answers.length ? el('button', {
           type: 'button', class: 'kids-link',
-          onclick: () => { saveSettings({ myLevel: level === 'early' ? 2 : 1 }); redraw(); },
+          onclick: () => { setChosenLevel(level === 'early' ? 2 : 1); redraw(); },
         }, `Switch to ${level === 'early' ? 'Big kid' : 'Early reader'}`) : null,
         Speech.can ? el('button', {
           type: 'button', class: 'kids-link', 'aria-pressed': String(read),
