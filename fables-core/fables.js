@@ -13,7 +13,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
 
-  const VERSION = '0.18.0';
+  const VERSION = '0.19.0';
 
   // ---------------------------------------------------------------- dates
   // Dates are ISO strings (YYYY-MM-DD). Arithmetic is done in UTC day numbers so results never
@@ -609,7 +609,10 @@
     };
   }
 
-  function createStore(gameId, storage, migrations = []) {
+  // `player` (optional, Young Learners games): one child's id from the shared player list. Keys are
+  // then fables:<game>@<player>:<name>, so siblings on one device keep separate progress. Without
+  // it the store is exactly as before, so the grown-up games are untouched.
+  function createStore(gameId, storage, migrations = [], { player } = {}) {
     let backing = storage;
     if (!backing) {
       try {
@@ -620,7 +623,7 @@
         backing = memoryStorage(); // private mode or blocked storage: the game still works this visit
       }
     }
-    const key = (name) => `fables:${gameId}:${name}`;
+    const key = (name) => `fables:${player ? `${gameId}@${player}` : gameId}:${name}`;
     const read = (name, fallback) => {
       try {
         const raw = backing.getItem(key(name));
@@ -655,6 +658,15 @@
         return write('records', all);
       },
       solvedIds: () => new Set(Object.values(read('records', {})).filter((r) => r.solved).map((r) => r.id)),
+      // Forgets these puzzles' results and progress (a Lab game's Play again).
+      forget(ids) {
+        const all = read('records', {});
+        for (const id of ids) {
+          delete all[id];
+          try { backing.removeItem(key(`state:${id}`)); } catch { /* nothing to forget */ }
+        }
+        return write('records', all);
+      },
       loadState: (id) => read(`state:${id}`, null),
       saveState: (id, state) => write(`state:${id}`, state),
       settings: () => ({ sound: false, ...read('settings', {}) }),
@@ -668,7 +680,17 @@
           const k = backing.key(i);
           if (k?.startsWith(prefix)) states[k.slice(prefix.length)] = read(k.slice(key('').length), null);
         }
-        return { schema: read('schema', SCHEMA), records: read('records', {}), states, settings: read('settings', {}) };
+        const out = { schema: read('schema', SCHEMA), records: read('records', {}), states, settings: read('settings', {}) };
+        // A Young Learners game's whole save: the shared player list and each player's progress.
+        if (!player) {
+          const byPlayer = {};
+          for (const p of kidsPlayers(backing)) {
+            const data = createStore(gameId, backing, [], { player: p.id }).exportData();
+            if (nonEmpty(data.records) || nonEmpty(data.states) || nonEmpty(data.settings)) byPlayer[p.id] = data;
+          }
+          if (nonEmpty(byPlayer)) Object.assign(out, { players: kidsPlayers(backing).filter((p) => byPlayer[p.id]), byPlayer });
+        }
+        return out;
       },
       // Adds what is missing and never replaces a solved puzzle with an unsolved one; this device's
       // settings win. Returns how many results were added, how many became solved, and how many
@@ -698,13 +720,199 @@
           }
         }
         write('settings', { ...(data.settings ?? {}), ...read('settings', {}) });
+        // Each saved player's progress goes to the player on this device with the same picture, or
+        // to a new player if there is room; importing twice adds nothing.
+        if (!player && data.byPlayer && typeof data.byPlayer === 'object') {
+          for (const saved of Array.isArray(data.players) ? data.players : []) {
+            const mine = matchOrAddKidsPlayer(backing, saved);
+            if (!mine || !data.byPlayer[saved?.id]) continue;
+            const r = createStore(gameId, backing, [], { player: mine.id }).importData(data.byPlayer[saved.id]);
+            added += r.added;
+            upgraded += r.upgraded;
+            inProgress += r.inProgress;
+          }
+        }
         return { added, upgraded, inProgress };
       },
       read,
       write,
+      player: player ?? null,
       backing, // the device storage itself, which every Fables game on the same site shares
     };
   }
+
+  // ---------------------------------------------------------------- Fables Lab
+  // A Lab game (`lab: true`) is a small first try at a new game idea: a fixed set of puzzles played
+  // in order with Play again, a strip saying it's an experiment, three name ideas instead of one
+  // name, and a Give feedback panel (lab.js) that helps an invited tester write to the person who
+  // invited them. The site sends nothing. See docs/LAB.md.
+  const LAB_URL = 'https://collegeville.github.io/lab/';
+
+  // A Lab bank's fixed set as one day that is always today: the core's parts flow plays it in
+  // order, and the results screen ends it. Part ids stay fixed, so progress survives from day to
+  // day until Play again.
+  function labDay(bank, gameId, day) {
+    const set = (bank.set ?? []).map((p, i) => ({ ...p, id: p.id ?? `${gameId}-${i + 1}` }));
+    return { ...bank, daily: set.length ? [{ id: `${gameId}-set`, serial: 1, date: day, level: 1, difficulty: 1, parts: set }] : [] };
+  }
+
+  // What one device has played of a Lab game, for its feedback message: one line per player who
+  // played it (a Young Learners game's players, unnamed), or one for the device. Puzzles played,
+  // and stars (a game with stars for playing) or puzzles solved.
+  function labResults(storage, gameId, { stars = false } = {}) {
+    const lines = [];
+    const describe = (records) => {
+      const list = Object.values(records ?? {});
+      if (!list.length) return null;
+      const solved = list.filter((r) => r.solved).length;
+      return `Played ${plural(list.length, 'puzzle')}, ${stars ? plural(list.length, 'star') : `${solved} solved`}`;
+    };
+    const plain = describe(readJson(storage, `fables:${gameId}:records`));
+    if (plain) lines.push(plain);
+    kidsPlayers(storage).forEach((p) => {
+      const line = describe(readJson(storage, `fables:${gameId}@${p.id}:records`));
+      if (line) lines.push(line);
+    });
+    if (lines.length > 1) return lines.map((l, i) => `Player ${i + 1}: ${l}.`).join(' ');
+    return lines.length ? `${lines[0]}.` : '';
+  }
+
+  // The finished feedback message. names: the game's name ideas; keep: 'keep' | 'unsure' | 'no';
+  // name: one of the names, 'none' or null; results and comment: text. Nothing personal goes in.
+  function labMessage({ names = [], keep = null, name = null, results = '', comment = '' }) {
+    const parts = [`Fables Lab: ${names.map((n) => `${n}?`).join(' ')}`];
+    const KEEP = { keep: 'Keep it.', unsure: 'Not sure about it.', no: 'Not for me.' };
+    if (KEEP[keep]) parts.push(KEEP[keep]);
+    if (name === 'none') parts.push('Name: none of these.');
+    else if (name) parts.push(`Name: ${name}.`);
+    if (String(results).trim()) parts.push(String(results).trim());
+    if (String(comment).trim()) parts.push(`Comment: ${String(comment).trim()}`);
+    return parts.join(' ');
+  }
+  const lab = { URL: LAB_URL, day: labDay, results: labResults, message: labMessage };
+
+  // ---------------------------------------------------------------- players (Young Learners)
+  // Families share tablets, so each child has a place on the device, picked by tapping a picture.
+  // One list serves every Young Learners game (they are all served from one site, so they share
+  // one storage): a player added in CatchFables is there in TeachFables too. Stars, finished
+  // puzzles and puzzles in progress stay per game and per player (createStore's `player`).
+  //
+  //   fables:kids:players = [{ id, picture, color, level, nickname?, added }]   (level: 1 or 2)
+  //   fables:kids:current = the last player's id
+  //   fables:kids:schema  = the list's format number, so later changes can migrate it
+  //
+  // The pictures and the screens are in kids/players.js; nothing here needs a document.
+  const KIDS_PLAYERS_KEY = 'fables:kids:players';
+  const KIDS_CURRENT_KEY = 'fables:kids:current';
+  const KIDS_SCHEMA_KEY = 'fables:kids:schema';
+  const KIDS_SCHEMA = 1;
+  const MAX_PLAYERS = 8;
+
+  function kidsPlayers(storage) {
+    const list = readJson(storage, KIDS_PLAYERS_KEY);
+    return Array.isArray(list) ? list.filter((p) => p && typeof p.id === 'string' && typeof p.picture === 'string') : [];
+  }
+  function saveKidsPlayers(storage, list) {
+    try {
+      storage.setItem(KIDS_PLAYERS_KEY, JSON.stringify(list));
+      storage.setItem(KIDS_SCHEMA_KEY, JSON.stringify(KIDS_SCHEMA));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  const newPlayerId = () => Math.random().toString(36).slice(2, 8);
+
+  // Adds a player; the picture must be free and there must be room (up to 8).
+  function addKidsPlayer(storage, { picture, color, level = 1, nickname }) {
+    const list = kidsPlayers(storage);
+    if (list.length >= MAX_PLAYERS) throw new Error('There can be up to 8 players on a device.');
+    if (list.some((p) => p.picture === picture)) throw new Error('That picture is taken.');
+    let id = newPlayerId();
+    while (list.some((p) => p.id === id)) id = newPlayerId();
+    const player = { id, picture, color, level: level === 2 ? 2 : 1, ...(nickname ? { nickname: String(nickname).slice(0, 20) } : {}), added: today(new Date()) };
+    saveKidsPlayers(storage, [...list, player]);
+    return player;
+  }
+
+  function updateKidsPlayer(storage, id, change) {
+    const list = kidsPlayers(storage);
+    const p = list.find((x) => x.id === id);
+    if (!p) return null;
+    if (change.picture && change.picture !== p.picture && list.some((x) => x.picture === change.picture)) throw new Error('That picture is taken.');
+    const next = { ...p, ...change };
+    if (next.level !== 2) next.level = 1;
+    if (!next.nickname) delete next.nickname;
+    saveKidsPlayers(storage, list.map((x) => (x.id === id ? next : x)));
+    return next;
+  }
+
+  // Removes a player and everything kept for them, in every game, on this device.
+  function removeKidsPlayer(storage, id) {
+    saveKidsPlayers(storage, kidsPlayers(storage).filter((p) => p.id !== id));
+    for (const k of storageKeys(storage)) {
+      if (new RegExp(`^fables:[^:@]+@${id}:`).test(k)) storage.removeItem(k);
+    }
+    if (readJson(storage, KIDS_CURRENT_KEY) === id) storage.removeItem(KIDS_CURRENT_KEY);
+  }
+
+  // A saved player (from another device) matched to this device's player with the same picture,
+  // or added if there is room. Returns the player on this device, or null if there was no room.
+  function matchOrAddKidsPlayer(storage, saved) {
+    if (!saved || typeof saved.picture !== 'string') return null;
+    const same = kidsPlayers(storage).find((p) => p.picture === saved.picture);
+    if (same) return same;
+    try {
+      return addKidsPlayer(storage, { picture: saved.picture, color: saved.color, level: saved.level, nickname: saved.nickname });
+    } catch {
+      return null;
+    }
+  }
+
+  // The first load after the update, with nothing lost: a game's single-player progress moves
+  // under Player 1 (made with the given picture and color, at the level from that game's myLevel)
+  // or, if another game already made the list, under its first player. Safe to call every load.
+  function migrateToPlayers(storage, gameId, { picture, color } = {}) {
+    const prefix = `fables:${gameId}:`;
+    const keys = storageKeys(storage).filter((k) => k.startsWith(prefix) && k !== `${prefix}schema`);
+    const has = keys.some((k) => nonEmpty(readJson(storage, k)));
+    if (!has) return null;
+    let list = kidsPlayers(storage);
+    if (!list.length) {
+      const myLevel = readJson(storage, `${prefix}settings`)?.myLevel;
+      addKidsPlayer(storage, { picture, color, level: myLevel === 2 ? 2 : 1 });
+      list = kidsPlayers(storage);
+    }
+    const target = list[0];
+    for (const k of keys) {
+      const name = k.slice(prefix.length);
+      const to = `fables:${gameId}@${target.id}:${name}`;
+      const value = readJson(storage, k);
+      const there = readJson(storage, to);
+      // Records merge (a finished puzzle is kept from either side); anything else moves if missing.
+      const merged = name === 'records' && there && typeof there === 'object' ? { ...value, ...there } : there ?? value;
+      try {
+        storage.setItem(to, JSON.stringify(merged));
+        storage.removeItem(k);
+      } catch {
+        return null; // storage full or blocked: leave everything where it was
+      }
+    }
+    return target;
+  }
+
+  const kidsCurrent = (storage) => {
+    const id = readJson(storage, KIDS_CURRENT_KEY);
+    return kidsPlayers(storage).find((p) => p.id === id) ?? null;
+  };
+  const setKidsCurrent = (storage, id) => {
+    try { storage.setItem(KIDS_CURRENT_KEY, JSON.stringify(id)); } catch { /* the choice lasts this visit */ }
+  };
+  const kids = {
+    PLAYERS_KEY: KIDS_PLAYERS_KEY, CURRENT_KEY: KIDS_CURRENT_KEY, SCHEMA_KEY: KIDS_SCHEMA_KEY, MAX_PLAYERS,
+    players: kidsPlayers, add: addKidsPlayer, update: updateKidsPlayer, remove: removeKidsPlayer,
+    matchOrAdd: matchOrAddKidsPlayer, migrate: migrateToPlayers, current: kidsCurrent, setCurrent: setKidsCurrent,
+  };
 
   // ---------------------------------------------------------------- my daily list
   // A player can choose some of the Fables to play each day, in their own order, on the Games page
@@ -849,7 +1057,7 @@
   const NOT_A_PROFILE = 'That isn’t a saved Fables profile.';
   const BAD_LINK = 'That link is incomplete. Some apps shorten long links: try the file instead.';
   // Keys under fables: that are not games.
-  const NOT_GAMES = new Set(['profile', 'today', 'probe', 'list', 'family']);
+  const NOT_GAMES = new Set(['profile', 'today', 'probe', 'list', 'family', 'kids', 'lab']);
   const GAME_ID = /^[a-z0-9][a-z0-9-]*$/;
 
   function storageKeys(storage) {
@@ -878,14 +1086,14 @@
   function storedGameIds(storage) {
     const ids = new Set();
     for (const k of storageKeys(storage)) {
-      const m = /^fables:([^:]+):/.exec(k);
+      const m = /^fables:([^:@]+)(?:@[^:]+)?:/.exec(k); // a Young Learners player's keys count for their game
       if (m && !NOT_GAMES.has(m[1]) && GAME_ID.test(m[1])) ids.add(m[1]);
     }
     return [...ids];
   }
 
   const nonEmpty = (v) => v != null && typeof v === 'object' && Object.keys(v).length > 0;
-  const gameHasData = (storage, id) => nonEmpty(readJson(storage, `fables:${id}:records`)) || nonEmpty(readJson(storage, `fables:${id}:settings`));
+  const gameHasData = (storage, id) => storageKeys(storage).some((k) => new RegExp(`^fables:${id}(@[^:]+)?:(records|settings)$`).test(k) && nonEmpty(readJson(storage, k)));
 
   // `catalog`: the ids of the games the site lists (or its catalog entries). Games found in storage
   // but missing from it are included too, so a retired or renamed game is never lost.
@@ -913,7 +1121,10 @@
     const { games } = profileGames(data);
     return Object.entries(games)
       .filter(([id]) => GAME_ID.test(id) && !NOT_GAMES.has(id))
-      .map(([id, g]) => ({ id, results: g?.records && typeof g.records === 'object' ? Object.keys(g.records).length : 0 }));
+      .map(([id, g]) => {
+        const count = (d) => (d?.records && typeof d.records === 'object' ? Object.keys(d.records).length : 0);
+        return { id, results: count(g) + Object.values(g?.byPlayer ?? {}).reduce((s, d) => s + count(d), 0) };
+      });
   }
 
   // Imports every game in the profile with that game's own importData. `stores` may give a game's
@@ -1353,7 +1564,9 @@
     const rowsFor = options.rows ?? defaultRows;
     const params = new URLSearchParams(root.location.search);
     const day = isValidDate(params.get('date')) ? params.get('date') : today(new Date(), game.timeZone);
-    const bank = options.bank ? withRepeats(options.bank, day) : null;
+    // A Lab game plays its fixed set as today's puzzle, every day, with no archive or weekly ramp.
+    const isLab = game.lab === true;
+    const bank = options.bank ? (isLab && options.bank.set ? labDay(options.bank, game.id, day) : withRepeats(options.bank, day)) : null;
     const maxAttempts = game.maxAttempts ?? 3;
     // Stars for playing (`effort: true`): every finished puzzle earns a star, right or wrong, and the
     // player never sees a score of right answers or a streak. For the children's games.
@@ -1363,9 +1576,9 @@
     // day's) concept.
     const conceptOf = (p, set) => options.conceptOf?.(p, set) ?? p?.concept ?? set?.concept ?? null;
     // The Archive tab (past days as practice) is on by default, for the last 60 days; false turns it off.
-    const archive = game.archive === false ? null : { days: 60, ...(game.archive ?? {}) };
+    const archive = game.archive === false || isLab ? null : { days: 60, ...(game.archive ?? {}) };
     // true by default; false for no ramp; { from: 'YYYY-MM-DD' } for a ramp that starts on a Monday.
-    const ramp = game.weeklyRamp === false ? false : game.weeklyRamp?.from ?? options.bank?.rampFrom ?? true;
+    const ramp = game.weeklyRamp === false || isLab ? false : game.weeklyRamp?.from ?? options.bank?.rampFrom ?? true;
     // Unlimited offers two ways to play in every game: Run (the level rises with solves in a row) and
     // Pick (choose a level or concept, or a random mix). unlimitedLevels: 'run' makes Run the default.
     const MODE_KEY = '__unlimited:mode';
@@ -1592,13 +1805,13 @@
         ? `You earned ${total === 1 ? 'a star' : plural(total, 'star')}${onTime ? ' today' : ''}. You have ${plural(starsInAll(), 'star')} in all.`
         : set ? (solved ? `${solved} of ${total} parts solved.` : `None of the ${total} parts solved.`) : verdictFor(solved, used, max);
       const shareInput = {
-        game: game.name, gameVersion: game.version, puzzle, track, solved: effort || solved > 0,
+        game: isLab && game.nameIdeas ? game.nameIdeas.join(' · ') : game.name, gameVersion: game.version, puzzle, track, solved: effort || solved > 0,
         ...(effort
           ? { rows: [], score: '⭐'.repeat(total) }
           : set
             ? { rows: states.map((s) => s.marks), score: `${solved}/${total}` }
             : { rows: rowsFor(state.marks, puzzle), attempts: used, maxAttempts: max }),
-        streak: onTime && !effort ? streak : undefined, url: shareUrl(game.url, puzzle),
+        streak: onTime && !effort && !isLab ? streak : undefined, url: shareUrl(game.url, puzzle),
         note: options.shareNote?.(last, { track, set }) ?? null,
       };
       const heading = h('h2', { class: 'fables-verdict', id: 'fables-results-heading' },
@@ -1610,9 +1823,9 @@
         tabindex: '-1',
       }, ...[
         heading,
-        h('p', { class: 'fables-message' }, `${line}${outcome === 'some' && onTime ? ' A fresh set arrives tomorrow.' : ''}`),
+        h('p', { class: 'fables-message' }, `${line}${outcome === 'some' && onTime && !isLab ? ' A fresh set arrives tomorrow.' : ''}`),
         h('p', { class: 'fables-score' }, verdict),
-        onTime && !effort && h('p', { class: 'fables-streak' }, `Streak: ${plural(streak, 'day')}`),
+        onTime && !effort && !isLab && h('p', { class: 'fables-streak' }, `Streak: ${plural(streak, 'day')}`),
         set && h('ul', { class: 'fables-outcomes', 'aria-label': 'Each part' }, set.parts.map((part, k) => {
           const r = partDone(part);
           if (effort) return h('li', {}, h('span', { class: 'fables-outcome solved', 'aria-hidden': 'true' }, '★'), boardLink(part.id, track, partName(part, k)), ': played');
@@ -1627,7 +1840,15 @@
         last.moral && h('p', { class: 'fables-moral' }, h('span', {}, 'Moral: '), last.moral),
         learnMore(last),
         !set && h('p', { class: 'fables-after' }, boardLink(puzzle.id, track, 'See the puzzle')),
-        shareBox(shareText(shareInput), shareParts(shareInput), `${game.id}-${track === 'unlimited' ? 'U' : ''}${puzzle.serial}.png`),
+        // In a Lab game with stars for playing (a Young Learners experiment), Share sits in a
+        // grown-ups' corner, and shares only the game and the stars.
+        isLab && effort
+          ? h('section', { class: 'fables-grownups-corner', 'aria-label': 'For grown-ups' }, h('p', {}, 'For grown-ups'),
+            shareBox(shareText(shareInput), shareParts(shareInput), `${game.id}-${puzzle.serial}.png`))
+          : shareBox(shareText(shareInput), shareParts(shareInput), `${game.id}-${track === 'unlimited' ? 'U' : ''}${puzzle.serial}.png`),
+        isLab && set && h('p', { class: 'fables-after fables-actions' },
+          h('button', { type: 'button', class: 'fables-button', onclick: () => { store.forget(set.parts.map((p) => p.id)); root.location.hash = '#today'; root.location.reload(); } }, 'Play again'),
+          root.FablesLab && h('button', { type: 'button', class: 'fables-button secondary', onclick: () => root.FablesLab.feedback({ games: [{ id: game.id, names: game.nameIdeas ?? [game.name], stars: effort }], game: game.id }) }, 'Give feedback')),
         listDone && h('p', { class: 'fables-list-done' }, 'That’s your list for today.'),
         h('p', { class: 'fables-after fables-actions' },
           track === 'unlimited' && h('button', { type: 'button', class: 'fables-button', onclick: nextUnlimited }, 'Next puzzle'),
@@ -2606,10 +2827,16 @@
       [['today', 'Today'], ['unlimited', 'Unlimited'], ['stats', 'Stats'], ['help', 'Help'], ...(game.about ? [['about', 'About']] : [])]
         .map(([view, label]) => h('a', { href: `#${view}`, 'data-view': view }, label)));
     const main = h('main', { class: 'fables-main', id: 'fables-main' });
+    // A Lab game: a quiet strip on every screen, and its name ideas instead of one name.
+    const labStrip = game.lab === true && h('aside', { class: 'fables-lab-strip', 'aria-label': 'Fables Lab' }, h('a', { href: game.labUrl ?? LAB_URL }, 'Fables Lab experiment: puzzles may change or reset.'));
+    const title = game.lab === true && Array.isArray(game.nameIdeas) && game.nameIdeas.length
+      ? [h('a', { href: './' }, game.nameIdeas.map((n) => `${n}?`).join(' ')), h('small', { class: 'fables-working-names' }, 'Working names')]
+      : [h('a', { href: './' }, game.name)];
     body.replaceChildren(
+      ...[labStrip].filter(Boolean),
       h('header', { class: 'fables-masthead' },
         game.icon && h('img', { class: 'fables-logo', src: game.icon, alt: '', width: '40', height: '40' }),
-        h('div', {}, h('h1', {}, h('a', { href: './' }, game.name)), game.tagline && h('p', { class: 'fables-tagline' }, game.tagline),
+        h('div', {}, h('h1', {}, ...title), game.tagline && h('p', { class: 'fables-tagline' }, game.tagline),
           game.version && h('p', { class: 'fables-version' }, `Version ${game.version} · FablesCore ${VERSION}`)),
         h('a', { class: 'fables-family', href: game.gamesUrl ?? GAMES_URL, 'aria-label': 'Collegeville games', title: 'Collegeville games' },
           h('img', { src: COLLEGEVILLE_MARK, alt: '', width: '28', height: '28' }))),
@@ -2652,6 +2879,8 @@
     el: (...args) => h(...args),
     // progress
     createStore, memoryStorage, reminderIcs,
+    // players (Young Learners) and Fables Lab
+    kids, lab,
     // my daily list
     LIST_KEY, dailyList, playedToday, nextInList, skipInList,
     // my Fables (save and move everything at once) and my level
