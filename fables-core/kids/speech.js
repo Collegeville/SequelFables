@@ -4,7 +4,7 @@
 // Browsers allow sound only after the player has tapped something, so speaking by itself waits for
 // the first tap of the visit. Code: MIT, © 2026 Michael A. Heroux.
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = { speech: factory(null) };
+  if (typeof module === 'object' && module.exports) module.exports = { speech: factory(null), makeSpeech: factory };
   else root.FablesKids = Object.assign(root.FablesKids || {}, { speech: factory(root) });
 })(typeof self !== 'undefined' ? self : this, function (win) {
   'use strict';
@@ -13,20 +13,71 @@
   let audio = null;
   if (win && win.document) win.document.addEventListener('pointerdown', () => { tapped = true; }, { capture: true, once: true });
 
+  // How long to wait between sentences, so a screen's lines don't run together.
+  const PAUSE_MS = 450;
+  let turn = 0; // bumped by stop(), so a reading that was stopped never starts its next sentence
+  let timer = null;
+  let current = null; // kept so the browser can't drop the utterance (and its onend) mid-sentence
+
   function stop() {
+    turn += 1;
+    if (timer) { clearTimeout(timer); timer = null; }
+    current = null;
     try { if (can) win.speechSynthesis.cancel(); } catch { /* nothing to stop */ }
     if (audio) { audio.pause(); audio = null; }
   }
 
-  // Speak the text now (call from a tap). Returns false where the browser has no voice.
+  // Math written for the eye, said for the ear: 3x + 7 = 67 becomes "3 x plus 7 equals 67", and
+  // the minus sign (−) is "minus" with spaces around it (x − 8) and "negative" when it is attached
+  // to its number (x = −4).
+  function spoken(text) {
+    return String(text)
+      .replace(/(\d)\(([^()]+)\)/g, '$1 times, $2,')
+      .replace(/×\s*\(([^()]+)\)/g, '×, $1,')
+      .replace(/(^|[\s(=+×÷])−(?=[\dx(])/g, '$1negative ')
+      .replace(/\s*−\s*/g, ' minus ')
+      .replace(/([\dx)]) - (?=[\dx(])/g, '$1 minus ')
+      .replace(/\s*\+\s*/g, ' plus ')
+      .replace(/\s*=\s*/g, ' equals ')
+      .replace(/\s*×\s*/g, ' times ')
+      .replace(/\s*÷\s*/g, ' divided by ')
+      .replace(/(\d)x\b/g, '$1 x')
+      .replace(/[✓✔]/g, '')
+      .replace(/\s+([,.!?])/g, '$1')
+      .replace(/,([.!?])/g, '$1')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  // The sentences of a text, each read with a short pause after it.
+  const pieces = (text) => String(text).split(/(?<=[.!?])\s+/).map((t) => t.trim()).filter(Boolean);
+
+  // Speak the text now (call from a tap), a sentence at a time. Returns false where the browser has
+  // no voice.
   function say(text) {
     if (!can || !text) return false;
     stop();
-    try {
-      const u = new win.SpeechSynthesisUtterance(text);
+    const mine = turn;
+    const queue = pieces(spoken(text));
+    const next = () => {
+      timer = null;
+      if (mine !== turn || !queue.length) return;
+      const u = new win.SpeechSynthesisUtterance(queue.shift());
       u.rate = 0.9;
       u.lang = 'en-US';
+      let done = false;
+      const after = () => {
+        if (done || mine !== turn) return;
+        done = true;
+        timer = setTimeout(next, PAUSE_MS);
+      };
+      u.onend = after;
+      u.onerror = after;
+      current = u;
       win.speechSynthesis.speak(u);
+    };
+    try {
+      next();
       return true;
     } catch {
       return false;
@@ -49,5 +100,5 @@
     return true;
   }
 
-  return { can, say, sayIfAllowed, playOrSay, stop, markTapped: () => { tapped = true; } };
+  return { can, say, sayIfAllowed, playOrSay, stop, spoken, pieces, PAUSE_MS, markTapped: () => { tapped = true; } };
 });
