@@ -13,7 +13,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
 
-  const VERSION = '0.20.0';
+  const VERSION = '0.20.1';
 
   // ---------------------------------------------------------------- dates
   // Dates are ISO strings (YYYY-MM-DD). Arithmetic is done in UTC day numbers so results never
@@ -946,13 +946,18 @@
   }
 
   // Whether a game's daily puzzle for `day` is finished on this device, read from that game's own
-  // records: a single puzzle once it is recorded, a multi-part day once every part is.
-  function playedToday(storage, gameId, day) {
-    let records;
-    try {
-      records = Object.values(JSON.parse(storage?.getItem(`fables:${gameId}:records`) ?? '{}') ?? {});
-    } catch {
-      return false;
+  // records: a single puzzle once it is recorded, a multi-part day once every part is. A Young
+  // Learners game keeps each child's records apart (fables:<game>@<player>:records), so its records
+  // are read for `player`, or else the device's current child (fables:kids:current), as well as
+  // the game's plain records.
+  function playedToday(storage, gameId, day, player) {
+    const who = player ?? readJson(storage, KIDS_CURRENT_KEY);
+    const keys = [`fables:${gameId}:records`, ...(typeof who === 'string' && who ? [`fables:${gameId}@${who}:records`] : [])];
+    const records = [];
+    for (const key of keys) {
+      try {
+        records.push(...Object.values(JSON.parse(storage?.getItem(key) ?? '{}') ?? {}));
+      } catch { /* unreadable records count as none */ }
     }
     const todays = records.filter((r) => r?.track === 'daily' && r.date === day);
     if (todays.some((r) => !r.set)) return true;
@@ -963,16 +968,16 @@
 
   // Done with a game for today: its daily puzzle is played, or the player skipped it today.
   const skippedToday = (list, gameId, day) => list?.skipped?.date === day && list.skipped.ids.includes(gameId);
-  const doneToday = (storage, list, gameId, day) => skippedToday(list, gameId, day) || playedToday(storage, gameId, day);
+  const doneToday = (storage, list, gameId, day, player) => skippedToday(list, gameId, day) || playedToday(storage, gameId, day, player);
 
   // Where a game points next: null when the game is not on the player's list; otherwise its place
   // on the list (`at`, from 0, of `count`) and the next game after it not yet done today (null
-  // when there is none).
-  function nextInList(storage, gameId, day) {
+  // when there is none). `player`: the Young Learners child playing, as for playedToday.
+  function nextInList(storage, gameId, day, player) {
     const list = dailyList(storage);
     const at = list ? list.games.findIndex((g) => g.id === gameId) : -1;
     if (at < 0) return null;
-    return { at, count: list.games.length, next: list.games.slice(at + 1).find((g) => !doneToday(storage, list, g.id, day)) ?? null };
+    return { at, count: list.games.length, next: list.games.slice(at + 1).find((g) => !doneToday(storage, list, g.id, day, player)) ?? null };
   }
 
   // Skip a game for today: it counts as done until the day changes. Returns false if the list
@@ -1793,7 +1798,7 @@
       const onTime = track === 'daily' && puzzle.date === day;
       // My daily list (from the Games page): after today's puzzle, point to the next game on it.
       const gamesUrl = game.gamesUrl ?? GAMES_URL;
-      const inList = onTime ? nextInList(store.backing, game.id, day) : null;
+      const inList = onTime ? nextInList(store.backing, game.id, day, store.player) : null;
       const listDone = !!inList && !inList.next;
       const streak = currentStreak(store.records(), day);
       const message = resultMessage({ solved, total, id: puzzle.id, messages: game.messages });
@@ -1948,8 +1953,8 @@
     // player's list and offers to skip it for today, on to the next game (or back to the list).
     function listBar() {
       if (archiveDate) return null;
-      const place = nextInList(store.backing, game.id, day);
-      if (!place || playedToday(store.backing, game.id, day)) return null;
+      const place = nextInList(store.backing, game.id, day, store.player);
+      if (!place || playedToday(store.backing, game.id, day, store.player)) return null;
       const to = place.next ? place.next.url : `${game.gamesUrl ?? GAMES_URL}today/`;
       return h('p', { class: 'fables-list-bar' },
         `Your daily list: game ${place.at + 1} of ${place.count}. `,

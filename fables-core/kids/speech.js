@@ -27,6 +27,29 @@
     if (audio) { audio.pause(); audio = null; }
   }
 
+  // One voice, chosen the same way every time (TeachFables issue #5). Left to itself, a browser
+  // may read with a different voice from one visit to the next, and some of those blur words.
+  // Prefer, in order: a voice named as high quality (Enhanced, Premium, Natural, Neural), a
+  // well-known clear one, any US English voice on the device, then any US English voice; never a
+  // novelty voice (Apple's Bells, Zarvox and the like). Null keeps the browser's default.
+  const NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|pipe organ)\b/i;
+  const GOOD = /\b(enhanced|premium|natural|neural)\b/i;
+  const KNOWN = /\b(samantha|ava|allison|susan|google us english|aria|jenny|zira)\b/i;
+  function pickVoice(voices) {
+    const us = (voices ?? []).filter((v) => v && /^en[-_]US$/i.test(v.lang ?? '') && !NOVELTY.test(v.name ?? ''));
+    if (!us.length) return null;
+    const score = (v) => (GOOD.test(v.name) ? 8 : 0) + (KNOWN.test(v.name) ? 4 : 0) + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
+    return us.reduce((best, v) => (score(v) > score(best) ? v : best), us[0]);
+  }
+  let voice = null;
+  function chooseVoice() {
+    try { voice = pickVoice(win.speechSynthesis.getVoices()); } catch { voice = null; }
+  }
+  if (can) {
+    chooseVoice();
+    try { win.speechSynthesis.addEventListener('voiceschanged', chooseVoice); } catch { /* the list is read when speaking */ }
+  }
+
   // Math written for the eye, said for the ear: 3x + 7 = 67 becomes "3 x plus 7 equals 67", and
   // the minus sign (−) is "minus" with spaces around it (x − 8) and "negative" when it is attached
   // to its number (x = −4).
@@ -65,6 +88,8 @@
       const u = new win.SpeechSynthesisUtterance(queue.shift());
       u.rate = 0.9;
       u.lang = 'en-US';
+      if (!voice) chooseVoice(); // some browsers list their voices only once asked
+      if (voice) u.voice = voice;
       let done = false;
       const after = () => {
         if (done || mine !== turn) return;
@@ -100,5 +125,5 @@
     return true;
   }
 
-  return { can, say, sayIfAllowed, playOrSay, stop, spoken, pieces, PAUSE_MS, markTapped: () => { tapped = true; } };
+  return { can, say, sayIfAllowed, playOrSay, stop, spoken, pieces, pickVoice, PAUSE_MS, markTapped: () => { tapped = true; } };
 });
