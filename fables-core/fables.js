@@ -13,7 +13,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
 
-  const VERSION = '0.20.1';
+  const VERSION = '0.20.2';
 
   // ---------------------------------------------------------------- dates
   // Dates are ISO strings (YYYY-MM-DD). Arithmetic is done in UTC day numbers so results never
@@ -1561,6 +1561,49 @@
     }
   }
 
+  // Hover highlights only where the player points. A new puzzle is drawn under a mouse that has not
+  // moved, or under a finger that just tapped Next, and a choice there would light up (`:hover`)
+  // before the player chose it, looking like a given-away answer. So every `:hover` rule on the page,
+  // the games' own too, works only while the page is not `fables-still`. Returns `still()`, called
+  // when a puzzle is drawn; a real move of the mouse ends it, and touch never does. Clicks, taps and
+  // the keyboard are unaffected. (Opened from disk, some browsers keep style sheets private; there
+  // hover works as it always did.)
+  function quietHover() {
+    const page = doc.documentElement;
+    const quiet = (rules) => {
+      for (const rule of rules) {
+        if (rule.selectorText?.includes(':hover')) rule.selectorText = rule.selectorText.replaceAll(':hover', ':hover:where(:root:not(.fables-still) *)');
+        if (rule.cssRules?.length) quiet(rule.cssRules);
+      }
+    };
+    for (const sheet of doc.styleSheets) {
+      try {
+        quiet(sheet.cssRules);
+      } catch {
+        // Not readable (opened from disk, or another site's): left as it is.
+      }
+    }
+    let at = null; // where the mouse last was
+    let from = null; // where it was when the puzzle was drawn
+    const still = () => {
+      from = at;
+      page.classList.add('fables-still');
+    };
+    const watch = { passive: true, capture: true };
+    root.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      at = { x: e.clientX, y: e.clientY };
+      // A few pixels is the hand settling after a click, not pointing.
+      if (!from || Math.hypot(at.x - from.x, at.y - from.y) > 4) page.classList.remove('fables-still');
+    }, watch);
+    root.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') at = { x: e.clientX, y: e.clientY };
+      else still();
+    }, watch);
+    still();
+    return still;
+  }
+
   // Start a game. See README.md for the full contract. The game supplies `game` settings, a `bank`,
   // `render(puzzle, el, play)` to draw a puzzle, and `check(puzzle, answer)` returning
   // { correct, mark }. The core does the rest.
@@ -1593,6 +1636,7 @@
     const store = options.store ?? createStore(game.id, undefined, options.migrations);
     if (knownGames(store.backing)) markKnown(store.backing, [game.id]); // playing a game makes it known: no longer New on the Games page
     const shell = mountShell(game);
+    const stillHover = quietHover();
     const provider = options.provider ?? bankProvider(bank ?? {}, options.unlimitedGenerator);
     const ctx = () => ({ store, records: store.records(), day, el: h });
     const missing = missingSettings(game);
@@ -2330,6 +2374,7 @@
         }
       }
 
+      stillHover();
       draw();
       announce(false);
     }
