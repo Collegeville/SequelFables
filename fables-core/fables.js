@@ -13,7 +13,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
 
-  const VERSION = '0.20.2';
+  const VERSION = '0.20.3';
 
   // ---------------------------------------------------------------- dates
   // Dates are ISO strings (YYYY-MM-DD). Arithmetic is done in UTC day numbers so results never
@@ -1561,13 +1561,15 @@
     }
   }
 
-  // Hover highlights only where the player points. A new puzzle is drawn under a mouse that has not
-  // moved, or under a finger that just tapped Next, and a choice there would light up (`:hover`)
-  // before the player chose it, looking like a given-away answer. So every `:hover` rule on the page,
-  // the games' own too, works only while the page is not `fables-still`. Returns `still()`, called
-  // when a puzzle is drawn; a real move of the mouse ends it, and touch never does. Clicks, taps and
-  // the keyboard are unaffected. (Opened from disk, some browsers keep style sheets private; there
-  // hover works as it always did.)
+  // Hover highlights only where the player points: a choice lights up when the mouse goes to it, never
+  // when the choice comes to the mouse. A new puzzle is drawn, or the page scrolls, under a mouse (or
+  // a finger that just tapped Next), and a choice there would light up (`:hover`) before the player
+  // chose it, looking like a given-away answer. So every `:hover` rule on the page, the games' own
+  // too, works only while the page is not `fables-still`. Returns `still()`, called when a puzzle is
+  // drawn. It ends when the mouse has clearly moved and has left whatever it was resting on; a hand
+  // drifting on a trackpad does neither. Touch never ends it. Clicks, taps and the keyboard are
+  // unaffected. (Opened from disk, some browsers keep style sheets private; there hover works as it
+  // always did.)
   function quietHover() {
     const page = doc.documentElement;
     const quiet = (rules) => {
@@ -1583,23 +1585,34 @@
         // Not readable (opened from disk, or another site's): left as it is.
       }
     }
+    const SETTLE = 24; // pixels: less than this is the hand settling, not pointing
+    // The whole choice at a point: its list item (a music card is more than its button), else the control.
+    const choiceAt = (p) => {
+      const node = doc.elementFromPoint(p.x, p.y);
+      return node?.closest('li') ?? node?.closest('button, a, label, select, summary') ?? null;
+    };
     let at = null; // where the mouse last was
-    let from = null; // where it was when the puzzle was drawn
+    let from = null; // where it was when the puzzle was drawn or the page scrolled
+    let under; // the choice it was resting on then; undefined until the next move looks
     const still = () => {
       from = at;
+      under = undefined;
       page.classList.add('fables-still');
     };
     const watch = { passive: true, capture: true };
     root.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       at = { x: e.clientX, y: e.clientY };
-      // A few pixels is the hand settling after a click, not pointing.
-      if (!from || Math.hypot(at.x - from.x, at.y - from.y) > 4) page.classList.remove('fables-still');
+      if (!page.classList.contains('fables-still')) return;
+      from ??= at; // the first sign of a mouse says where it rests
+      if (under === undefined) under = choiceAt(from);
+      if (Math.hypot(at.x - from.x, at.y - from.y) > SETTLE && !under?.contains(e.target)) page.classList.remove('fables-still');
     }, watch);
     root.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse') at = { x: e.clientX, y: e.clientY };
       else still();
     }, watch);
+    root.addEventListener('scroll', still, watch);
     still();
     return still;
   }
