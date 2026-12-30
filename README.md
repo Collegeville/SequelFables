@@ -80,7 +80,7 @@ Enforced by the builder and the tests (from ScaleFables issues #5 and #24):
 
 ## The bank
 
-`node tools/build-bank.js` (about 10 seconds) writes `puzzles/bank.js`: daily puzzles from launch day through 13 full weeks, and 178 Unlimited questions: 15 for each day of the week, then 5 "Which query made this?" for each day, then 6 for each Saturday LAG/LEAD template, then 20 Performance (5 per template and question type), all added after the first edition so its numbers stay as they were. Templates added after launch carry a `since` week and join the daily rotation then, so a published day keeps its template. The spec asked for four weeks and about 60; the extra matches the family's standards (13 weeks of runway and at least 100 Unlimited puzzles), and costs nothing since every puzzle is generated and checked. The game launched on Friday 2026-12-04, so its first week is that Friday, Saturday and the Sunday capstone; full weeks follow from Monday 2026-12-07.
+`node tools/build-bank.js` (about 10 seconds) writes `puzzles/bank.js`: daily puzzles from launch day through 13 full weeks (94 days, through 2027-03-07), and 178 Unlimited questions: 15 for each day of the week, then 5 "Which query made this?" for each day, then 6 for each Saturday LAG/LEAD template, then 20 Performance (5 per template and question type), all added after the first edition so its numbers stay as they were. Templates added after launch carry a `since` week and join the daily rotation then, so a published day keeps its template. The spec asked for four weeks and about 60; the extra matches the family's standards (13 weeks of runway and at least 100 Unlimited puzzles), and costs nothing since every puzzle is generated and checked. The game launched on Friday 2026-12-04, so its first week is that Friday, Saturday and the Sunday capstone; full weeks follow from Monday 2026-12-07.
 
 Puzzle versions go up only when a puzzle's content changes, and `test/fixtures/bank-v1.json` pins every published puzzle: the daily puzzles played so far (re-pinned to 2026-12-04 and 05 when "Which query made this?" changed days not yet published) and the first edition's 105 Unlimited puzzles, so later additions can never change a published puzzle. Unlimited has a level picker from Monday to the Sunday capstone, and Skills in Stats tracks each theme.
 
@@ -109,7 +109,7 @@ To switch to B, copy `tools/icon-option-b/icon.json` over `icon.json`, change `"
 
 ## Phases
 
-- **Phase 1 (this version):** the seven daily themes, 13 weeks of daily puzzles after launch week, and 105 Unlimited questions.
+- **Phase 1 (this version):** the seven daily themes, 13 weeks of daily puzzles after launch week, and 178 Unlimited questions: the first edition's 105, and the "Which query made this?", LAG/LEAD and performance questions added since.
 - **Phase 2 (later, as pools):** writing queries (pick the missing clause), INSERT, UPDATE and DELETE with a forgotten WHERE, transactions, indexes and "why is this query slow", and dialect differences called out explicitly.
 
 ## License
